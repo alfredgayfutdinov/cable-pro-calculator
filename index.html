@@ -121,7 +121,7 @@
 
         <main id="app-content" class="flex-1 overflow-y-auto custom-scroll pb-6 lg:pb-0 px-3.5 lg:px-6 pt-3 lg:pt-4 space-y-3 relative z-10">
 
-            <!-- СТАРТОВЫЙ ЭКРАН-ХАБ -->
+            <!-- СТАРТОВЫЙ ЭКРАН-ХАБ (на ПК сетка из 3 карточек в ряд) -->
             <section id="view-hub" class="space-y-4 pt-1 lg:pt-8 lg:max-w-[980px] lg:mx-auto">
                 <div class="px-1 lg:text-center lg:mb-6">
                     <span class="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-[#00f2fe]">Выберите раздел расчёта</span>
@@ -142,6 +142,7 @@
                         </div>
                         <svg class="w-5 h-5 text-slate-500 group-hover:text-[#00f2fe] shrink-0 lg:hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                     </button>
+
 
                     <button type="button" onclick="openModule('vli')" class="w-full text-left glass-panel hover:border-amber-400/70 active:scale-[0.99] rounded-2xl p-4 lg:p-6 transition-all group flex lg:flex-col items-center lg:items-start gap-3.5 lg:gap-4">
                         <div class="w-12 h-12 lg:w-14 lg:h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-400/45 flex items-center justify-center shrink-0">
@@ -192,8 +193,9 @@
                  ===================================================== -->
             <section id="view-lv" class="space-y-3 hidden">
                 
-                <!-- ПОДВКЛАДКА 1: ПОТЕРИ НАПРЯЖЕНИЯ -->
+                <!-- ПОДВКЛАДКА 1: ПОТЕРИ НАПРЯЖЕНИЯ (на ПК 2 колонки: слева участки, справа сводка по линии и таблица) -->
                 <div id="lv-subtab-drop" class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-start">
+                    <!-- Левая колонка: ввод участков -->
                     <div class="lg:col-span-7 space-y-3">
                         <div class="glass-panel rounded-2xl p-2 px-3 flex items-center justify-between gap-2">
                             <div class="relative flex items-center bg-[#00f2fe]/15 border border-[#00f2fe]/55 rounded-full px-3 py-1.5 shadow-[0_0_12px_rgba(0,242,254,0.18)]">
@@ -229,6 +231,7 @@
                         <div id="lv-segments-container" class="space-y-2.5"></div>
                     </div>
 
+                    <!-- Правая колонка (только на ПК): закреплённая карточка результатов 0,4 кВ -->
                     <div class="hidden lg:block lg:col-span-5 lg:sticky lg:top-0 space-y-3">
                         <div class="px-1 pt-0.5 flex items-center justify-between">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-[#00f2fe]">Сводный результат расчёта</span>
@@ -238,8 +241,9 @@
                     </div>
                 </div>
 
-                <!-- ПОДВКЛАДКА 2: ПОДБОР СЕЧЕНИЯ -->
+                <!-- ПОДВКЛАДКА 2: ПОДБОР СЕЧЕНИЯ (на ПК 2 колонки: слева исходные параметры, справа таблица сечений) -->
                 <div id="lv-subtab-select" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-start">
+                    <!-- Левая колонка: ввод параметров -->
                     <div class="lg:col-span-5 space-y-3">
                         <div class="glass-panel rounded-2xl p-2 px-2.5 flex items-center justify-between gap-1.5">
                             <div class="relative flex items-center bg-[#00f2fe]/15 border border-[#00f2fe]/55 rounded-full px-2.5 py-1.5 shadow-[0_0_12px_rgba(0,242,254,0.18)]">
@@ -335,6 +339,7 @@
                         </div>
                     </div>
 
+                    <!-- Правая колонка: результат подбора сечения -->
                     <div id="lv-selection-result-box" class="lg:col-span-7 space-y-3"></div>
                 </div>
             </section>
@@ -517,7 +522,7 @@
                         </div>
                     </div>
 
-                    <!-- Панель проектных сечений жилы и экрана -->
+                    <!-- Панель проектных сечений жилы и экрана (на мобильном только во вкладке Заземление, на ПК всегда доступна) -->
                     <div id="hv-grounding-override-bar" class="hidden lg:flex glass-panel rounded-2xl p-2 px-2.5 items-center justify-between gap-1.5 border border-[#00f2fe]/35">
                         <div class="flex-1 pill-control px-2.5 py-1.5 flex items-center justify-between relative">
                             <span class="text-[10px] text-slate-400 font-semibold shrink-0 mr-1">Жила:</span>
@@ -535,7 +540,7 @@
                         </div>
                     </div>
 
-                    <!-- Карточка исходных параметров -->
+                    <!-- Карточка исходных параметров (на мобильном в подвкладке Кабель, на ПК всегда слева) -->
                     <div id="hv-left-cable-inputs" class="space-y-3">
                         <div class="px-1 pt-0.5 flex items-center justify-between">
                             <span id="hv-params-section-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Исходные параметры КЛ 10 кВ</span>
@@ -704,7 +709,7 @@
                         </div>
                     </div>
 
-                    <!-- Карточка экономических параметров -->
+                    <!-- Карточка экономических параметров (на мобильном в подвкладке Заземление, на ПК всегда слева под параметрами) -->
                     <div id="hv-left-eco-inputs" class="hidden lg:block space-y-2.5">
                         <div class="px-1 pt-0.5 flex items-center justify-between">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Экономические параметры</span>
@@ -750,6 +755,7 @@
 
             <!-- МОДУЛЬ 3: СПРАВОЧНЫЕ ДАННЫЕ -->
             <section id="view-ref" class="space-y-4 hidden lg:max-w-[980px] lg:mx-auto">
+                <!-- Переключатель разделов справочника -->
                 <div class="glass-panel rounded-2xl p-1.5 grid grid-cols-3 gap-1.5">
                     <button type="button" id="ref-tab-btn-cables" onclick="switchRefSubTab('cables')"
                         class="py-2 px-2 rounded-xl text-[11px] lg:text-xs font-bold transition bg-gradient-to-r from-[#00f2fe]/20 to-[#8b5cf6]/25 text-white border border-[#00f2fe]/45 shadow-[0_0_12px_rgba(0,242,254,0.12)]">
@@ -806,6 +812,7 @@
 
                 <!-- ПОДВКЛАДКА 2: ПОПРАВОЧНЫЕ КОЭФФИЦИЕНТЫ ПРОКЛАДКИ (ПУЭ) -->
                 <div id="ref-panel-coeffs" class="hidden space-y-3.5">
+                    <!-- K1: Температура окружающей среды -->
                     <div class="glass-panel rounded-2xl p-3.5 lg:p-5 space-y-3">
                         <div class="border-b border-[#8b5cf6]/20 pb-2">
                             <h3 class="text-sm lg:text-base font-bold text-white">K₁ — Температура земли и воздуха (ПУЭ табл. 1.3.3)</h3>
@@ -871,7 +878,9 @@
                         </div>
                     </div>
 
+                    <!-- K2 и K3 в две колонки на ПК -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                        <!-- K2: Удельное тепловое сопротивление грунта -->
                         <div class="glass-panel rounded-2xl p-3.5 lg:p-4 space-y-2.5">
                             <div class="border-b border-[#8b5cf6]/20 pb-2">
                                 <h3 class="text-xs lg:text-sm font-bold text-white">K₂ — Тепловое сопротивление грунта</h3>
@@ -896,6 +905,7 @@
                             </div>
                         </div>
 
+                        <!-- K3: Параллельные кабели в траншее (ПУЭ табл. 1.3.26) -->
                         <div class="glass-panel rounded-2xl p-3.5 lg:p-4 space-y-2.5">
                             <div class="border-b border-[#8b5cf6]/20 pb-2">
                                 <h3 class="text-xs lg:text-sm font-bold text-white">K₃ — Пучок кабелей в траншее (ПУЭ табл. 1.3.26)</h3>
@@ -923,6 +933,7 @@
                         </div>
                     </div>
 
+                    <!-- K4 и Аварийная перегрузка Kав -->
                     <div class="glass-panel rounded-2xl p-3.5 lg:p-4 space-y-2.5">
                         <div class="border-b border-[#8b5cf6]/20 pb-2">
                             <h3 class="text-xs lg:text-sm font-bold text-white">K₄ (трубы/глубина) и допустимая аварийная перегрузка K<sub>ав</sub> (ПУЭ)</h3>
@@ -1037,6 +1048,7 @@
             </div>
         </div>
 
+
         <!-- НИЖНИЙ ПЛАВАЮЩИЙ ДОК «ИТОГО ПО ЛИНИИ» (ВЛИ 0,4 кВ, мобильная версия) -->
         <div id="vli-floating-dock" class="hidden lg:hidden shrink-0 px-3.5 pb-2.5 pt-1 relative z-30">
             <div class="glass-panel rounded-2xl p-3.5 px-4 border border-amber-400/35 shadow-[0_-4px_25px_rgba(0,0,0,0.65)] flex items-center justify-between gap-3">
@@ -1138,7 +1150,10 @@
             }
         };
 
+
         // === ДАННЫЕ ВЛИ 0,4 кВ (СИП-2 / СИП-4, жила Al) ===
+        // r20 — активное сопротивление жилы при 20 °C, Ом/км; x0 — индуктивное, Ом/км (справочные значения для скрученных проводов)
+        // SIP2 / SIP4 — длительно допустимый ток, А (справочно, ГОСТ 31946-2012 / ТУ 16-705.500-2006; сверять с паспортом завода)
         const VLI_SECS = [16, 25, 35, 50, 70, 95, 120, 150, 185, 240];
         const VLI_DB = {
             16:  { r20: 1.91,  x0: 0.0905, SIP2: 100, SIP4: 90 },
@@ -1270,6 +1285,7 @@
             document.getElementById('lv-subtab-select').classList.toggle('hidden', isDrop);
             document.getElementById('lv-floating-dock').classList.toggle('hidden', !isDrop);
 
+            // Мобильный нижний тапбар
             document.getElementById('module-bottom-nav').innerHTML = `<div class="grid grid-cols-2 gap-2">
                 <button onclick="switchLvSubTab('drop')" class="flex items-center justify-center gap-2 py-3.5 rounded-2xl text-xs transition ${isDrop ? 'bg-gradient-to-r from-[#00f2fe]/15 to-[#8b5cf6]/25 text-white border border-[#00f2fe]/40 font-bold shadow-[0_0_15px_rgba(0,242,254,0.12)]' : 'bg-white/5 text-slate-400 border border-white/5 hover:text-white font-semibold'}">
                     <svg class="w-4 h-4 ${isDrop ? 'text-[#00f2fe]' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
@@ -1281,6 +1297,7 @@
                 </button>
             </div>`;
 
+            // Переключатель в шапке для ПК
             const deskTabs = document.getElementById('desktop-header-tabs');
             if (deskTabs) {
                 deskTabs.innerHTML = `<div class="hidden lg:grid grid-cols-2 gap-1.5 bg-[#07060e]/90 p-1 rounded-xl border border-[#8b5cf6]/35">
@@ -1299,6 +1316,7 @@
             document.getElementById('hv-subtab-cable').classList.toggle('hidden', !isCable);
             document.getElementById('hv-subtab-grounding').classList.toggle('hidden', isCable);
 
+            // На мобильном переключаем левые карточки ввода в зависимости от подвкладки, а на ПК (lg:) обе карточки всегда видны слева
             const leftCable = document.getElementById('hv-left-cable-inputs');
             const leftEco = document.getElementById('hv-left-eco-inputs');
             const ovBar = document.getElementById('hv-grounding-override-bar');
@@ -1308,6 +1326,7 @@
                 ? 'flex glass-panel rounded-2xl p-2 px-2.5 items-center justify-between gap-1.5 border border-[#00f2fe]/35'
                 : 'hidden lg:flex glass-panel rounded-2xl p-2 px-2.5 items-center justify-between gap-1.5 border border-[#00f2fe]/35';
 
+            // Мобильный нижний тапбар
             document.getElementById('module-bottom-nav').innerHTML = `<div class="grid grid-cols-2 gap-2">
                 <button onclick="switchHvSubTab('cable')" class="flex items-center justify-center gap-2 py-3.5 rounded-2xl text-xs transition ${isCable ? 'bg-gradient-to-r from-[#00f2fe]/15 to-[#8b5cf6]/25 text-white border border-[#00f2fe]/40 font-bold shadow-[0_0_15px_rgba(0,242,254,0.12)]' : 'bg-white/5 text-slate-400 border border-white/5 hover:text-white font-semibold'}">
                     <svg class="w-4 h-4 ${isCable ? 'text-[#00f2fe]' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
@@ -1322,6 +1341,7 @@
             const rCol = document.getElementById('hv-right-scroll-col');
             if (rCol) rCol.scrollTop = 0;
 
+            // Переключатель в шапке для ПК (переключает правую панель: подбор жилы/экрана или заземление/схемы/отчёт)
             const deskTabs = document.getElementById('desktop-header-tabs');
             if (deskTabs) {
                 deskTabs.innerHTML = `<div class="hidden lg:grid grid-cols-2 gap-1.5 bg-[#07060e]/90 p-1 rounded-xl border border-[#8b5cf6]/35">
@@ -1483,6 +1503,7 @@
             badge.className = `px-2 py-0.5 rounded-full text-[9px] font-bold border whitespace-nowrap ${statusCls}`;
             badge.textContent = statusTxt;
 
+            // Обновление правой колонки для ПК
             const deskBox = document.getElementById('lv-desktop-summary-box');
             if (deskBox) {
                 deskBox.innerHTML = `
@@ -1574,6 +1595,7 @@
         }
         function applyLvRec(sec, mat, ins, par, p, len, cos) { state.lvSegs.push({ id: Date.now(), name: `Подобранный ${sec} мм²`, mat, ins, sec, par, len, mode: 'P', p, i: 50, cos }); saveState(); renderLvSegments(); updateLvSummary(); switchLvSubTab('drop'); showToast('Добавлено в схему 0,4 кВ'); }
 
+
         // === МОДУЛЬ ВЛИ 0,4 кВ ===
         function initVliControls() {
             const g = id => document.getElementById(id);
@@ -1615,7 +1637,7 @@
         function getVliParams(sec, type, vStr, theta, k) {
             const db = VLI_DB[sec] || VLI_DB[70];
             const base = db[type] || db.SIP2;
-            const r0 = +(db.r20 * (1 + VLI_ALPHA_AL * (theta - 20))).toFixed(4);
+            const r0 = +(db.r20 * (1 + VLI_ALPHA_AL * (theta - 20))).toFixed(4);   // R при заданной температуре жилы
             return { r20: db.r20, r0, x0: db.x0, base, iDop: Math.round(base * k), theta };
         }
 
@@ -1697,7 +1719,7 @@
         function updVliSeg(id, f, v, full) {
             const s = state.vliSegs.find(x => x.id === id); if (!s) return;
             s[f] = v;
-            if (f === 'type' && !VLI_DB[s.sec][v]) s.sec = vliSecsFor(v).slice(-1)[0];
+            if (f === 'type' && !VLI_DB[s.sec][v]) s.sec = vliSecsFor(v).slice(-1)[0];   // СИП-4: максимум 120 мм²
             saveState();
             if (full) renderVliSegments();
             else {
@@ -2260,9 +2282,14 @@
             document.getElementById('hv-k-total-badge').textContent = `K:${activeCore.kTotal.toFixed(3)}`;
             document.getElementById('hv-calc-ip-badge').textContent = `Ip: ${activeCore.cur.toFixed(1)} А`;
 
-            const centerCoreIdx = recCoreIdx !== -1 ? recCoreIdx : allCores.length - 4;
-            const coreSliceStart = Math.max(0, Math.min(allCores.length - 7, centerCoreIdx - 3));
-            const coreSlice = allCores.slice(coreSliceStart, coreSliceStart + 7);
+            const HV_ROWS_BEFORE = 3, HV_ROWS_AFTER = 2, HV_ROWS_TOTAL = HV_ROWS_BEFORE + 1 + HV_ROWS_AFTER;
+            const hvWindow = (arr, centerIdx) => {
+                const total = Math.min(HV_ROWS_TOTAL, arr.length);
+                const start = Math.max(0, Math.min(arr.length - total, centerIdx - HV_ROWS_BEFORE));
+                return arr.slice(start, start + total);
+            };
+            const centerCoreIdx = recCoreIdx !== -1 ? recCoreIdx : allCores.length - 1 - HV_ROWS_AFTER;
+            const coreSlice = hvWindow(allCores, centerCoreIdx);
             const parPrefix = h.par > 1 ? `${h.par} × ` : '';
 
             const isResistorNeutral = h.neutralMode === 'resistor';
@@ -2282,9 +2309,8 @@
             const recScr = recScrIdx !== -1 ? allScreens[recScrIdx] : null;
             const activeScr = (h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[allScreens.length - 1];
 
-            const centerScrIdx = recScrIdx !== -1 ? recScrIdx : allScreens.length - 4;
-            const scrSliceStart = Math.max(0, Math.min(allScreens.length - 7, centerScrIdx - 3));
-            const scrSlice = allScreens.slice(scrSliceStart, scrSliceStart + 7);
+            const centerScrIdx = recScrIdx !== -1 ? recScrIdx : allScreens.length - 1 - HV_ROWS_AFTER;
+            const scrSlice = hvWindow(allScreens, centerScrIdx);
 
             const gndCoreSel = document.getElementById('hv-gnd-core-select');
             if (gndCoreSel) {
@@ -2395,333 +2421,367 @@
 
             const pSavedWatts = Math.max(0, pScreenSolidWatts - pScreenTranspWatts);
             const wSavedYearKwh = (pSavedWatts / 1000) * tauCalc;
-            const moneySavedYearMln = (wSavedYearKwh * h.tariff) / 1e6;
-            const paybackYears = moneySavedYearMln > 0.0001 ? +(transpCostOneChain / moneySavedYearMln).toFixed(1) : Infinity;
+            const moneySavedYearMln = (wSavedYearKwh * h.tariff) / 1000000;
+            const paybackYears = moneySavedYearMln > 0 ? transpCostOneChain / moneySavedYearMln : Infinity;
+            const paybackStr = paybackYears === Infinity ? '∞' : `${paybackYears.toFixed(1)} лет`;
 
-            const nOpnTotal = nCycles * 2;
-            const nTranspJoints = nCycles * 6;
-            const lMaxStandardDrum = 1200;
-            const lMaxLongDrum = 1800;
+            let schemeStripe = 'bg-emerald-400';
+            let schemeBadge = 'L < 600 м • Малая длина';
+            let schemeBadgeCls = 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35';
+            let schemeTitle = 'Одностороннее с ОПН или Двухстороннее глухое';
+            let schemeRecHtml = '';
 
-            let schemeTitle = '';
-            let schemeBadge = '';
-            let schemeAccent = 'bg-emerald-400';
-            let schemeText = '';
-            let schemeKey = 'single';
-
-            if (h.ins !== 'XLPE') {
-                schemeKey = 'paper';
-                schemeTitle = `Двухстороннее глухое заземление оболочки (${h.ins === 'PAPER' ? 'ААБл / СБл' : 'кабель'})`;
-                schemeBadge = 'Стандарт ПУЭ (3-жильный кабель)';
-                schemeText = `Для 3-жильного кабеля в общей свинцовой/алюминиевой оболочке (${h.voltageKv} кВ) магнитные потоки трёх фаз внутри одной оболочки взаимно компенсируются. Оболочка и броня заземляются глухо с двух сторон без транспозиции.`;
-            } else if (passSingleEnded && h.len <= lMaxLongDrum) {
-                schemeKey = 'single';
-                schemeTitle = 'Одностороннее заземление экранов с ОПН';
-                schemeBadge = 'Оптимально • Без потерь в экранах';
-                schemeText = `Наведённое напряжение на противоположном конце КЛ составляет <strong>${uInduced.toFixed(1)} В</strong> (≤ 50 В), а при трёхфазном КЗ — <strong>${uKzInducedKv.toFixed(2)} кВ</strong> (≤ 5 кВ). Экраны глухо заземляются на одном конце (КМ-1), а на противоположном (КМ-2) подключаются к земле через нелинейные ограничители перенапряжений (коробка КК с ОПН). Продольный ток в экранах отсутствует (ΔP<sub>э</sub> = 0).`;
-            } else if (h.len <= 600 && okSolidBonding) {
-                schemeKey = 'solid';
-                schemeTitle = 'Двухстороннее глухое заземление экранов';
-                schemeBadge = 'Упрощённая схема (без ОПН)';
-                schemeAccent = 'bg-[#00f2fe]';
-                schemeText = `Для короткой кабельной линии (L = ${h.len} м ≤ 600 м) допустимо двухстороннее глухое заземление экранов без установки коробок ОПН. Коэффициент снижения пропускной способности K<sub>и</sub> = <strong>${kiFactor.toFixed(3)}</strong> (допустимый ток снижается до <strong>${iDopSolidBonding} А</strong> при рабочем токе <strong>${gndCore.cur.toFixed(1)} А</strong>).`;
+            if (isManualTransp) {
+                schemeStripe = passTranspAll ? (unbalPct > 15 ? 'bg-amber-400' : 'bg-emerald-400') : 'bg-rose-500';
+                schemeBadge = passTranspAll ? `Небаланс ${unbalPct.toFixed(1)}%` : 'Превышение в узле!';
+                schemeBadgeCls = passTranspAll
+                    ? (unbalPct > 15 ? 'bg-amber-500/15 text-amber-300 border-amber-400/35' : 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35')
+                    : 'bg-rose-500/20 text-rose-300 border-rose-400/40 animate-pulse-sub';
+                schemeTitle = `Неидеальная транспозиция (${nCycles} цикл${nCycles > 1 ? 'а' : ''})`;
+                schemeRecHtml = `
+                    <div class="text-[11px] text-slate-300 leading-relaxed bg-[#0b0a17]/80 border ${passTranspAll ? 'border-[#00f2fe]/35' : 'border-rose-500/40'} rounded-xl p-2.5 space-y-1">
+                        <div>• Макс. участок <strong>L<sub>max</sub> = ${maxSecLenM} м</strong>: <strong class="${passNode50V ? 'text-emerald-400' : 'text-rose-400'}">U<sub>узла</sub> = ${uNodeV.toFixed(1)} В</strong> (≤50 В), <strong class="${passNode5kV ? 'text-emerald-400' : 'text-rose-400'}">U<sub>кз</sub> = ${uKzNodeKv.toFixed(2)} кВ</strong> (≤5 кВ).</div>
+                        <div>• Эквив. длина небаланса: <strong>L<sub>неб</sub> = ${lUnbalM.toFixed(1)} м</strong> (${unbalPct.toFixed(1)}% от L).</div>
+                        <div>• Остаточный ток в экране: <strong>I<sub>э.ост</sub>/I<sub>ж</sub> = ${(iScreenTranspRatio * 100).toFixed(1)}%</strong> &rarr; <strong class="text-[#00f2fe]">K<sub>и</sub> = ${kiTranspFactor.toFixed(3)}</strong> (I<sub>доп</sub> = ${iDopTransp} А).</div>
+                        ${!passTranspNodes ? `<div class="text-rose-300 font-semibold pt-0.5">⚠ Длинный участок превышает допустимое напряжение в узле! Уменьшите длину макс. участка или добавьте цикл транспозиции.</div>` : ''}
+                    </div>`;
+            } else if (h.len > 1500 || !passSingleEnded) {
+                const isOverLimit = !passSingleEnded;
+                schemeStripe = isOverLimit ? 'bg-rose-500' : 'bg-[#00f2fe]';
+                schemeBadge = isOverLimit ? 'Превышение 50 В / 5 кВ' : 'L > 1500 м • Большая длина';
+                schemeBadgeCls = isOverLimit
+                    ? 'bg-rose-500/20 text-rose-300 border-rose-400/40 animate-pulse-sub'
+                    : 'bg-[#00f2fe]/15 text-[#00f2fe] border-[#00f2fe]/35';
+                schemeTitle = nCycles === 1 ? 'Транспозиция экранов (1 цикл)' : `Транспозиция экранов (${nCycles} цикла)`;
+                schemeRecHtml = `
+                    <div class="text-[11px] text-slate-300 leading-relaxed bg-[#0b0a17]/80 border ${isOverLimit ? 'border-rose-500/35' : 'border-[#00f2fe]/35'} rounded-xl p-2.5 space-y-1">
+                        <div class="${isOverLimit ? 'text-rose-300' : 'text-[#00f2fe]'} font-semibold">
+                            ${h.len > 1500
+                                ? `Длина трассы L = ${h.len} м > 1500 м (кабель большой длины по М.В. Дмитриеву)${isOverLimit ? ' и превышены пороги 50 В / 5 кВ' : ''}.`
+                                : `На длину L = ${h.len} м превышен допустимый порог (U<sub>нав</sub> = ${uInduced.toFixed(1)} В / U<sub>кз</sub> = ${uKzInducedKv.toFixed(2)} кВ).`}
+                        </div>
+                        <div>• <strong>Решение:</strong> применить <strong>транспозицию экранов</strong> — разбить трассу на <strong>${nSections} уч. по ~${maxSecLenM} м</strong> (${nCycles} цикл${nCycles > 1 ? 'а' : ''}).</div>
+                        <div>• В узлах транспозиции: <strong class="text-emerald-400">U<sub>узла</sub> = ${uNodeV.toFixed(1)} В &le; 50 В</strong> и <strong class="text-emerald-400">U<sub>кз.узла</sub> = ${uKzNodeKv.toFixed(2)} кВ &le; 5,0 кВ</strong>.</div>
+                    </div>`;
+            } else if (h.len >= 600) {
+                schemeStripe = uInduced >= 40 ? 'bg-amber-400' : 'bg-emerald-400';
+                schemeBadge = '600–1500 м • Средняя длина';
+                schemeBadgeCls = uInduced >= 40
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-400/35'
+                    : 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35';
+                schemeTitle = 'Одностороннее заземление с ОПН';
+                schemeRecHtml = `
+                    <div class="text-[11px] text-slate-300 leading-relaxed bg-[#0b0a17]/80 border border-emerald-500/30 rounded-xl p-2.5 space-y-1">
+                        <div class="text-emerald-300 font-semibold">Длина линии L = ${h.len} м (диапазон 600–1500 м — средняя длина), U<sub>нав</sub> = ${uInduced.toFixed(1)} В &le; 50 В (запас ${margin50VPct.toFixed(0)}%), U<sub>кз</sub><sup>(3)</sup> = ${uKzInducedKv.toFixed(2)} кВ &le; 5,0 кВ.</div>
+                        <div>• <strong>Решение:</strong> применить <strong>одностороннее заземление экранов с установкой ОПН</strong> на разземлённом конце (потерь в экране нет, затрат минимум).</div>
+                    </div>`;
             } else {
-                schemeKey = 'transposition';
-                schemeTitle = `Транспозиция экранов (${nCycles} ${nCycles === 1 ? 'цикл' : (nCycles < 5 ? 'цикла' : 'циклов')} / ${nSections} уч.)`;
-                schemeBadge = isManualTransp ? 'Ручная расстановка муфт КТ' : 'Авторасчёт (М.В. Дмитриев)';
-                schemeAccent = passTranspAll ? 'bg-[#a855f7]' : 'bg-rose-500';
-                schemeText = `При длине трассы <strong>${h.len} м</strong> одностороннее заземление даёт <strong>${uInduced.toFixed(1)} В</strong> (> 50 В) и <strong>${uKzInducedKv.toFixed(2)} кВ</strong> при КЗ. Выполняется <strong>${nCycles} ${nCycles === 1 ? 'цикл' : (nCycles < 5 ? 'цикла' : 'циклов')}</strong> транспозиции экранов (всего <strong>${nSections}</strong> строительных участков). Максимальная длина одного участка <strong>${maxSecLenM} м</strong> — напряжение в узлах КТ составляет <strong>${uNodeV.toFixed(1)} В</strong> (≤ 50 В) и <strong>${uKzNodeKv.toFixed(2)} кВ</strong> при КЗ (≤ 5 кВ).`;
+                schemeStripe = 'bg-emerald-400';
+                schemeBadge = 'L < 600 м • Малая длина';
+                schemeBadgeCls = 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35';
+                schemeTitle = okSolidBonding ? 'Одностороннее с ОПН или Двухстороннее глухое' : 'Одностороннее заземление с ОПН';
+                schemeRecHtml = `
+                    <div class="text-[11px] text-slate-300 leading-relaxed bg-[#0b0a17]/80 border border-emerald-500/30 rounded-xl p-2.5 space-y-1">
+                        <div class="text-emerald-300 font-semibold">Длина линии L = ${h.len} м &lt; 600 м (малая длина по М.В. Дмитриеву): U<sub>нав</sub> = ${uInduced.toFixed(1)} В &le; 50 В, U<sub>кз</sub><sup>(3)</sup> = ${uKzInducedKv.toFixed(2)} кВ &le; 5,0 кВ.</div>
+                        <div>• <strong>Решение:</strong> допускается <strong>одностороннее заземление с ОПН</strong> (потерь в экране 0 кВт) ${okSolidBonding ? `либо <strong>двухстороннее глухое заземление</strong> без ОПН, так как проходит по пропускной способности жилы (I<sub>доп.гл</sub> = ${iDopSolidBonding} А &ge; I<sub>p</sub> = ${gndCore.cur.toFixed(1)} А)` : `(двухстороннее глухое не проходит по току: I<sub>доп.гл</sub> = ${iDopSolidBonding} А &lt; I<sub>p</sub> = ${gndCore.cur.toFixed(1)} А)`}.</div>
+                    </div>`;
             }
 
             const getCoreFailReason = (x) => {
-                if (!x.okI) return 'Мало Iдоп';
-                if (!x.okEmerg) return 'Авар. n-1';
+                if (!x.okI) return 'Ток > Iдоп';
+                if (!x.okEmerg) return 'Авар. (n-1)';
                 if (!x.okCoreKz) return 'Мало ТКЗ';
-                if (!x.okU) return 'Мало ΔU';
-                return 'Мало';
+                return 'ΔU > доп';
             };
 
-            const box = document.getElementById('hv-cable-results-box');
-            box.innerHTML = `
-                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-3">
+            // --- ПОДВКЛАДКА 1: КАБЕЛЬ И ЭКРАН ---
+            document.getElementById('hv-cable-results-box').innerHTML = `
+                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2.5">
                     <div class="absolute left-0 top-0 bottom-0 w-1.5 ${activeCore.okAll ? 'bg-emerald-400' : 'bg-rose-500'}"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[10px] font-bold text-[#00f2fe] uppercase tracking-wider">1. Сечение токопроводящей жилы</span>
-                                ${recCore && activeCore.sec === recCore.sec ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 text-[9px] font-bold">РЕКОМЕНДОВАНО</span>' : ''}
-                            </div>
-                            <div class="text-2xl font-extrabold font-mono text-white mt-0.5">${parPrefix}${activeCore.sec} мм² <span class="text-sm font-sans font-semibold text-slate-400">(${h.mat === 'Cu' ? 'Медь' : 'Алюминий'})</span></div>
+                            <span class="text-[10px] uppercase tracking-wider font-bold text-[#00f2fe] block">Расчётное сечение жилы (${h.voltageKv} кВ)</span>
+                            ${recCore ? `<div class="text-2xl font-extrabold font-mono text-white mt-0.5">${parPrefix}${recCore.sec} мм² <span class="text-sm font-sans font-semibold text-slate-400">(${h.mat === 'Cu' ? 'Медь' : 'Алюминий'})</span></div>` : `<div class="text-sm font-bold text-rose-400 mt-1">Недостаточно 630 мм² — увеличьте (n)</div>`}
                         </div>
-                        <button type="button" onclick="exportHvWordReport()" class="px-3 py-1.5 rounded-full neon-btn text-white text-xs font-bold active:scale-95 transition flex items-center gap-1.5 shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            <span>Отчёт Word</span>
-                        </button>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${activeCore.okAll ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border-rose-400/40'}">${activeCore.okAll ? 'Проходит' : 'Не проходит'}</span>
                     </div>
-
                     <div class="grid grid-cols-3 gap-1.5 text-center">
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Рабочий / Допуст.</span><strong class="text-[11px] font-mono ${activeCore.okI ? 'text-white' : 'text-rose-400'}">${activeCore.cur.toFixed(0)} / ${activeCore.iDopFact} А</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">ТКЗ жилы / Iкз⁽³⁾</span><strong class="text-[11px] font-mono ${activeCore.okCoreKz ? 'text-[#00f2fe]' : 'text-rose-400'}">${activeCore.iCorePerm.toFixed(1)} / ${h.ikz.toFixed(1)} кА</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Потеря &Delta;U (${h.voltageKv}кВ)</span><strong class="text-[11px] font-mono ${activeCore.okU ? 'text-emerald-400' : 'text-rose-400'}">${activeCore.dPct.toFixed(2)}%</strong></div>
+                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Ток Ip</span><strong class="text-xs font-mono text-white">${activeCore.cur.toFixed(1)} А</strong></div>
+                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">I<sub>доп.ф</sub> (Загр.)</span><strong class="text-xs font-mono ${activeCore.okI ? 'text-[#00f2fe]' : 'text-rose-400'}">${activeCore.iDopFact} А (${Math.round(activeCore.loadPct)}%)</strong></div>
+                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Потеря &Delta;U (θ=${activeCore.thetaWork}°)</span><strong class="text-xs font-mono ${activeCore.dPct < 3 ? 'text-emerald-400' : (activeCore.okU ? 'text-amber-400' : 'text-rose-400')}">${activeCore.dPct.toFixed(2)}% (${activeCore.dV.toFixed(0)}В)</strong></div>
                     </div>
 
-                    <div class="flex items-center justify-between text-[10px] text-slate-400 px-1 font-mono flex-wrap gap-1">
-                        <span>R<sub>20</sub>=${activeCore.r20} &rarr; R<sub>${activeCore.thetaWork}°</sub>=${activeCore.rTheta} Ом/км</span>
-                        <span>X<sub>0</sub>=${activeCore.x0} Ом/км • &Delta;P<sub>ж</sub>=${activeCore.dP.toFixed(1)} кВт</span>
+                    <div class="pill-control py-1.5 px-3 flex items-center justify-between gap-2 text-[11px] font-mono ${activeCore.okCoreKz ? 'text-emerald-300 border-emerald-500/35' : 'text-rose-300 border-rose-500/45'}">
+                        <span>Термостойкость жилы: I<sub>кз.доп</sub>(t=${h.t}с) vs I<sub>кз</sub>(3ф):</span>
+                        <strong class="whitespace-nowrap">${activeCore.iCorePerm.toFixed(2)} кА ${activeCore.okCoreKz ? '>' : '≤'} ${h.ikz.toFixed(2)} кА</strong>
                     </div>
+
+                    ${h.par >= 2 ? `
+                    <div class="pill-control py-1.5 px-3 flex items-center justify-between text-[11px] font-mono ${activeCore.okEmerg ? 'text-emerald-300 border-emerald-500/35' : 'text-rose-300 border-rose-500/45'}">
+                        <span>Послеаварийный режим (${h.par - 1} из ${h.par}, K<sub>ав</sub>=${activeCore.kEmerg}):</span>
+                        <strong>${activeCore.iDopEmerg} А ${activeCore.okEmerg ? '≥' : '<'} ${activeCore.cur.toFixed(1)} А</strong>
+                    </div>` : ''}
 
                     <div class="overflow-hidden rounded-xl border border-[#8b5cf6]/25 bg-[#0b0a17]/70">
                         <table class="w-full text-left text-xs">
-                            <thead>
-                                <tr class="bg-[#07060e]/90 text-slate-400 text-[10px] border-b border-[#8b5cf6]/20">
-                                    <th class="py-2 px-2 font-bold">Сечение</th>
-                                    <th class="py-2 px-1.5 font-bold">I<sub>доп</sub> (Загр)</th>
-                                    <th class="py-2 px-1.5 font-bold">I<sub>кз.доп</sub> / I<sub>кз</sub>⁽³⁾</th>
-                                    <th class="py-2 px-1.5 font-bold">&Delta;U</th>
-                                    <th class="py-2 px-2 text-right font-bold">Статус</th>
-                                </tr>
-                            </thead>
+                            <thead><tr class="bg-[#07060e]/90 text-slate-400 text-[10px] border-b border-[#8b5cf6]/20"><th class="py-2 px-2.5 font-bold">Сечение</th><th class="py-2 px-2 font-bold">I<sub>доп</sub> (Загр)</th><th class="py-2 px-2 font-bold">&Delta;U</th><th class="py-2 px-2 font-bold">I<sub>кз.доп</sub> vs I<sub>кз</sub>=${h.ikz.toFixed(2)} кА</th><th class="py-2 px-2 text-right font-bold">Статус</th></tr></thead>
                             <tbody>
-                                ${coreSlice.map(x => `<tr onclick="pickHvCore(${x.sec})" class="cursor-pointer border-b border-[#8b5cf6]/15 transition ${recCore && x.sec === recCore.sec ? 'bg-emerald-500/15 text-white font-bold' : (x.sec === activeCore.sec ? 'bg-[#8b5cf6]/20 text-white' : 'text-slate-300')}">
-                                    <td class="py-2 px-2 font-mono whitespace-nowrap">${parPrefix}${x.sec} мм² ${recCore && x.sec === recCore.sec ? '<span class="ml-1 text-[9px] px-1 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК</span>' : ''}</td>
-                                    <td class="py-2 px-1.5 font-mono whitespace-nowrap ${x.okI ? '' : 'text-rose-400 font-bold'}">${x.iDopFact} А (${Math.round(x.loadPct)}%)</td>
-                                    <td class="py-2 px-1.5 font-mono whitespace-nowrap ${x.okCoreKz ? 'text-slate-300' : 'text-rose-400 font-bold'}">${x.iCorePerm.toFixed(1)} / ${h.ikz.toFixed(1)} кА</td>
-                                    <td class="py-2 px-1.5 font-mono whitespace-nowrap ${x.okU ? '' : 'text-rose-400 font-bold'}">${x.dPct.toFixed(2)}%</td>
-                                    <td class="py-2 px-2 text-right font-semibold whitespace-nowrap ${x.okAll ? 'text-emerald-400' : 'text-rose-400'}">${x.okAll ? 'Подходит' : getCoreFailReason(x)}</td>
-                                </tr>`).join('')}
+                                ${coreSlice.map(x => `<tr onclick="pickHvCore(${x.sec})" class="cursor-pointer border-b border-[#8b5cf6]/15 transition ${recCore && x.sec === recCore.sec ? 'bg-emerald-500/15 text-white font-bold' : (x.sec === activeCore.sec ? 'bg-[#8b5cf6]/20 text-white' : 'text-slate-300')}"><td class="py-2 px-2.5 font-mono">${parPrefix}${x.sec} мм² ${recCore && x.sec === recCore.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono ${x.okI ? '' : 'text-rose-400 font-bold'}">${x.iDopFact} А (${Math.round(x.loadPct)}%)</td><td class="py-2 px-2 font-mono ${x.okU ? '' : 'text-rose-400 font-bold'}">${x.dPct.toFixed(2)}%</td><td class="py-2 px-2 font-mono whitespace-nowrap ${x.okCoreKz ? 'text-emerald-400' : 'text-rose-400 font-bold'}">${x.iCorePerm.toFixed(2)} ${x.okCoreKz ? '>' : '≤'} ${h.ikz.toFixed(2)}</td><td class="py-2 px-2 text-right font-semibold ${x.okAll ? 'text-emerald-400' : 'text-rose-400'}">${x.okAll ? 'Подходит' : getCoreFailReason(x)}</td></tr>`).join('')}
                             </tbody>
                         </table>
                     </div>
                 </div>
 
                 ${h.ins === 'XLPE' ? `
-                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-3">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${activeScr.ok ? 'bg-[#00f2fe]' : 'bg-rose-500'}"></div>
+                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2.5">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${activeScr.ok ? 'bg-emerald-400' : 'bg-rose-500'}"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[10px] font-bold text-[#00f2fe] uppercase tracking-wider">2. Медный экран СПЭ (ГОСТ 34832 / МЭК 60949)</span>
-                                ${recScr && activeScr.sec === recScr.sec ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 text-[9px] font-bold">РЕКОМЕНДОВАНО</span>' : ''}
-                            </div>
-                            <div class="text-2xl font-extrabold font-mono text-white mt-0.5">S<sub>экр</sub> = ${activeScr.sec} мм² <span class="text-sm font-sans font-semibold text-slate-400">(расч. ${sScreenCalc.toFixed(1)} мм²)</span></div>
+                            <span class="text-[10px] uppercase tracking-wider font-bold text-[#a855f7] block">Медный экран (θ<sub>к</sub>=${h.screenTemp}°C, ${faultLabelShort}=${iScreenFaultKa} кА)</span>
+                            ${recScr ? `<div class="text-2xl font-extrabold font-mono text-white mt-0.5">${recScr.sec} мм² <span class="text-xs font-sans font-normal text-slate-400">(расч. ${sScreenCalc.toFixed(2)} мм²)</span></div>` : `<div class="text-sm font-bold text-rose-400 mt-1">Требуется экран &gt; 150 мм²</div>`}
                         </div>
-                        <span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-bold bg-[#8b5cf6]/20 text-[#d8b4fe] border border-[#a855f7]/35">θэ=${h.screenTemp}°C</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${activeScr.ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border-rose-400/40'}">${activeScr.ok ? 'Подходит' : 'Мало'}</span>
                     </div>
-
-                    <div class="grid grid-cols-3 gap-1.5 text-center">
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">${isResistorNeutral ? 'Ток ОЗЗ (Iозз)' : '2-ф КЗ I⁽²⁾кз'}</span><strong class="text-xs font-mono text-white">${iScreenFaultKa.toFixed(2)} кА</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Iдоп экрана (${h.t}с)</span><strong class="text-xs font-mono ${activeScr.ok ? 'text-[#00f2fe]' : 'text-rose-400'}">${activeScr.iPerm.toFixed(2)} кА</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Диаметр Dнар</span><strong class="text-xs font-mono text-white">${getCableGeometry(activeCore.sec, activeScr.sec).dOut} мм</strong></div>
+                    <div class="pill-control py-1.5 px-3 flex items-center justify-between gap-2 text-[11px] font-mono ${activeScr.ok ? 'text-emerald-300 border-emerald-500/35' : 'text-rose-300 border-rose-500/45'}">
+                        <span>Экран ${activeScr.sec} мм²: I<sub>доп</sub>(t=${h.t}с) vs ${faultLabelShort}:</span>
+                        <strong class="whitespace-nowrap">${activeScr.iPerm.toFixed(2)} кА ${activeScr.ok ? '≥' : '<'} ${iScreenFaultKa} кА</strong>
                     </div>
-
                     <div class="overflow-hidden rounded-xl border border-[#8b5cf6]/25 bg-[#0b0a17]/70">
                         <table class="w-full text-left text-xs">
-                            <thead>
-                                <tr class="bg-[#07060e]/90 text-slate-400 text-[10px] border-b border-[#8b5cf6]/20">
-                                    <th class="py-2 px-2.5 font-bold">S<sub>экр</sub></th>
-                                    <th class="py-2 px-2 font-bold">I<sub>кз.1с</sub></th>
-                                    <th class="py-2 px-2 font-bold">I<sub>доп</sub> / ${faultLabelShort} (t=${h.t}с)</th>
-                                    <th class="py-2 px-2.5 text-right font-bold">Статус</th>
-                                </tr>
-                            </thead>
+                            <thead><tr class="bg-[#07060e]/90 text-slate-400 text-[10px] border-b border-[#8b5cf6]/20"><th class="py-2 px-2.5 font-bold">S<sub>экр</sub></th><th class="py-2 px-2 font-bold">I<sub>кз.1с</sub></th><th class="py-2 px-2 font-bold">I<sub>доп</sub>(t=${h.t}с) vs ${faultLabelShort}=${iScreenFaultKa} кА</th><th class="py-2 px-2 text-right font-bold">Статус</th></tr></thead>
                             <tbody>
-                                ${scrSlice.map(x => `<tr onclick="pickHvScreen(${x.sec})" class="cursor-pointer border-b border-[#8b5cf6]/15 transition ${recScr && x.sec === recScr.sec ? 'bg-emerald-500/15 text-white font-bold' : (x.sec === activeScr.sec ? 'bg-[#8b5cf6]/20 text-white' : 'text-slate-300')}">
-                                    <td class="py-2 px-2.5 font-mono whitespace-nowrap">${x.sec} мм² ${recScr && x.sec === recScr.sec ? '<span class="ml-1 text-[9px] px-1 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК</span>' : ''}</td>
-                                    <td class="py-2 px-2 font-mono text-slate-400 whitespace-nowrap">${x.i1s.toFixed(1)} кА</td>
-                                    <td class="py-2 px-2 font-mono whitespace-nowrap ${x.ok ? 'text-[#00f2fe]' : 'text-rose-400 font-bold'}">${x.iPerm.toFixed(2)} / ${iScreenFaultKa.toFixed(2)} кА</td>
-                                    <td class="py-2 px-2.5 text-right font-semibold whitespace-nowrap ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok ? 'Подходит' : 'Мало ТКЗ'}</td>
-                                </tr>`).join('')}
+                                ${scrSlice.map(x => `<tr onclick="pickHvScreen(${x.sec})" class="cursor-pointer border-b border-[#8b5cf6]/15 transition ${recScr && x.sec === recScr.sec ? 'bg-emerald-500/15 text-white font-bold' : (x.sec === activeScr.sec ? 'bg-[#8b5cf6]/20 text-white' : 'text-slate-300')}"><td class="py-2 px-2.5 font-mono">${x.sec} мм² ${recScr && x.sec === recScr.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono text-slate-400">${x.i1s.toFixed(1)} кА</td><td class="py-2 px-2 font-mono ${x.ok ? 'text-[#00f2fe]' : 'text-rose-400 font-bold'}"><span class="whitespace-nowrap">${x.iPerm.toFixed(2)} ${x.ok ? '≥' : '<'} ${iScreenFaultKa} кА</span></td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}
                             </tbody>
                         </table>
                     </div>
                 </div>` : ''}
             `;
 
-            const gndBox = document.getElementById('hv-grounding-results-box');
-            const barWidth = Math.min(100, Math.round(used50VPct));
-            const barColor = pass50V ? 'bg-emerald-400' : 'bg-rose-500';
-
-            const svgProps = {
-                len: h.len,
-                iScreenPct: (iScreenRatio * 100).toFixed(1),
-                iScreenA: (iOneCable * iScreenRatio).toFixed(0),
-                dpSolidKw: (pScreenSolidWatts / 1000).toFixed(2),
-                ki: kiFactor.toFixed(3),
-                iDopSolid: iDopSolidBonding,
-                okSolid: okSolidBonding,
-                uInduced: uInduced.toFixed(1),
-                passSingle: passSingleEnded,
-                iOneCable,
-                xm,
-                secs: isManualTransp ? h.transpSecs : [maxSecLenM, maxSecLenM, maxSecLenM]
-            };
-
-            const activeSchematicHtml = h.ins === 'XLPE' ? renderGroundingSchemeSvg(schemeKey, svgProps, 'dark') : '';
-            const secondarySchematicsHtml = h.ins === 'XLPE' ? `
-                <details class="group pt-1">
-                    <summary class="cursor-pointer list-none flex items-center justify-between text-[11px] font-bold text-[#00f2fe] hover:text-white py-1 px-1 select-none">
-                        <span>Показать схемы остальных вариантов заземления (для сравнения)</span>
-                        <span class="transition-transform group-open:rotate-180 text-xs">▼</span>
-                    </summary>
-                    <div class="space-y-2 pt-1">
-                        ${schemeKey !== 'solid' ? renderGroundingSchemeSvg('solid', svgProps, 'dark') : ''}
-                        ${schemeKey !== 'single' ? renderGroundingSchemeSvg('single', svgProps, 'dark') : ''}
-                        ${schemeKey !== 'transposition' ? renderGroundingSchemeSvg('transposition', svgProps, 'dark') : ''}
-                    </div>
-                </details>
-            ` : '';
-
-            gndBox.innerHTML = `
+            // --- ПОДВКЛАДКА 2: ЗАЗЕМЛЕНИЕ И ЭКОНОМИКА ---
+            document.getElementById('hv-grounding-results-box').innerHTML = h.ins === 'XLPE' ? `
+                <!-- Схема заземления и конструктор участков транспозиции -->
                 <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2.5">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${schemeAccent}"></div>
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${schemeStripe}"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[10px] font-bold text-[#00f2fe] uppercase tracking-wider">Рекомендуемая схема (М.В. Дмитриев)</span>
-                                ${(isCustomGndCore || isCustomGndScr) ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/35 text-[9px] font-bold">ПРОЕКТНОЕ СЕЧЕНИЕ</span>' : ''}
-                            </div>
-                            <h3 class="text-base font-extrabold text-white mt-0.5">${schemeTitle}</h3>
-                            <p class="text-[10px] font-mono text-slate-400 mt-0.5">Расчёт для: <strong>${parPrefix}${gndCore.sec} мм²</strong>${h.ins === 'XLPE' ? ` • экран <strong>${gndScr.sec} мм²</strong>` : ''} • L = <strong>${h.len} м</strong> • U = <strong>${h.voltageKv} кВ</strong></p>
+                            <span class="text-[10px] uppercase tracking-wider font-bold text-[#00f2fe] block">Рекомендуемая схема (${parPrefix}${gndCore.sec}/${gndScr.sec} мм²${(isCustomGndCore || isCustomGndScr) ? ' • задано вручную' : ''})</span>
+                            <div class="text-base sm:text-lg font-extrabold text-white mt-0.5 leading-snug">${schemeTitle}</div>
                         </div>
-                        <button type="button" onclick="exportHvWordReport()" class="px-3 py-1.5 rounded-full neon-btn text-white text-xs font-bold active:scale-95 transition flex items-center gap-1.5 shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            <span>Word</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${schemeBadgeCls}">${schemeBadge}</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 bg-[#07060e]/85 p-1 rounded-full border border-[#8b5cf6]/30">
+                        <button type="button" onclick="setHvTranspMode('auto')" class="py-1.5 px-2 rounded-full text-[11px] font-bold transition ${!isManualTransp ? 'bg-[#00f2fe]/25 text-[#00f2fe] border border-[#00f2fe]/40' : 'text-slate-400 hover:text-white'}">
+                            Идеальная (равные L)
                         </button>
-                    </div>
-                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#8b5cf6]/20 text-[#d8b4fe] border border-[#a855f7]/35">${schemeBadge}</span>
-                    <p class="text-xs text-slate-300 leading-relaxed">${schemeText}</p>
-                    ${activeSchematicHtml}
-                </div>
-
-                ${h.ins === 'XLPE' ? `
-                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2.5">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${passSingleEnded ? 'bg-emerald-400' : 'bg-amber-400'}"></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-white">1. Одностороннее заземление с ОПН</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${passSingleEnded ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-rose-500/15 text-rose-300 border-rose-400/35'}">${passSingleEnded ? 'ПРОХОДИТ' : 'НУЖНА ТРАНСПОЗИЦИЯ'}</span>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-1.5 text-center">
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Напряж. U<sub>нав</sub></span><strong class="text-xs font-mono ${pass50V ? 'text-emerald-400' : 'text-rose-400'}">${uInduced.toFixed(1)} В</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">При КЗ U<sub>кз.э</sub></span><strong class="text-xs font-mono ${pass5kV ? 'text-emerald-400' : 'text-rose-400'}">${uKzInducedKv.toFixed(2)} кВ</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Сопротивл. X<sub>m</sub></span><strong class="text-xs font-mono text-[#00f2fe]">${xm.toFixed(3)} Ом/км</strong></div>
-                    </div>
-
-                    <div class="space-y-1 pt-0.5">
-                        <div class="flex justify-between text-[10px]">
-                            <span class="text-slate-400">Критерий безопасности людей (предел 50 В):</span>
-                            <span class="font-mono font-bold ${pass50V ? 'text-emerald-400' : 'text-rose-400'}">${pass50V ? `запас ${margin50VPct.toFixed(0)}%` : `превышение в ${(uInduced / 50).toFixed(1)}×`}</span>
-                        </div>
-                        <div class="h-1.5 w-full bg-[#07060e] rounded-full overflow-hidden border border-white/10">
-                            <div class="h-full ${barColor} rounded-full transition-all" style="width: ${barWidth}%"></div>
-                        </div>
-                    </div>
-
-                    <div class="text-[10px] text-slate-400 font-mono flex flex-wrap justify-between gap-1 pt-0.5">
-                        <span>S<sub>осей</sub>=${sSpacing} мм, D<sub>экр</sub>=${geom.dScr} мм</span>
-                        <span>При I<sub>доп</sub>: ${uInducedAtIdop.toFixed(1)} В</span>
-                    </div>
-                </div>
-
-                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2.5">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${okSolidBonding ? 'bg-[#00f2fe]' : 'bg-rose-500'}"></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-white">2. Двухстороннее глухое заземление</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${okSolidBonding ? 'bg-[#00f2fe]/15 text-[#00f2fe] border-[#00f2fe]/35' : 'bg-rose-500/15 text-rose-300 border-rose-400/35'}">${okSolidBonding ? 'ДОПУСТИМО ПО ТОКУ' : 'ПЕРЕГРУЗ ЖИЛЫ'}</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-1.5 text-center">
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Ток в экране I<sub>э</sub></span><strong class="text-xs font-mono text-white">${(iScreenRatio * 100).toFixed(0)}% I<sub>ж</sub> (${(iOneCable * iScreenRatio).toFixed(0)}А)</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Коэф. сниж. K<sub>и</sub></span><strong class="text-xs font-mono text-amber-300">${kiFactor.toFixed(3)}</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">I<sub>доп</sub> с заземл.</span><strong class="text-xs font-mono ${okSolidBonding ? 'text-white' : 'text-rose-400'}">${iDopSolidBonding} А</strong></div>
-                    </div>
-                    <p class="text-[10px] text-slate-400 leading-relaxed">
-                        Потери в экранах составляют <strong>${(dpLossRatio * 100).toFixed(0)}%</strong> от потерь в жилах (<strong>${(pScreenSolidWatts / 1000).toFixed(2)} кВт</strong> на 1 нитку). Рекомендуется только для коротких трасс (до 500–600 м) или при большом запасе по току.
-                    </p>
-                </div>
-
-                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2.5">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${passTranspAll ? 'bg-[#a855f7]' : 'bg-rose-500'}"></div>
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <span class="text-xs font-bold text-white">3. Транспозиция экранов (М.В. Дмитриев)</span>
-                        <div class="flex items-center gap-1 bg-[#07060e] p-0.5 rounded-full border border-[#8b5cf6]/35">
-                            <button type="button" onclick="setHvTranspMode('auto')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold transition ${!isManualTransp ? 'bg-[#a855f7]/30 text-white' : 'text-slate-400 hover:text-white'}">Авто (${autoCycles} ц.)</button>
-                            <button type="button" onclick="setHvTranspMode('manual')" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold transition ${isManualTransp ? 'bg-[#00f2fe]/25 text-[#00f2fe]' : 'text-slate-400 hover:text-white'}">Участки КТ</button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-1.5 text-center">
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Циклов / Участков</span><strong class="text-xs font-mono text-white">${nCycles} ц. / ${nSections} уч.</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Макс. участок</span><strong class="text-xs font-mono ${maxSecLenM <= lMaxLongDrum ? 'text-[#00f2fe]' : 'text-amber-300'}">${maxSecLenM} м</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Напр. в узлах КТ</span><strong class="text-xs font-mono ${passNode50V ? 'text-emerald-400' : 'text-rose-400'}">${uNodeV.toFixed(1)} В</strong></div>
+                        <button type="button" onclick="setHvTranspMode('manual')" class="py-1.5 px-2 rounded-full text-[11px] font-bold transition ${isManualTransp ? 'bg-[#a855f7]/30 text-[#d8b4fe] border border-[#a855f7]/50' : 'text-slate-400 hover:text-white'}">
+                            Неидеальная (L1, L2, L3)
+                        </button>
                     </div>
 
                     ${isManualTransp ? `
-                    <div class="bg-[#0b0a17]/80 border border-[#8b5cf6]/25 rounded-xl p-2.5 space-y-2">
-                        <div class="flex items-center justify-between text-[10px]">
-                            <span class="text-slate-300 font-semibold">Длины участков между муфтами КТ (м):</span>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="equalizeHvTranspSecs()" class="text-[#00f2fe] hover:underline font-bold">Выровнять</button>
-                                <button type="button" onclick="addHvTranspCycle()" class="text-emerald-400 hover:underline font-bold">+ Цикл (3 уч.)</button>
-                                ${h.transpSecs.length > 3 ? `<button type="button" onclick="removeHvTranspCycle()" class="text-rose-400 hover:underline font-bold">- Цикл</button>` : ''}
+                    <div class="bg-[#0b0a17]/85 border border-[#8b5cf6]/30 rounded-xl p-2.5 space-y-2">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300">Участки трассы (&Sigma;L = ${h.len} м)</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="equalizeHvTranspSecs()" class="text-[10px] text-slate-400 hover:text-[#00f2fe] underline">Выровнять</button>
+                                ${h.transpSecs.length > 3 ? `<button type="button" onclick="removeHvTranspCycle()" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">-3 уч.</button>` : ''}
+                                <button type="button" onclick="addHvTranspCycle()" class="px-2 py-0.5 rounded bg-[#00f2fe]/20 text-[#00f2fe] text-[10px] font-bold">+ Цикл (3 уч.)</button>
                             </div>
                         </div>
                         <div class="grid grid-cols-3 gap-1.5">
-                            ${h.transpSecs.map((secLen, idx) => {
-                                const uSec = (iOneCable * ((+secLen || 0) / 1000) * xm).toFixed(1);
-                                const over50 = +uSec > 50;
-                                return `<div class="pill-control px-2 py-1 flex items-center justify-between ${over50 ? 'border-rose-500/60' : ''}">
-                                    <span class="text-[9px] text-slate-400 shrink-0">L${idx + 1}:</span>
-                                    <input type="number" step="10" min="1" value="${secLen}" oninput="updHvTranspSec(${idx}, this.value)" class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none mx-0.5">
-                                    <span class="text-[9px] font-mono ${over50 ? 'text-rose-400 font-bold' : 'text-emerald-400'} shrink-0">${uSec}В</span>
-                                </div>`;
-                            }).join('')}
-                        </div>
-                        <div class="flex items-center justify-between text-[10px] font-mono pt-0.5 border-t border-white/10">
-                            <span class="text-slate-400">Несимметрия: <strong class="${unbalPct > 15 ? 'text-amber-300' : 'text-emerald-400'}">${unbalPct.toFixed(1)}%</strong> (${Math.round(lUnbalM)} м)</span>
-                            <span class="text-slate-400">Остат. ток I<sub>э</sub>: <strong class="text-white">${(iOneCable * iScreenTranspRatio).toFixed(1)} А</strong> (K<sub>и</sub>=${kiTranspFactor.toFixed(3)})</span>
+                            ${h.transpSecs.map((secVal, idx) => `
+                                <div class="pill-control px-2 py-1 flex items-center justify-between gap-1">
+                                    <span class="text-[10px] font-mono text-[#a855f7] font-bold">L${idx + 1}:</span>
+                                    <input type="number" step="10" min="1" value="${secVal}" onchange="updHvTranspSec(${idx}, this.value)"
+                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
+                                    <span class="text-[9px] text-slate-400">м</span>
+                                </div>
+                            `).join('')}
                         </div>
                     </div>` : ''}
 
-                    <div class="text-[10px] text-slate-400 font-mono flex flex-wrap justify-between gap-1">
-                        <span>При КЗ в узле: <strong class="${passNode5kV ? 'text-white' : 'text-rose-400'}">${uKzNodeKv.toFixed(2)} кВ</strong> (≤5 кВ)</span>
-                        <span>Оборудование: <strong>${nTranspJoints}</strong> муфт КТ, <strong>${nOpnTotal}</strong> ОПН</span>
+                    <div class="grid grid-cols-2 gap-1.5 text-center">
+                        <div class="pill-control py-1.5 px-2.5 flex items-center justify-between"><span class="text-[9px] text-slate-400">На всю L (≤50В):</span><strong class="text-xs font-mono ${pass50V ? (uInduced >= 40 ? 'text-amber-400' : 'text-emerald-400') : 'text-rose-400'}">${uInduced.toFixed(1)} В</strong></div>
+                        <div class="pill-control py-1.5 px-2.5 flex items-center justify-between"><span class="text-[9px] text-slate-400">При Iкз⁽³⁾ (≤5кВ):</span><strong class="text-xs font-mono ${pass5kV ? (uKzInducedKv >= 4.0 ? 'text-amber-400' : 'text-emerald-400') : 'text-rose-400'}">${uKzInducedKv.toFixed(2)} кВ</strong></div>
                     </div>
-                    <div class="text-[10px] text-slate-400">
-                        Строительная длина на барабане (типовая до ${lMaxStandardDrum} м, спецзаказ до ${lMaxLongDrum} м): <strong class="${maxSecLenM <= lMaxStandardDrum ? 'text-emerald-400' : (maxSecLenM <= lMaxLongDrum ? 'text-amber-300' : 'text-rose-400')}">${maxSecLenM <= lMaxStandardDrum ? 'стандартный барабан' : (maxSecLenM <= lMaxLongDrum ? 'увеличенный барабан' : 'требуются доп. соединительные муфты')}</strong>.
-                    </div>
+                    ${schemeRecHtml}
                 </div>
 
+                <!-- Экономика и сводка по 3 схемам заземления -->
                 <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2.5">
-                    <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-500"></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-white">4. Экономика потерь в экранах (1 нитка)</span>
-                        <span class="text-[10px] font-mono text-emerald-400 font-bold">τ = ${tauCalc} ч/год</span>
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${passSingleEnded ? 'bg-[#00f2fe]' : 'bg-amber-400'}"></div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] uppercase tracking-wider font-bold text-amber-400">Экономика и выбор схемы (1 цепь${h.par > 1 ? ` из ${h.par}` : ''})</span>
+                        <span class="text-[10px] font-mono text-slate-400">T<sub>max</sub>=${h.tmax}ч &rarr; τ=${tauCalc}ч</span>
                     </div>
-                    <div class="grid grid-cols-3 gap-1.5 text-center">
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Экономия мощности</span><strong class="text-xs font-mono text-emerald-400">${(pSavedWatts / 1000).toFixed(2)} кВт</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Экономия в год</span><strong class="text-xs font-mono text-white">${moneySavedYearMln.toFixed(2)} млн ₽</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Окупаемость</span><strong class="text-xs font-mono ${paybackYears <= 7 ? 'text-[#00f2fe]' : 'text-amber-300'}">${isFinite(paybackYears) ? paybackYears + ' лет' : '—'}</strong></div>
+                    
+                    <div class="grid grid-cols-2 gap-1.5 text-center">
+                        <div class="pill-control py-1.5 px-2.5"><span class="text-[9px] text-slate-400 block">Экономия потерь (vs 2-ст.)</span><strong class="text-xs font-mono text-white">${(pSavedWatts/1000).toFixed(2)} кВт</strong></div>
+                        <div class="pill-control py-1.5 px-2.5"><span class="text-[9px] text-slate-400 block">Окупаемость трансп.</span><strong class="text-xs font-mono text-[#00f2fe]">${paybackStr}</strong></div>
                     </div>
-                    <div class="text-[10px] text-slate-400 font-mono flex justify-between px-1">
-                        <span>Затраты: ${transpCostOneChain.toFixed(2)} млн ₽ (${nCycles}×${h.transpCost})</span>
-                        <span>Энергия: ${Math.round(wSavedYearKwh).toLocaleString('ru-RU')} кВт·ч/год</span>
+                    
+                    <div class="text-[11px] text-slate-300 leading-relaxed bg-[#0b0a17]/80 border border-[#8b5cf6]/25 rounded-xl p-2.5">
+                        Затраты на ${nCycles} цикл. транспозиции: <strong>${transpCostOneChain.toFixed(2)} млн ₽</strong> • Годовая экономия (относительно глухого 2-ст. заземления при τ=${tauCalc} ч): <strong>${moneySavedYearMln.toFixed(3)} млн ₽/год</strong> (${wSavedYearKwh.toFixed(0)} кВт·ч) &rarr; расчётная окупаемость: <strong class="text-[#00f2fe]">${paybackStr}</strong>.
+                    </div>
+
+                    <!-- 3 ЧЁТКИХ ВЫВОДА СО СХЕМАМИ ПО ВСЕМ СПОСОБАМ ЗАЗЕМЛЕНИЯ -->
+                    <div class="space-y-2 pt-0.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block px-0.5">Сводный вывод и схемы по способам заземления:</span>
+
+                        <!-- 1. Двухстороннее глухое заземление -->
+                        <div class="bg-[#0b0a17]/85 border ${okSolidBonding ? 'border-emerald-500/35' : 'border-rose-500/35'} rounded-xl p-2.5 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-white">1. Двухстороннее глухое (без ОПН)</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono shrink-0 ${okSolidBonding ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'}">
+                                    ${okSolidBonding ? '✓ Подходит' : '✕ Не подходит'}
+                                </span>
+                            </div>
+                            <div class="text-[10px] text-slate-300 leading-snug">
+                                Потери в экранах <strong>${(pScreenSolidWatts/1000).toFixed(2)} кВт</strong>, ток экрана <strong>I<sub>э</sub>/I<sub>ж</sub> = ${(iScreenRatio * 100).toFixed(0)}%</strong> (K<sub>и</sub> = ${kiFactor.toFixed(2)}). Допустимый ток <strong>${iDopSolidBonding} А</strong> против <strong>${gndCore.cur.toFixed(1)} А</strong> — ${okSolidBonding ? 'тепловой режим проходит.' : 'перегрев жилы (не проходит по току).'}
+                            </div>
+                            ${renderGroundingSchemeSvg('solid', {
+                                len: h.len,
+                                iScreenPct: (iScreenRatio * 100).toFixed(0),
+                                iScreenA: (iOneCable * iScreenRatio).toFixed(1),
+                                dpSolidKw: (pScreenSolidWatts / 1000).toFixed(2),
+                                ki: kiFactor.toFixed(2),
+                                iDopSolid: iDopSolidBonding,
+                                okSolid: okSolidBonding
+                            }, 'dark')}
+                        </div>
+
+                        <!-- 2. Одностороннее заземление с коробкой ОПН -->
+                        <div class="bg-[#0b0a17]/85 border ${passSingleEnded ? 'border-emerald-500/35' : 'border-rose-500/35'} rounded-xl p-2.5 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-white">2. Одностороннее с коробкой ОПН</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono shrink-0 ${passSingleEnded ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'}">
+                                    ${passSingleEnded ? '✓ Подходит' : '✕ Не подходит'}
+                                </span>
+                            </div>
+                            <div class="text-[10px] text-slate-300 leading-snug">
+                                Потерь в экране нет, затрат минимум. U<sub>нав</sub> = <strong class="${pass50V ? 'text-emerald-400' : 'text-rose-400'}">${uInduced.toFixed(1)} В</strong> (${used50VPct.toFixed(0)}% от 50 В, ${pass50V ? `запас ${margin50VPct.toFixed(0)}%` : 'превышение'}), при токе до I<sub>доп</sub> около <strong>${uInducedAtIdop.toFixed(1)} В</strong>; U<sub>кз</sub><sup>(3)</sup> = <strong class="${pass5kV ? 'text-emerald-400' : 'text-rose-400'}">${uKzInducedKv.toFixed(2)} кВ</strong> (≤5 кВ).
+                            </div>
+                            ${renderGroundingSchemeSvg('single', {
+                                len: h.len,
+                                uInduced: uInduced.toFixed(1),
+                                passSingle: passSingleEnded
+                            }, 'dark')}
+                        </div>
+
+                        <!-- 3. Транспозиция экранов -->
+                        <div class="bg-[#0b0a17]/85 border ${passTranspAll ? 'border-emerald-500/35' : 'border-rose-500/35'} rounded-xl p-2.5 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold text-white">3. Транспозиция экранов (${nCycles} цикл.)</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono shrink-0 ${passTranspAll ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'}">
+                                    ${passTranspAll ? '✓ Подходит' : '✕ Не подходит'}
+                                </span>
+                            </div>
+                            <div class="text-[10px] text-slate-300 leading-snug">
+                                Стоит <strong>${transpCostOneChain.toFixed(2)} млн ₽</strong>, потерь ${isManualTransp ? `<strong>${(pScreenTranspWatts/1000).toFixed(2)} кВт</strong>` : 'нет'}, наведённое напряжение на участке <strong class="${passNode50V ? 'text-emerald-400' : 'text-rose-400'}">${uNodeV.toFixed(1)} В</strong> (U<sub>кз</sub> = ${uKzNodeKv.toFixed(2)} кВ). Расчётная окупаемость: <strong class="text-[#00f2fe]">${paybackStr}</strong>.
+                            </div>
+                            ${renderGroundingSchemeSvg('transp', {
+                                secs: isManualTransp ? h.transpSecs : [h.len / (nCycles * 3), h.len / (nCycles * 3), h.len / (nCycles * 3)],
+                                iOneCable,
+                                xm
+                            }, 'dark')}
+                        </div>
                     </div>
                 </div>
 
-                ${secondarySchematicsHtml}
-                ` : ''}
+                <!-- Проверки ТКЗ (по проектным сечениям вкладки) -->
+                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${gndCore.okCoreKz ? 'bg-emerald-400' : 'bg-rose-500'}"></div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-200 block">Проверка жилы на ток КЗ (ПУЭ)</span>
+                            <span class="text-[10px] text-slate-400">Жила ${gndCore.sec} мм² • K = 1/√t = ${kTime}</span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${gndCore.okCoreKz ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'}">${gndCore.okCoreKz ? 'Выполняется' : 'Не выполняется'}</span>
+                    </div>
+                    <div class="pill-control py-1 px-3 text-[11px] font-mono text-center ${gndCore.okCoreKz ? 'text-emerald-300' : 'text-rose-300'}">
+                        I<sub>доп.кз</sub> (${gndCore.iCorePerm.toFixed(3)} кА) ${gndCore.okCoreKz ? '>' : '<'} I⁽³⁾<sub>кз</sub> (${h.ikz.toFixed(3)} кА)
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 ${gndScr.ok ? 'bg-emerald-400' : 'bg-rose-500'}"></div>
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-200 block">Проверка экрана на ток КЗ (${isResistorNeutral ? 'Резистор' : 'Двойное ОЗЗ'})</span>
+                            <span class="text-[10px] text-slate-400">Экран ${gndScr.sec} мм² (θ<sub>к</sub>=${h.screenTemp}°C) • K = ${kTime}</span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${gndScr.ok ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'}">${gndScr.ok ? 'Выполняется' : 'Не выполняется'}</span>
+                    </div>
+                    <div class="pill-control py-1 px-3 text-[11px] font-mono text-center ${gndScr.ok ? 'text-emerald-300' : 'text-rose-300'}">
+                        I<sub>доп.экр</sub> (${gndScr.iPerm.toFixed(3)} кА) ${gndScr.ok ? '≥' : '<'} ${faultLabelShort} (${iScreenFaultKa.toFixed(3)} кА)
+                    </div>
+                </div>
+
+                <!-- Кнопки экспорта отчёта 6/10 кВ -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="exportHvReport('word')"
+                        class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-gradient-to-r from-[#00f2fe]/20 to-[#0ea5e9]/25 border border-[#00f2fe]/45 text-white font-bold text-xs shadow-[0_0_15px_rgba(0,242,254,0.15)] active:scale-95 transition">
+                        <svg class="w-4 h-4 text-[#00f2fe] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <span>Скачать Word (.doc)</span>
+                    </button>
+                    <button type="button" onclick="exportHvReport('pdf')"
+                        class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-gradient-to-r from-[#8b5cf6]/25 to-[#d946ef]/25 border border-[#a855f7]/45 text-white font-bold text-xs shadow-[0_0_15px_rgba(168,85,247,0.15)] active:scale-95 transition">
+                        <svg class="w-4 h-4 text-[#d8b4fe] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                        </svg>
+                        <span>Печать / PDF</span>
+                    </button>
+                </div>
+            ` : `
+                <!-- Кнопки экспорта для БПИ (ААБл) -->
+                <div class="glass-panel rounded-2xl p-3.5 pl-4 relative overflow-hidden space-y-2.5">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#00f2fe]"></div>
+                    <div class="text-xs font-bold text-white">Трёхжильный кабель с БПИ (${h.mat === 'Al' ? 'ААБл-' + h.voltageKv : 'СБл-' + h.voltageKv}, жила ${gndCore.sec} мм²)</div>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">Для трёхжильных кабелей в общей металлической оболочке транспозиция не выполняется. Броня и оболочка заземляются с двух сторон по ПУЭ.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="exportHvReport('word')"
+                        class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-gradient-to-r from-[#00f2fe]/20 to-[#0ea5e9]/25 border border-[#00f2fe]/45 text-white font-bold text-xs shadow-[0_0_15px_rgba(0,242,254,0.15)] active:scale-95 transition">
+                        <span>Скачать Word (.doc)</span>
+                    </button>
+                    <button type="button" onclick="exportHvReport('pdf')"
+                        class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-gradient-to-r from-[#8b5cf6]/25 to-[#d946ef]/25 border border-[#a855f7]/45 text-white font-bold text-xs shadow-[0_0_15px_rgba(168,85,247,0.15)] active:scale-95 transition">
+                        <span>Печать / PDF</span>
+                    </button>
+                </div>
             `;
         }
 
-        function exportHvWordReport() {
+        function exportHvReport(format) {
             const h = state.hv;
+            const uKv = h.voltageKv || 10;
+            const isXlpe = h.ins === 'XLPE';
+            const matName = h.mat === 'Cu' ? 'Медь (Cu)' : 'Алюминий (Al)';
+            const cableMark = isXlpe
+                ? `${h.mat === 'Al' ? 'АПвПг-' + uKv : 'ПвПг-' + uKv}`
+                : `${h.mat === 'Al' ? 'ААБл-' + uKv : 'СБл-' + uKv}`;
+            const layName = isXlpe
+                ? (h.lay === 'triangle' ? 'треугольником вплотную (△)' : `в плоскости с шагом S = ${h.flatS} мм (—)`)
+                : 'трёхжильный кабель в земле';
+
             const allCores = HV_SECS.map(s => evalHv(s, h));
-            const recCore = allCores.find(x => x.okAll) || allCores[allCores.length - 1];
-            const activeCore = (h.selectedCore && allCores.find(x => x.sec === h.selectedCore)) || recCore;
+            const recCore = allCores.find(x => x.okAll);
+            const autoCore = (h.selectedCore && allCores.find(x => x.sec === h.selectedCore)) || recCore || allCores[allCores.length - 1];
+            const core = (h.groundingCore && allCores.find(x => x.sec === h.groundingCore)) || autoCore;
+
+            const sinPhi = Math.sqrt(Math.max(0, 1 - h.cos * h.cos));
+            const loadFormulaStr = h.mode === 'I'
+                ? `I<sub>p</sub> = ${h.val} А (задано током)`
+                : `I<sub>p</sub> = P / (√3 · U<sub>ном</sub> · cos φ) = ${h.val} / (1.732 · ${uKv} · ${h.cos}) = <b>${core.cur.toFixed(2)} А</b>`;
 
             const isResistorNeutral = h.neutralMode === 'resistor';
-            const iScreenFaultKa = isResistorNeutral ? +(h.iozz / 1000).toFixed(3) : activeCore.ikz2;
-            const kTime = activeCore.kTime;
+            const iScreenFaultKa = isResistorNeutral ? +(h.iozz / 1000).toFixed(3) : core.ikz2;
+            const faultLabelHtml = isResistorNeutral ? 'I<sub>озз</sub>' : 'I<sub>кз</sub><sup>(2)</sup>';
+
+            const kTime = core.kTime;
             const lnTerm = Math.log((h.screenTemp + 234.5) / (70 + 234.5));
             const sScreenCalc = Math.sqrt((Math.pow(iScreenFaultKa, 2) * h.t) / (Math.pow(1.089, 2) * Math.pow(226, 2) * lnTerm)) * 1000;
 
@@ -2730,273 +2790,348 @@
                 const iPerm = +(i1s * kTime).toFixed(3);
                 return { sec: s, i1s, iPerm, ok: iPerm >= iScreenFaultKa };
             });
-            const recScr = allScreens.find(x => x.ok) || allScreens[allScreens.length - 1];
-            const activeScr = (h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr;
+            const recScr = allScreens.find(x => x.ok);
+            const autoScr = (h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[allScreens.length - 1];
+            const scr = (h.groundingScreen && allScreens.find(x => x.sec === h.groundingScreen)) || autoScr;
 
-            const gndCore = (h.groundingCore && allCores.find(x => x.sec === h.groundingCore)) || activeCore;
-            const gndScr = (h.groundingScreen && allScreens.find(x => x.sec === h.groundingScreen)) || activeScr;
-
-            const geom = getCableGeometry(gndCore.sec, gndScr.sec);
+            const geom = getCableGeometry(core.sec, scr.sec);
             const sSpacing = h.lay === 'triangle' ? geom.dOut : Math.max(geom.dOut, h.flatS);
             const lgRatio = Math.log10((2 * sSpacing) / geom.dScr);
             const lg2 = Math.log10(2);
-            const iOneCable = gndCore.cur / h.par;
+            const iOneCable = core.cur / h.par;
+            const iDopOneCable = core.iDopFact / h.par;
             const ikz3OneCableKa = h.ikz / h.par;
             const lenKm = h.len / 1000;
 
-            let xm = 0;
-            if (h.lay === 'triangle') xm = 0.144 * lgRatio;
-            else xm = 0.144 * Math.sqrt(Math.pow(lgRatio, 2) + Math.pow(lg2, 2) - lgRatio * lg2);
+            const xm = h.lay === 'triangle'
+                ? 0.144 * lgRatio
+                : 0.144 * Math.sqrt(Math.pow(lgRatio, 2) + Math.pow(lg2, 2) - lgRatio * lg2);
+
+            const xmFormulaHtml = h.lay === 'triangle'
+                ? `X<sub>m</sub> = 0.144 · lg(2 · S / d<sub>э</sub>) = 0.144 · lg(2 · ${sSpacing} / ${geom.dScr}) = 0.144 · ${lgRatio.toFixed(4)} = <b>${xm.toFixed(4)} Ом/км</b>`
+                : `X<sub>m</sub> = 0.144 · √(lg²(2S/d<sub>э</sub>) + lg²2 − lg(2S/d<sub>э</sub>)·lg2) = 0.144 · √(${lgRatio.toFixed(4)}² + ${lg2.toFixed(4)}² − ${lgRatio.toFixed(4)}·${lg2.toFixed(4)}) = <b>${xm.toFixed(4)} Ом/км</b>`;
 
             const uInduced = iOneCable * lenKm * xm;
+            const uInducedAtIdop = iDopOneCable * lenKm * xm;
             const uKzInducedKv = ikz3OneCableKa * lenKm * xm;
 
-            const rScreenOhmKm = 21.4 / gndScr.sec;
-            const rCoreOhmKm = gndCore.rTheta;
+            const rScreenOhmKm = 21.4 / scr.sec;
+            const rCoreOhmKm = core.rTheta;
             const iScreenRatio = 1 / Math.sqrt(1 + Math.pow(rScreenOhmKm / xm, 2));
             const dpLossRatio = (rScreenOhmKm / rCoreOhmKm) / (1 + Math.pow(rScreenOhmKm / xm, 2));
             const kiFactor = 1 / Math.sqrt(1 + dpLossRatio);
-            const iDopSolidBonding = +(gndCore.iDopFact * kiFactor).toFixed(1);
-            const okSolidBonding = iDopSolidBonding >= gndCore.cur;
+            const iDopSolidBonding = +(core.iDopFact * kiFactor).toFixed(1);
+            const okSolidBonding = iDopSolidBonding >= core.cur;
 
-            const passSingleEnded = (uInduced <= 50.0) && (uKzInducedKv <= 5.0);
+            const pass50V = uInduced <= 50.0;
+            const pass5kV = uKzInducedKv <= 5.0;
+            const passSingleEnded = pass50V && pass5kV;
+            const margin50VPct = Math.max(0, (1 - uInduced / 50.0) * 100);
+            const used50VPct = (uInduced / 50.0) * 100;
+
             const minCyclesBy50V = Math.max(1, Math.ceil(uInduced / (50 * 3)));
             const minCyclesBy5kV = Math.max(1, Math.ceil(uKzInducedKv / (5.0 * 3)));
             const minCyclesByDrum = Math.max(1, Math.ceil(h.len / 3600));
             const autoCycles = Math.max(minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum);
 
             const isManualTransp = h.transpMode === 'manual';
-            const nCycles = isManualTransp ? Math.max(1, Math.round(h.transpSecs.length / 3)) : autoCycles;
-            const nSections = isManualTransp ? h.transpSecs.length : nCycles * 3;
-            const maxSecLenM = isManualTransp ? Math.max(...h.transpSecs) : Math.round(h.len / nSections);
-            const uNodeV = isManualTransp ? (iOneCable * (maxSecLenM / 1000) * xm) : (uInduced / nSections);
-            const uKzNodeKv = isManualTransp ? (ikz3OneCableKa * (maxSecLenM / 1000) * xm) : (uKzInducedKv / nSections);
+            const secs = isManualTransp
+                ? h.transpSecs.map(x => Math.max(1, +x || 0))
+                : Array.from({ length: autoCycles * 3 }, () => Math.round(h.len / (autoCycles * 3)));
+
+            const nSections = secs.length;
+            const nCycles = Math.max(1, Math.round(nSections / 3));
+            const maxSecLenM = Math.max(...secs);
+            const uNodeV = iOneCable * (maxSecLenM / 1000) * xm;
+            const uKzNodeKv = ikz3OneCableKa * (maxSecLenM / 1000) * xm;
+
+            let sumL1 = 0, sumL2 = 0, sumL3 = 0;
+            secs.forEach((L, idx) => {
+                if (idx % 3 === 0) sumL1 += L;
+                else if (idx % 3 === 1) sumL2 += L;
+                else sumL3 += L;
+            });
+            const sumTotal = sumL1 + sumL2 + sumL3;
+            const lUnbalM = Math.sqrt(Math.max(0, sumL1*sumL1 + sumL2*sumL2 + sumL3*sumL3 - sumL1*sumL2 - sumL2*sumL3 - sumL1*sumL3));
+            const unbalPct = sumTotal > 0 ? (lUnbalM / sumTotal) * 100 : 0;
+
+            const iScreenTranspRatio = isManualTransp && sumTotal > 0 ? iScreenRatio * (lUnbalM / sumTotal) : 0;
+            const dpTranspRatio = isManualTransp ? (rScreenOhmKm / rCoreOhmKm) * Math.pow(iScreenTranspRatio, 2) : 0;
+            const kiTranspFactor = 1 / Math.sqrt(1 + dpTranspRatio);
+            const iDopTransp = +(core.iDopFact * kiTranspFactor).toFixed(1);
+
+            const passTranspNodes = (uNodeV <= 50.0) && (uKzNodeKv <= 5.0);
+            const passTranspAll = passTranspNodes && (iDopTransp >= core.cur);
 
             const tauCalc = Math.round(Math.pow(0.124 + h.tmax / 10000, 2) * 8760);
+            const transpCostOneChain = nCycles * h.transpCost;
             const pCoreOneChainWatts = 3 * Math.pow(iOneCable, 2) * (rCoreOhmKm * lenKm);
             const pScreenSolidWatts = pCoreOneChainWatts * dpLossRatio;
-            const wSavedYearKwh = (pScreenSolidWatts / 1000) * tauCalc;
-            const moneySavedYearMln = (wSavedYearKwh * h.tariff) / 1e6;
-            const transpCostOneChain = nCycles * h.transpCost;
-            const paybackYears = moneySavedYearMln > 0.0001 ? (transpCostOneChain / moneySavedYearMln).toFixed(1) : '—';
+            const pScreenTranspWatts = pCoreOneChainWatts * dpTranspRatio;
 
-            const cableBrand = h.ins === 'XLPE'
-                ? (h.mat === 'Al' ? `АПвПг-${h.voltageKv}` : `ПвПг-${h.voltageKv}`)
-                : (h.mat === 'Al' ? `ААБл-${h.voltageKv}` : `СБл-${h.voltageKv}`);
-            const layName = h.ins === 'XLPE' ? (h.lay === 'triangle' ? 'треугольником вплотную (△)' : `в плоскости с шагом S = ${sSpacing} мм (—)`) : 'трёхжильный кабель в общей оболочке';
-            const parPrefix = h.par > 1 ? `${h.par} × ` : '';
+            const pSavedWatts = Math.max(0, pScreenSolidWatts - pScreenTranspWatts);
+            const wSavedYearKwh = (pSavedWatts / 1000) * tauCalc;
+            const moneySavedYearMln = (wSavedYearKwh * h.tariff) / 1000000;
+            const paybackYears = moneySavedYearMln > 0 ? transpCostOneChain / moneySavedYearMln : Infinity;
+            const paybackStr = paybackYears === Infinity ? '∞' : `${paybackYears.toFixed(1)} лет`;
 
-            let chosenScheme = 'Двухстороннее глухое заземление оболочки';
-            let activeKey = 'single';
-            if (h.ins === 'XLPE') {
-                if (passSingleEnded && h.len <= 1800) {
-                    chosenScheme = 'Одностороннее заземление экранов с установкой коробки ОПН';
-                    activeKey = 'single';
-                } else if (h.len <= 600 && okSolidBonding) {
-                    chosenScheme = 'Двухстороннее глухое заземление экранов';
-                    activeKey = 'solid';
-                } else {
-                    chosenScheme = `Транспозиция экранов (${nCycles} цикл(а) / ${nSections} строительных участков)`;
-                    activeKey = 'transposition';
-                }
+            const needTransp = isManualTransp || h.len > 1500 || !passSingleEnded;
+
+            let explicitChoiceText = '';
+            if (isManualTransp) {
+                explicitChoiceText = `<b>неидеальная транспозиция экранов (${nCycles} цикл., ${nSections} уч.: ${secs.join(' / ')} м) с установкой ОПН в узлах</b> — задана проектом; наведённое напряжение в узлах не превышает ${uNodeV.toFixed(1)} В (≤ 50 В), небаланс длин ${unbalPct.toFixed(1)}%, расчётный срок окупаемости <b>${paybackStr}</b>.`;
+            } else if (h.len > 1500 || !passSingleEnded) {
+                explicitChoiceText = `<b>транспозиция экранов (${nCycles} цикл., ${nSections} уч.: ${secs.join(' / ')} м) с установкой ОПН в узлах</b> — ${h.len > 1500 ? `длина линии L = ${h.len} м > 1500 м (кабель большой длины по М.В. Дмитриеву)` : `превышен порог допустимого наведённого напряжения на всю длину (U<sub>нав</sub> = ${uInduced.toFixed(1)} В / U<sub>кз</sub> = ${uKzInducedKv.toFixed(2)} кВ)`}; наведённое напряжение в узлах снижается до ${uNodeV.toFixed(1)} В (≤ 50 В), расчётный срок окупаемости составляет <b>${paybackStr}</b>.`;
+            } else if (h.len >= 600) {
+                explicitChoiceText = `<b>одностороннее заземление экранов с коробкой ОПН на конце</b> — длина линии L = ${h.len} м относится к средней длине (600–1500 м), наведённое напряжение U<sub>нав</sub> = ${uInduced.toFixed(1)} В ≤ 50 В (запас ${margin50VPct.toFixed(0)}%), U<sub>кз</sub><sup>(3)</sup> = ${uKzInducedKv.toFixed(2)} кВ ≤ 5,0 кВ; потерь в экране нет, затраты минимальны.`;
+            } else {
+                explicitChoiceText = okSolidBonding
+                    ? `<b>одностороннее заземление с коробкой ОПН</b> или <b>двухстороннее глухое заземление экранов</b> — длина линии L = ${h.len} м &lt; 600 м (малая длина по М.В. Дмитриеву), U<sub>нав</sub> = ${uInduced.toFixed(1)} В ≤ 50 В, и при двухстороннем заземлении проходит условие пропускной способности жилы (I<sub>доп.гл</sub> = ${iDopSolidBonding} А ≥ I<sub>p</sub> = ${core.cur.toFixed(1)} А).`
+                    : `<b>одностороннее заземление экранов с коробкой ОПН</b> — длина линии L = ${h.len} м &lt; 600 м (малая длина), U<sub>нав</sub> = ${uInduced.toFixed(1)} В ≤ 50 В; двухстороннее глухое заземление не применяется, так как не проходит по пропускной способности жилы (I<sub>доп.гл</sub> = ${iDopSolidBonding} А &lt; I<sub>p</sub> = ${core.cur.toFixed(1)} А).`;
             }
 
-            const svgPrintProps = {
-                len: h.len,
-                iScreenPct: (iScreenRatio * 100).toFixed(1),
-                iScreenA: (iOneCable * iScreenRatio).toFixed(0),
-                dpSolidKw: (pScreenSolidWatts / 1000).toFixed(2),
-                ki: kiFactor.toFixed(3),
-                iDopSolid: iDopSolidBonding,
-                okSolid: okSolidBonding,
-                uInduced: uInduced.toFixed(1),
-                passSingle: passSingleEnded,
-                iOneCable,
-                xm,
-                secs: isManualTransp ? h.transpSecs : [maxSecLenM, maxSecLenM, maxSecLenM]
-            };
+            const printAllSchemesHtml = `
+                <div style="margin-top: 8pt;">
+                    <div style="font-size: 11.5pt; font-weight: bold; margin-bottom: 4pt;">Схемы заземления экранов для рассматриваемых вариантов:</div>
+                    ${renderGroundingSchemeSvg('solid', {
+                        len: h.len,
+                        iScreenPct: (iScreenRatio * 100).toFixed(0),
+                        iScreenA: (iOneCable * iScreenRatio).toFixed(1),
+                        dpSolidKw: (pScreenSolidWatts / 1000).toFixed(2),
+                        ki: kiFactor.toFixed(2),
+                        iDopSolid: iDopSolidBonding,
+                        okSolid: okSolidBonding
+                    }, 'print')}
+                    ${renderGroundingSchemeSvg('single', {
+                        len: h.len,
+                        uInduced: uInduced.toFixed(1),
+                        passSingle: passSingleEnded
+                    }, 'print')}
+                    ${renderGroundingSchemeSvg('transp', {
+                        secs: secs,
+                        iOneCable,
+                        xm
+                    }, 'print')}
+                </div>
+            `;
 
-            const printSvgBlock = h.ins === 'XLPE' ? renderGroundingSchemeSvg(activeKey, svgPrintProps, 'print') : '';
-            const sinPhi = Math.sqrt(Math.max(0, 1 - h.cos * h.cos));
-            const todayStr = new Date().toLocaleDateString('ru-RU');
-
-            const docHtml = `
-<!DOCTYPE html>
-<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            const nowStr = new Date().toLocaleDateString('ru-RU');
+            const alphaVal = h.mat === 'Cu' ? 0.00393 : 0.00403;
+            const docHtml = `<!DOCTYPE html>
+<html lang="ru">
 <head>
-<meta charset="utf-8">
-<title>Расчёт КЛ ${h.voltageKv} кВ — ${cableBrand}</title>
+<meta charset="UTF-8">
+<title>Расчёт кабельной линии ${uKv} кВ</title>
 <style>
-    @page { size: A4 portrait; margin: 20mm 15mm 20mm 25mm; }
+    @page { size: A4; margin: 20mm 15mm 20mm 25mm; }
     body {
-        font-family: "ISOCPEUR", "GOST type A", "GOST Common", "Times New Roman", serif;
+        font-family: "ISOCPEUR", "GOST type A", "GOST Common", "Courier New", sans-serif;
         font-style: italic;
         font-size: 13pt;
-        line-height: 1.3;
-        color: #000000;
-        background: #ffffff;
+        line-height: 1.38;
+        color: #000;
+        background: #fff;
+        margin: 0;
+        padding: 0;
     }
-    h1 { font-size: 16pt; font-weight: bold; text-align: center; margin: 0 0 4pt 0; }
-    .subtitle { font-size: 11pt; text-align: center; margin: 0 0 14pt 0; color: #222; }
-    h2 { font-size: 14pt; font-weight: bold; border-bottom: 1px solid #000; padding-bottom: 2pt; margin: 14pt 0 6pt 0; page-break-after: avoid; }
+    h1 { font-size: 16pt; text-align: center; text-transform: uppercase; margin: 0 0 12pt 0; letter-spacing: 0.5pt; }
+    h2 { font-size: 13.5pt; margin: 14pt 0 6pt 0; border-bottom: 1px solid #000; padding-bottom: 2pt; }
     p { margin: 4pt 0; text-align: justify; }
-    .formula { margin: 5pt 0 5pt 14pt; font-size: 12.5pt; }
-    table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt 0; font-size: 11pt; }
-    th, td { border: 1px solid #000; padding: 4pt 6pt; text-align: left; }
-    th { background: #f2f2f2; font-weight: bold; text-align: center; }
-    td.num { text-align: right; }
-    td.cen { text-align: center; }
-    .res-box { border: 1.5px solid #000; padding: 7pt 10pt; margin: 8pt 0; background: #fafafa; }
-    .footer { margin-top: 16pt; font-size: 10pt; border-top: 1px solid #666; padding-top: 4pt; text-align: right; }
+    .formula { margin: 5pt 0 5pt 14pt; }
+    table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 11.5pt; }
+    th, td { border: 1px solid #000; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+    th { background: #f2f2f2; font-weight: bold; }
+    .center { text-align: center; }
+    .verdict { border: 1.5px solid #000; padding: 8pt 10pt; margin-top: 10pt; background: #fafafa; }
 </style>
 </head>
 <body>
-    <h1>РАСЧЁТ КАБЕЛЬНОЙ ЛИНИИ ${h.voltageKv} кВ</h1>
-    <div class="subtitle">Выбор сечения токопроводящей жилы, медного экрана и схемы заземления экранов<br>по ПУЭ 7 изд., ГОСТ 34832-2022 и методике М.В. Дмитриева (дата расчёта: ${todayStr})</div>
+    <h1>Расчёт кабельной линии напряжением ${uKv} кВ</h1>
+    <p style="text-align: right; font-size: 10.5pt;">Дата расчёта: ${nowStr} • Нормативная база: ПУЭ 7 изд., ГОСТ 34832-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
 
-    <h2>1. Исходные данные для проектирования</h2>
+    <h2>1. Исходные данные</h2>
     <table>
-        <tr><th style="width: 58%;">Наименование параметра</th><th style="width: 42%;">Значение</th></tr>
-        <tr><td>Номинальное напряжение сети U<sub>ном</sub></td><td class="cen"><strong>${h.voltageKv} кВ</strong></td></tr>
-        <tr><td>Марка кабеля и число параллельных ниток (n)</td><td class="cen"><strong>${parPrefix}${cableBrand}</strong></td></tr>
-        <tr><td>Способ прокладки в траншее</td><td class="cen">${layName}</td></tr>
-        <tr><td>Расчётная длина трассы L</td><td class="cen"><strong>${h.len} м</strong> (${lenKm.toFixed(3)} км)</td></tr>
-        <tr><td>Расчётная нагрузка и коэффициент мощности cos &phi;</td><td class="cen">${h.mode === 'P' ? `P = ${h.val} кВт` : `I<sub>р</sub> = ${h.val} А`} (cos &phi; = ${h.cos})</td></tr>
-        <tr><td>Поправочные коэффициенты прокладки (ПУЭ)</td><td class="cen">K<sub>1</sub>=${h.k1}; K<sub>2</sub>=${h.k2}; K<sub>3</sub>=${h.k3}; K<sub>4</sub>=${h.k4} &rarr; <strong>K<sub>общ</sub> = ${activeCore.kTotal.toFixed(3)}</strong></td></tr>
-        <tr><td>Допустимая потеря напряжения &Delta;U<sub>доп</sub></td><td class="cen">${h.limit.toFixed(1)} %</td></tr>
-        <tr><td>Ток трёхфазного КЗ на шинах I<sub>кз</sub><sup>(3)</sup> и время действия защиты t<sub>кз</sub></td><td class="cen"><strong>${h.ikz} кА</strong>; t<sub>кз</sub> = <strong>${h.t} с</strong></td></tr>
-        ${h.ins === 'XLPE' ? `<tr><td>Режим нейтрали сети ${h.voltageKv} кВ и конечная температура экрана &theta;<sub>э.кон</sub></td><td class="cen">${isResistorNeutral ? `Через резистор (I<sub>озз</sub> = ${h.iozz} А)` : `Изолированная / ДГР (I<sub>кз</sub><sup>(2)</sup> = ${activeCore.ikz2.toFixed(2)} кА)`}; &theta;<sub>э.кон</sub> = ${h.screenTemp} °C</td></tr>` : ''}
+        <tr><th style="width: 58%;">Наименование параметра</th><th style="width: 18%;">Обозначение</th><th>Значение</th></tr>
+        <tr><td>Номинальное напряжение сети</td><td class="center">U<sub>ном</sub></td><td>${uKv} кВ</td></tr>
+        <tr><td>Марка кабеля и материал токопроводящей жилы</td><td class="center">—</td><td>${cableMark} (${matName})</td></tr>
+        <tr><td>Способ прокладки и количество параллельных ниток</td><td class="center">n</td><td>${layName}, n = ${h.par}</td></tr>
+        <tr><td>Расчётная длина трассы кабельной линии</td><td class="center">L</td><td>${h.len} м (${lenKm.toFixed(3)} км)</td></tr>
+        <tr><td>Расчётная нагрузка и коэффициент мощности</td><td class="center">P / cos φ</td><td>${h.mode === 'P' ? h.val + ' кВт' : h.val + ' А'}, cos φ = ${h.cos} (sin φ = ${sinPhi.toFixed(3)})</td></tr>
+        <tr><td>Допустимая потеря напряжения</td><td class="center">ΔU<sub>доп</sub></td><td>${h.limit.toFixed(1)} %</td></tr>
+        <tr><td>Режим заземления нейтрали сети ${uKv} кВ</td><td class="center">—</td><td>${isResistorNeutral ? `Через резистор (I<sub>озз</sub> = ${h.iozz} А)` : 'Изолированная / компенсированная (ДГР)'}</td></tr>
+        <tr><td>Ток трёхфазного КЗ на шинах и время отключения</td><td class="center">I<sub>кз</sub><sup>(3)</sup> / t<sub>кз</sub></td><td>${h.ikz} кА / ${h.t} с</td></tr>
+        <tr><td>Поправочные коэффициенты прокладки (грунт, опорная +15 °C)</td><td class="center">K<sub>1</sub>..K<sub>4</sub></td><td>K<sub>1</sub>=${h.k1}, K<sub>2</sub>=${h.k2}, K<sub>3</sub>=${h.k3}, K<sub>4</sub>=${h.k4}</td></tr>
     </table>
 
-    <h2>2. Выбор сечения токопроводящей жилы</h2>
-    <p>2.1. Расчётный рабочий ток линии (суммарный по всем параллельным ниткам):</p>
-    <div class="formula">
-        ${h.mode === 'P'
-            ? `I<sub>р</sub> = P / (&radic;3 &middot; U<sub>ном</sub> &middot; cos &phi;) = ${h.val} / (1,732 &middot; ${h.voltageKv} &middot; ${h.cos}) = <strong>${activeCore.cur.toFixed(1)} А</strong>`
-            : `I<sub>р</sub> = <strong>${activeCore.cur.toFixed(1)} А</strong> (задано исходными данными)`}
-    </div>
+    <h2>2. Выбор и проверка сечения токопроводящей жилы</h2>
+    <p class="formula">1) Расчётный рабочий ток линии:<br>${loadFormulaStr}</p>
+    <p class="formula">2) Результирующий поправочный коэффициент:<br>K<sub>общ</sub> = K<sub>1</sub> · K<sub>2</sub> · K<sub>3</sub> · K<sub>4</sub> = ${h.k1} · ${h.k2} · ${h.k3} · ${h.k4} = <b>${core.kTotal.toFixed(3)}</b></p>
+    <p>Принимаем к расчёту кабель сечением жилы <b>${h.par > 1 ? h.par + ' × ' : ''}${core.sec} мм²</b>${h.groundingCore ? ' <i>(задано вручную в проекте)</i>' : ''} (каталожный длительно допустимый ток I<sub>табл</sub> = ${core.baseIdop} А, сопротивление при 20 °C по ГОСТ 22483-2021 R<sub>20</sub> = ${core.r20} Ом/км, X<sub>0</sub> = ${core.x0.toFixed(4)} Ом/км).</p>
+    <p class="formula">3) Проверка по длительно допустимому току нагрева в нормальном режиме:<br>I<sub>доп.ф</sub> = I<sub>табл</sub> · K<sub>общ</sub> · n = ${core.baseIdop} · ${core.kTotal.toFixed(3)} · ${h.par} = <b>${core.iDopFact} А</b> ${core.okI ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b>${core.okI ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b> (загрузка ${Math.round(core.loadPct)}%).</p>
+    ${h.par >= 2 ? `<p class="formula">4) Проверка послеаварийного режима (отключение 1 нитки из ${h.par}, коэффициент аварийной перегрузки по ПУЭ K<sub>ав</sub> = ${core.kEmerg}):<br>
+    I<sub>доп.ав</sub> = I<sub>табл</sub> · K<sub>общ</sub> · (n − 1) · K<sub>ав</sub> = ${core.baseIdop} · ${core.kTotal.toFixed(3)} · (${h.par} − 1) · ${core.kEmerg} = <b>${core.iDopEmerg} А</b> ${core.okEmerg ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b>${core.okEmerg ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>` : ''}
+    <p class="formula">${h.par >= 2 ? '5' : '4'}) Температурный пересчёт активного сопротивления жилы на рабочую температуру θ<sub>раб</sub> = ${core.thetaWork} °C:<br>
+    R<sub>θ</sub> = R<sub>20</sub> · (1 + α · (θ<sub>раб</sub> − 20)) = ${core.r20} · (1 + ${alphaVal} · (${core.thetaWork} − 20)) = <b>${core.rTheta.toFixed(4)} Ом/км</b></p>
+    <p class="formula">${h.par >= 2 ? '6' : '5'}) Проверка потерей напряжения в нормальном режиме:<br>ΔU = √3 · I<sub>p</sub> · L · ((R<sub>θ</sub> · cos φ + X<sub>0</sub> · sin φ) / n) = 1.732 · ${core.cur.toFixed(2)} · ${lenKm.toFixed(3)} · ((${core.rTheta.toFixed(4)} · ${h.cos} + ${core.x0.toFixed(4)} · ${sinPhi.toFixed(3)}) / ${h.par}) = <b>${core.dV.toFixed(1)} В</b></p>
+    <p class="formula">ΔU% = (ΔU / U<sub>ном</sub>) · 100% = (${core.dV.toFixed(1)} / ${uKv * 1000}) · 100% = <b>${core.dPct.toFixed(2)} %</b> ${core.okU ? '≤' : '>'} ΔU<sub>доп</sub> = ${h.limit.toFixed(1)} % — <b>${core.okU ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
+    <p class="formula">${h.par >= 2 ? '7' : '6'}) Коэффициент времени и проверка термической стойкости жилы по трёхфазному току КЗ (ПУЭ гл. 1.4, I<sub>кз.1с</sub> = ${core.iCore1s} кА):<br>
+    K<sub>t</sub> = 1 / √t<sub>кз</sub> = 1 / √${h.t} = <b>${kTime.toFixed(3)}</b><br>
+    I<sub>доп.кз</sub> = I<sub>кз.1с</sub> · K<sub>t</sub> = ${core.iCore1s} · ${kTime.toFixed(3)} = <b>${core.iCorePerm.toFixed(3)} кА</b> ${core.okCoreKz ? '>' : '<'} I<sub>кз</sub><sup>(3)</sup> = ${h.ikz.toFixed(3)} кА — <b>${core.okCoreKz ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
 
-    <p>2.2. Проверка по длительно допустимому току с учётом поправочных коэффициентов (ПУЭ гл. 1.3):</p>
-    <div class="formula">
-        I<sub>доп.факт</sub> = n &middot; I<sub>табл</sub> &middot; K<sub>общ</sub> = ${h.par} &middot; ${activeCore.baseIdop} &middot; ${activeCore.kTotal.toFixed(3)} = <strong>${activeCore.iDopFact} А</strong> &ge; I<sub>р</sub> = ${activeCore.cur.toFixed(1)} А (загрузка ${Math.round(activeCore.loadPct)}%) — <strong>условие выполняется</strong>.
-    </div>
+    ${isXlpe ? `
+    <h2>3. Выбор и проверка сечения медного экрана кабеля</h2>
+    <p class="formula">1) Расчётный ток замыкания на землю в экране:<br>
+    ${isResistorNeutral
+        ? `При резистивном заземлении нейтрали расчётным является ток однофазного замыкания: ${faultLabelHtml} = I<sub>озз</sub> / 1000 = ${h.iozz} / 1000 = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`
+        : `При изолированной / компенсированной нейтрали расчётным является ток двойного замыкания на землю (методика М.В. Дмитриева): I<sub>кз</sub><sup>(2)</sup> = (√3 / 2) · I<sub>кз</sub><sup>(3)</sup> = 0.866 · ${h.ikz} = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`}</p>
+    <p class="formula">2) Расчётное минимальное сечение медного экрана по термической стойкости (ГОСТ Р МЭК 60949-2014, θ<sub>н</sub> = 70 °C, θ<sub>к</sub> = ${h.screenTemp} °C, β = 234.5):<br>
+    S<sub>экр.расч</sub> = √( (${faultLabelHtml})² · t<sub>кз</sub> / (K<sub>т</sub>² · C² · ln((${h.screenTemp} + 234.5)/(70 + 234.5))) ) · 1000 = √( (${iScreenFaultKa.toFixed(3)}² · ${h.t}) / (1.089² · 226² · ${lnTerm.toFixed(4)}) ) · 1000 = <b>${sScreenCalc.toFixed(2)} мм²</b></p>
+    <p>Принимаем к расчёту медный экран <b>S<sub>экр</sub> = ${scr.sec} мм²</b>${h.groundingScreen ? ' <i>(задано вручную в проекте)</i>' : ''} (односекундный ток КЗ экрана по ГОСТ Р МЭК 60949 I<sub>экр.1с</sub> = ${scr.i1s.toFixed(2)} кА).</p>
+    <p class="formula">3) Проверка термической стойкости выбранного экрана:<br>
+    I<sub>доп.экр</sub> = I<sub>экр.1с</sub> · K<sub>t</sub> = ${scr.i1s.toFixed(2)} · ${kTime.toFixed(3)} = <b>${scr.iPerm.toFixed(3)} кА</b> ${scr.ok ? '≥' : '<'} ${faultLabelHtml} = ${iScreenFaultKa.toFixed(3)} кА — <b>${scr.ok ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
 
-    <p>2.3. Проверка термической стойкости жилы при трёхфазном коротком замыкании:</p>
-    <div class="formula">
-        I<sub>кз.доп</sub> = I<sub>кз.1с</sub> / &radic;t<sub>кз</sub> = ${activeCore.iCore1s.toFixed(1)} / &radic;${h.t} = <strong>${activeCore.iCorePerm.toFixed(2)} кА</strong> &gt; I<sub>кз</sub><sup>(3)</sup> = ${h.ikz} кА — <strong>условие выполняется</strong>.
-    </div>
+    <h2>4. Выбор схемы заземления экранов (по методике М.В. Дмитриева)</h2>
+    <p class="formula">1) Геометрические параметры кабеля (${core.sec}/${scr.sec} мм²): наружный диаметр d<sub>нар</sub> = ${geom.dOut} мм, средний диаметр экрана d<sub>э</sub> = ${geom.dScr} мм, расстояние между осями фаз S = ${sSpacing} мм.</p>
+    <p class="formula">2) Взаимное индуктивное сопротивление между жилой и экраном:<br>${xmFormulaHtml}</p>
+    <p class="formula">3) Наведённое напряжение на экране в нормальном режиме на всю длину (при одностороннем заземлении, ток одной нитки I<sub>1</sub> = ${iOneCable.toFixed(2)} А):<br>
+    U<sub>нав</sub> = I<sub>1</sub> · L · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(4)} = <b>${uInduced.toFixed(1)} В</b> (${used50VPct.toFixed(0)}% от порога 50 В — <b>${pass50V ? `выполняется, запас ${margin50VPct.toFixed(0)}%` : 'ПРЕВЫШЕН'}</b>; при токе до предельного I<sub>доп</sub> = ${iDopOneCable.toFixed(1)} А составит ${uInducedAtIdop.toFixed(1)} В).</p>
+    <p class="formula">4) Наведённое напряжение на экране при трёхфазном КЗ на всю длину (ток одной нитки I<sub>кз1</sub><sup>(3)</sup> = ${ikz3OneCableKa.toFixed(2)} кА):<br>
+    U<sub>кз</sub><sup>(3)</sup> = I<sub>кз1</sub><sup>(3)</sup> · L · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(4)} = <b>${uKzInducedKv.toFixed(2)} кВ</b> (допустимый порог ≤ 5,0 кВ — <b>${pass5kV ? 'выполняется' : 'ПРЕВЫШЕН'}</b>).</p>
 
-    <p>2.4. Расчёт потерь напряжения &Delta;U с учётом фактической рабочей температуры жилы &theta;<sub>раб</sub> = ${activeCore.thetaWork} °C (R<sub>&theta;</sub> = ${activeCore.rTheta} Ом/км, X<sub>0</sub> = ${activeCore.x0} Ом/км):</p>
-    <div class="formula">
-        &Delta;U = &radic;3 &middot; I<sub>р</sub> &middot; L &middot; (R<sub>&theta;</sub> &middot; cos &phi; + X<sub>0</sub> &middot; sin &phi;) / n = 1,732 &middot; ${activeCore.cur.toFixed(1)} &middot; ${lenKm.toFixed(3)} &middot; (${activeCore.rTheta} &middot; ${h.cos} + ${activeCore.x0} &middot; ${sinPhi.toFixed(3)}) / ${h.par} = <strong>${activeCore.dV.toFixed(1)} В</strong><br>
-        &Delta;U% = (&Delta;U / U<sub>ном</sub>) &middot; 100% = (${activeCore.dV.toFixed(1)} / ${h.voltageKv * 1000}) &middot; 100% = <strong>${activeCore.dPct.toFixed(2)} %</strong> &le; &Delta;U<sub>доп</sub> = ${h.limit.toFixed(1)} % — <strong>условие выполняется</strong>.
-    </div>
+    <p class="formula">5) Оценка режима двухстороннего глухого заземления экранов (при рабочей температуре экрана ~70 °C):<br>
+    R<sub>э</sub> = 21.4 / S<sub>экр</sub> = 21.4 / ${scr.sec} = ${rScreenOhmKm.toFixed(4)} Ом/км; &nbsp; R<sub>ж</sub>(θ) = <b>${rCoreOhmKm.toFixed(4)} Ом/км</b>.<br>
+    Относительный ток в экране: I<sub>э</sub> / I<sub>ж</sub> = 1 / √(1 + (R<sub>э</sub> / X<sub>m</sub>)²) = 1 / √(1 + (${rScreenOhmKm.toFixed(4)} / ${xm.toFixed(4)})²) = <b>${(iScreenRatio * 100).toFixed(1)} %</b>.<br>
+    Относительные потери в экранах: ΔP<sub>э</sub> / ΔP<sub>ж</sub> = (R<sub>э</sub> / R<sub>ж</sub>) / (1 + (R<sub>э</sub> / X<sub>m</sub>)²) = <b>${(dpLossRatio * 100).toFixed(1)} %</b>.<br>
+    Коэффициент снижения пропускной способности: K<sub>и</sub> = 1 / √(1 + ΔP<sub>э</sub> / ΔP<sub>ж</sub>) = 1 / √(1 + ${dpLossRatio.toFixed(4)}) = <b>${kiFactor.toFixed(3)}</b> (I<sub>доп.гл</sub> = ${iDopSolidBonding} А против I<sub>p</sub> = ${core.cur.toFixed(1)} А — <b>${okSolidBonding ? 'тепловой режим проходит' : 'перегрев жилы'}</b>).</p>
 
-    <div class="res-box">
-        <strong>Принятое сечение жилы:</strong> ${parPrefix}${cableBrand} <strong>1&times;${activeCore.sec}</strong> мм² (${h.mat === 'Cu' ? 'медь' : 'алюминий'}). Активные потери мощности в жилах: &Delta;P<sub>ж</sub> = <strong>${activeCore.dP.toFixed(2)} кВт</strong>.
-    </div>
+    ${needTransp ? `
+    <p class="formula">6) Расчёт параметров транспозиции экранов (${isManualTransp ? 'неидеальная транспозиция, ручной ввод участков' : 'идеальная транспозиция, равные участки'}):<br>
+    Число циклов транспозиции (на 1 цепь): <b>${nCycles}</b> (количество участков: ${nSections}, длины: ${secs.map((v, i) => `L<sub>${i+1}</sub>=${v} м`).join(', ')}).<br>
+    Максимальное напряжение в узле транспозиции (на участке L<sub>max</sub> = ${maxSecLenM} м):<br>
+    U<sub>узла</sub> = I<sub>1</sub> · L<sub>max</sub> · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(4)} = <b>${uNodeV.toFixed(1)} В</b> (≤ 50 В — <b>${uNodeV <= 50 ? 'норма' : 'ПРЕВЫШЕНИЕ'}</b>);<br>
+    U<sub>кз.узла</sub> = I<sub>кз1</sub><sup>(3)</sup> · L<sub>max</sub> · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(4)} = <b>${uKzNodeKv.toFixed(2)} кВ</b> (≤ 5,0 кВ — <b>${uKzNodeKv <= 5.0 ? 'норма' : 'ПРЕВЫШЕНИЕ'}</b>).</p>
+    ${isManualTransp ? `
+    <p class="formula">7) Расчёт небаланса при неидеальной транспозиции (ΣL<sub>A</sub>=${sumL1} м, ΣL<sub>B</sub>=${sumL2} м, ΣL<sub>C</sub>=${sumL3} м):<br>
+    L<sub>неб</sub> = √(L<sub>A</sub>² + L<sub>B</sub>² + L<sub>C</sub>² − L<sub>A</sub>L<sub>B</sub> − L<sub>B</sub>L<sub>C</sub> − L<sub>A</sub>L<sub>C</sub>) = <b>${lUnbalM.toFixed(1)} м</b> (${unbalPct.toFixed(1)}% от L).<br>
+    Остаточный уравнительный ток: I<sub>э.ост</sub> / I<sub>ж</sub> = (I<sub>э</sub> / I<sub>ж</sub>) · (L<sub>неб</sub> / L) = ${(iScreenRatio * 100).toFixed(1)}% · (${lUnbalM.toFixed(1)} / ${sumTotal}) = <b>${(iScreenTranspRatio * 100).toFixed(2)} %</b>.<br>
+    Коэффициент снижения тока при небалансе: K<sub>и.тр</sub> = <b>${kiTranspFactor.toFixed(3)}</b> (I<sub>доп.тр</sub> = ${iDopTransp} А).</p>` : ''}
+    ` : ''}
+    ${format === 'pdf' && isXlpe ? printAllSchemesHtml : ''}
 
-    ${h.ins === 'XLPE' ? `
-    <h2>3. Выбор сечения медного экрана кабеля с СПЭ-изоляцией</h2>
-    <p>3.1. Расчётный ток замыкания, протекающий по экрану повреждённой фазы: <strong>I<sub>кз.экр</sub> = ${iScreenFaultKa.toFixed(2)} кА</strong> (${isResistorNeutral ? 'однофазное замыкание на землю через резистор' : 'двухфазное замыкание на землю I<sub>кз</sub><sup>(2)</sup> = (&radic;3/2)&middot;I<sub>кз</sub><sup>(3)</sup>'}).</p>
-    <p>3.2. Минимально допустимое сечение медного экрана по термической стойкости (ГОСТ 34832-2022 / МЭК 60949 при &theta;<sub>нач</sub> = 70 °C и &theta;<sub>кон</sub> = ${h.screenTemp} °C):</p>
-    <div class="formula">
-        S<sub>экр.расч</sub> = &radic;[ (I<sub>кз.экр</sub><sup>2</sup> &middot; t<sub>кз</sub>) / (1,089<sup>2</sup> &middot; 226<sup>2</sup> &middot; ln((${h.screenTemp} + 234,5) / (70 + 234,5))) ] = <strong>${sScreenCalc.toFixed(1)} мм²</strong><br>
-        Принимаем ближайшее большее стандартное сечение медного экрана: <strong>S<sub>экр</sub> = ${activeScr.sec} мм²</strong> (I<sub>кз.1с</sub> = ${activeScr.i1s.toFixed(1)} кА; I<sub>доп.экр</sub>(t=${h.t}с) = <strong>${activeScr.iPerm.toFixed(2)} кА</strong> &ge; ${iScreenFaultKa.toFixed(2)} кА).
-    </div>
+    <h2>5. Технико-экономическое обоснование схемы заземления (на 1 кабельную цепь${h.par > 1 ? ` из ${h.par}` : ''})</h2>
+    <p class="formula">1) Расчётное время максимальных потерь (при числе часов использования максимума нагрузки T<sub>max</sub> = ${h.tmax} ч/год):<br>
+    τ = (0.124 + T<sub>max</sub> / 10⁴)² · 8760 = (0.124 + ${h.tmax} / 10000)² · 8760 = <b>${tauCalc} ч/год</b></p>
+    <p class="formula">2) Активные потери мощности в жилах одной цепи (при θ<sub>раб</sub> = ${core.thetaWork} °C):<br>
+    ΔP<sub>ж</sub> = 3 · I<sub>1</sub>² · R<sub>ж</sub>(θ) · L = 3 · ${iOneCable.toFixed(2)}² · ${rCoreOhmKm.toFixed(4)} · ${lenKm.toFixed(3)} = <b>${(pCoreOneChainWatts / 1000).toFixed(2)} кВт</b></p>
+    <p class="formula">3) Потери мощности в экранах одной цепи по вариантам заземления:<br>
+    • Двухстороннее глухое заземление: ΔP<sub>э.гл</sub> = ΔP<sub>ж</sub> · (ΔP<sub>э</sub> / ΔP<sub>ж</sub>) = ${(pCoreOneChainWatts / 1000).toFixed(2)} · ${dpLossRatio.toFixed(4)} = <b>${(pScreenSolidWatts / 1000).toFixed(2)} кВт</b>;<br>
+    • Одностороннее заземление с ОПН: ΔP<sub>э.одн</sub> = <b>0.00 кВт</b> (контур экранов разомкнут);<br>
+    • Транспозиция экранов: ΔP<sub>э.тр</sub> = <b>${(pScreenTranspWatts / 1000).toFixed(2)} кВт</b>.</p>
+    <p class="formula">4) Расчётный срок окупаемости транспозиции (относительно глухого 2-стороннего заземления, капитальные затраты К<sub>тр</sub> = ${nCycles} · ${h.transpCost} = <b>${transpCostOneChain.toFixed(2)} млн ₽</b>, тариф Т = ${h.tariff} ₽/кВт·ч):<br>
+    ΔW<sub>эк</sub> = (ΔP<sub>э.гл</sub> − ΔP<sub>э.тр</sub>) · τ = ${((pScreenSolidWatts - pScreenTranspWatts) / 1000).toFixed(2)} · ${tauCalc} = <b>${wSavedYearKwh.toFixed(0)} кВт·ч/год</b><br>
+    Э<sub>год</sub> = ΔW<sub>эк</sub> · Т = ${wSavedYearKwh.toFixed(0)} · ${h.tariff} = <b>${(moneySavedYearMln * 1000000).toFixed(0)} ₽/год (${moneySavedYearMln.toFixed(3)} млн ₽/год)</b><br>
+    Т<sub>ок</sub> = К<sub>тр</sub> / Э<sub>год</sub> = ${transpCostOneChain.toFixed(2)} / ${moneySavedYearMln.toFixed(3)} = <b>${paybackStr}</b>.</p>
 
-    <h2>4. Выбор схемы заземления и транспозиции экранов (методика М.В. Дмитриева)</h2>
-    <p>Расчёт выполнен для принятых в разделе 4 проектных сечений: жила <strong>${gndCore.sec} мм²</strong>, медный экран <strong>${gndScr.sec} мм²</strong> (наружный диаметр кабеля D<sub>нар</sub> = ${geom.dOut} мм, средний диаметр экрана D<sub>экр</sub> = ${geom.dScr} мм, расстояние между осями фаз S = ${sSpacing} мм).</p>
-    <p>4.1. Взаимное индуктивное сопротивление между жилой и экраном:</p>
-    <div class="formula">
-        X<sub>m</sub> = ${h.lay === 'triangle'
-            ? `0,144 &middot; lg(2 &middot; S / D<sub>экр</sub>) = 0,144 &middot; lg(2 &middot; ${sSpacing} / ${geom.dScr}) = <strong>${xm.toFixed(4)} Ом/км</strong>`
-            : `0,144 &middot; &radic;(lg²(2S/D<sub>экр</sub>) + lg²(2) &minus; lg(2S/D<sub>экр</sub>)&middot;lg(2)) = <strong>${xm.toFixed(4)} Ом/км</strong>`}
-    </div>
-
-    <p>4.2. Проверка одностороннего заземления экранов с установкой коробки ОПН на противоположном конце:</p>
-    <div class="formula">
-        U<sub>нав.раб</sub> = (I<sub>р</sub> / n) &middot; L &middot; X<sub>m</sub> = ${iOneCable.toFixed(1)} &middot; ${lenKm.toFixed(3)} &middot; ${xm.toFixed(4)} = <strong>${uInduced.toFixed(1)} В</strong> (предел безопасности персонала — 50 В)<br>
-        U<sub>нав.кз</sub> = (I<sub>кз</sub><sup>(3)</sup> / n) &middot; L &middot; X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} &middot; ${lenKm.toFixed(3)} &middot; ${xm.toFixed(4)} = <strong>${uKzInducedKv.toFixed(2)} кВ</strong> (предел изоляции оболочки — 5,0 кВ)
-    </div>
-
-    <p>4.3. Проверка двухстороннего глухого заземления экранов (без транспозиции):</p>
-    <div class="formula">
-        Продольный ток в экране: I<sub>э</sub> = ${(iScreenRatio * 100).toFixed(1)}% от тока жилы (${(iOneCable * iScreenRatio).toFixed(0)} А).<br>
-        Коэффициент снижения пропускной способности: K<sub>и</sub> = <strong>${kiFactor.toFixed(3)}</strong> &rarr; I<sub>доп.гл</sub> = <strong>${iDopSolidBonding} А</strong> (потери в экранах &Delta;P<sub>э</sub> = ${(pScreenSolidWatts / 1000).toFixed(2)} кВт на 1 нитку).
-    </div>
-
-    <p>4.4. Проверка транспозиции экранов:</p>
-    <div class="formula">
-        Требуемое число циклов транспозиции: <strong>${nCycles} цикл(а)</strong> (${nSections} строительных участков; максимальная длина участка L<sub>уч.макс</sub> = <strong>${maxSecLenM} м</strong>).<br>
-        Напряжение на экранах в узлах транспозиции КТ: в рабочем режиме U<sub>КТ</sub> = <strong>${uNodeV.toFixed(1)} В</strong> (&le; 50 В), при трёхфазном КЗ U<sub>КТ.кз</sub> = <strong>${uKzNodeKv.toFixed(2)} кВ</strong> (&le; 5,0 кВ).
-    </div>
-
-    ${printSvgBlock}
-
-    <div class="res-box">
-        <strong>Итоговое техническое решение:</strong> К прокладке принимается кабель <strong>${parPrefix}${cableBrand} 1&times;${activeCore.sec}/${activeScr.sec}</strong>.<br>
-        <strong>Схема заземления экранов:</strong> ${chosenScheme}.
+    <div class="verdict">
+        <b>Сводный вывод по результатам расчёта:</b><br>
+        1. К прокладке принимается кабель марки <b>${cableMark} ${h.par > 1 ? h.par + ' × ' : ''}(1×${core.sec}/${scr.sec})</b>, проложенный ${layName}.<br>
+        2. Сравнение трёх схем заземления экранов:<br>
+        &nbsp;&nbsp;• <b>Двухстороннее глухое (без ОПН):</b> ${okSolidBonding ? '<b>подходит по тепловому режиму</b>' : '<b>не подходит (перегрев)</b>'} — потери ${(pScreenSolidWatts / 1000).toFixed(2)} кВт, I<sub>э</sub>/I<sub>ж</sub> = ${(iScreenRatio * 100).toFixed(0)}% (K<sub>и</sub> = ${kiFactor.toFixed(2)}), I<sub>доп.гл</sub> = ${iDopSolidBonding} А против I<sub>p</sub> = ${core.cur.toFixed(1)} А.<br>
+        &nbsp;&nbsp;• <b>Одностороннее с коробкой ОПН:</b> ${passSingleEnded ? '<b>подходит</b>' : '<b>не подходит</b>'} — потерь нет, затрат минимум; U<sub>нав</sub> = ${uInduced.toFixed(1)} В (${used50VPct.toFixed(0)}% от 50 В, запас ${margin50VPct.toFixed(0)}%), при токе до I<sub>доп</sub> около ${uInducedAtIdop.toFixed(1)} В; U<sub>кз</sub><sup>(3)</sup> = ${uKzInducedKv.toFixed(2)} кВ (≤ 5 кВ).<br>
+        &nbsp;&nbsp;• <b>Транспозиция экранов (${nCycles} цикл.):</b> ${passTranspAll ? '<b>подходит</b>' : '<b>не подходит</b>'} — стоит ${transpCostOneChain.toFixed(2)} млн ₽, потерь ${(pScreenTranspWatts / 1000).toFixed(2)} кВт, наведённое напряжение на участке ${uNodeV.toFixed(1)} В, расчётная окупаемость: <b>${paybackStr}</b>.<br>
+        3. <b>Рекомендуемый выбор:</b> ${explicitChoiceText}
     </div>
     ` : `
-    <div class="res-box">
-        <strong>Итоговое техническое решение:</strong> К прокладке принимается кабель <strong>${parPrefix}${cableBrand} 3&times;${activeCore.sec}</strong> с двухсторонним глухим заземлением металлической оболочки и брони.
+    <div class="verdict">
+        <b>Вывод по результатам расчёта:</b><br>
+        К прокладке принимается трёхжильный кабель с бумажно-пропитанной изоляцией марки <b>${cableMark} ${h.par > 1 ? h.par + ' × ' : ''}(3×${core.sec})</b>. Броня и металлическая оболочка заземляются с двух сторон стандартным порядком согласно ПУЭ.
     </div>
     `}
-
-    <div class="footer">
-        Сформировано в инженерном комплексе КабельПро PRO / by ARG • ${todayStr}
-    </div>
 </body>
 </html>`;
 
-            const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Расчёт_КЛ_${h.voltageKv}кВ_${cableBrand}_${activeCore.sec}мм2.doc`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast('Отчёт Word сохранён (.doc)');
+            if (format === 'word') {
+                const wordHeader = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>`;
+                const wordContent = docHtml.replace('<html lang="ru">', wordHeader);
+                const blob = new Blob(['﻿', wordContent], { type: 'application/msword;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Расчет_КЛ_${uKv}кВ_${core.sec}мм2.doc`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('Файл Word (.doc) скачан');
+            } else {
+                const printWin = window.open('', '_blank');
+                if (!printWin) {
+                    showToast('Разрешите всплывающие окна для PDF');
+                    return;
+                }
+                printWin.document.open();
+                printWin.document.write(docHtml);
+                printWin.document.close();
+                printWin.focus();
+                setTimeout(() => { printWin.print(); }, 350);
+            }
         }
 
-        function switchRefSubTab(sub) {
-            ['cables', 'coeffs', 'voltage'].forEach(key => {
-                const panel = document.getElementById('ref-panel-' + key);
-                const btn = document.getElementById('ref-tab-btn-' + key);
-                const isActive = key === sub;
-                if (panel) panel.classList.toggle('hidden', !isActive);
+        // === СПРАВОЧНИК ===
+        function switchRefSubTab(tab) {
+            ['cables', 'coeffs', 'voltage'].forEach(t => {
+                const panel = document.getElementById(`ref-panel-${t}`);
+                const btn = document.getElementById(`ref-tab-btn-${t}`);
+                const active = t === tab;
+                if (panel) panel.classList.toggle('hidden', !active);
                 if (btn) {
-                    btn.className = isActive
+                    btn.className = active
                         ? 'py-2 px-2 rounded-xl text-[11px] lg:text-xs font-bold transition bg-gradient-to-r from-[#00f2fe]/20 to-[#8b5cf6]/25 text-white border border-[#00f2fe]/45 shadow-[0_0_12px_rgba(0,242,254,0.12)]'
                         : 'py-2 px-2 rounded-xl text-[11px] lg:text-xs font-semibold transition bg-white/5 text-slate-400 border border-white/5 hover:text-white';
                 }
             });
-            if (sub === 'cables') renderReferenceTable();
+            if (tab === 'cables') renderReferenceTable();
         }
 
         function renderReferenceTable() {
             const mat = document.getElementById('ref-mat-filter').value, ins = document.getElementById('ref-ins-filter').value;
-            const secs = ins === 'PVC' ? LV_SECS : HV_SECS;
-            document.getElementById('ref-table-body').innerHTML = secs.map(s => {
-                const amp = (AMP_DB[ins] && AMP_DB[ins][mat] && AMP_DB[ins][mat][s]) || ['—', '—'];
-                const rx = R_X_DB[s] || [0, 0, 0, 0];
-                const ikz1s = (CORE_IKZ_1S[ins] && CORE_IKZ_1S[ins][mat][s]) ? CORE_IKZ_1S[ins][mat][s].toFixed(1) : '—';
-                return `<tr><td class="py-2 px-3 font-bold text-white">${s}</td><td class="py-2 px-3 text-[#00f2fe]">${amp[0]}</td><td class="py-2 px-3 text-[#d8b4fe]">${amp[1]}</td><td class="py-2 px-3 text-emerald-400">${ikz1s}</td><td class="py-2 px-3 text-slate-300">${mat === 'Cu' ? rx[0] : rx[1]}</td><td class="py-2 px-3 text-slate-400">${ins === 'PVC' ? rx[2] : rx[3]}</td></tr>`;
+            const isHv = ins === 'XLPE' || ins === 'PAPER';
+            const listSecs = isHv ? HV_SECS : LV_SECS;
+            document.getElementById('ref-table-body').innerHTML = listSecs.map(s => {
+                const rx = R_X_DB[s], amp = AMP_DB[ins][mat][s] || [100, 90];
+                const ikz1s = isHv && CORE_IKZ_1S[ins][mat][s] ? CORE_IKZ_1S[ins][mat][s].toFixed(1) : '—';
+                return `<tr class="hover:bg-[#8b5cf6]/10">
+                    <td class="py-2 px-2.5 font-bold text-white">${s}</td>
+                    <td class="py-2 px-2 text-[#00f2fe] font-bold">${amp[0]}</td>
+                    <td class="py-2 px-2 text-[#a855f7] font-semibold">${amp[1]}</td>
+                    <td class="py-2 px-2 text-emerald-400 font-semibold">${ikz1s}</td>
+                    <td class="py-2 px-2 text-slate-400">${(mat === 'Cu' ? rx[0] : rx[1]).toFixed(4)}</td>
+                    <td class="py-2 px-2.5 text-slate-400">${(isHv ? rx[3] : rx[2]).toFixed(3)}</td>
+                </tr>`;
             }).join('');
         }
 
-        function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
         let toastT = null;
-        function showToast(msg) { const t = document.getElementById('toast-notification'); document.getElementById('toast-text').textContent = msg; t.classList.remove('opacity-0', 'translate-y-2'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('opacity-0', 'translate-y-2'), 2400); }
+        function showToast(msg) {
+            const t = document.getElementById('toast-notification');
+            document.getElementById('toast-text').textContent = msg;
+            t.classList.remove('opacity-0', 'translate-y-2'); t.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastT);
+            toastT = setTimeout(() => { t.classList.remove('opacity-100', 'translate-y-0'); t.classList.add('opacity-0', 'translate-y-2'); }, 2200);
+        }
+        function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-        loadState();
-        updateLvUI();
-        renderLvSegments();
-        updateLvSummary();
-        openModule('hub');
+        window.onload = function () {
+            loadState();
+            document.getElementById('lv-custom-limit-input').value = state.lvLimit;
+            updateLvUI();
+            renderLvSegments();
+            updateLvSummary();
+            initVliControls();
+            renderVliSegments();
+            updateVliSummary();
+            openModule('hub');
+        };
     </script>
 </body>
 </html>
