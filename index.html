@@ -16,6 +16,19 @@
 
     <script>
         (function () {
+            var m = 'auto';
+            try { m = localStorage.getItem('kabelpro_theme') || 'auto'; } catch (e) {}
+            var light = m === 'light' || (m === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+            var r = document.documentElement;
+            r.classList.remove('dark', 'light'); r.classList.add(light ? 'light' : 'dark');
+            r.setAttribute('data-theme-mode', m);
+            var mt = document.querySelector('meta[name="theme-color"]');
+            if (mt) mt.setAttribute('content', light ? '#F4F3EF' : '#07060e');
+        })();
+    </script>
+
+    <script>
+        (function () {
             function drawIconPng(size, rounded) {
                 const c = document.createElement('canvas');
                 c.width = c.height = size;
@@ -76,6 +89,91 @@
         .pill-control:focus-within { border-color: #00f2fe; }
         @keyframes pulse-sub { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
         .animate-pulse-sub { animation: pulse-sub 2.4s infinite; }
+
+        /* ===== СВЕТЛАЯ ТЕМА («инженерная бумага») ===== */
+        html.dark { color-scheme: dark; }
+        html.light { color-scheme: light; --bg:#F4F3EF; --ink:#171B26; --mute:#566074; --line:#E1DFD7; --line2:#D6D3C8; --acc:#3538CD; --vio:#6A32C9; --inset:#F7F6F2; }
+        html.light, html.light body { background: var(--bg); color: var(--ink); }
+        html.light .glass-panel { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(23,27,38,.05); }
+        html.light .glass-sub { background: var(--inset); border: 1px solid var(--line); }
+        html.light .pill-control { background: #fff; border: 1px solid var(--line2); }
+        html.light .pill-control:focus-within { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(53,56,205,.15); }
+        html.light .custom-scroll::-webkit-scrollbar-thumb { background: rgba(23,27,38,.22); }
+        .theme-seg { display: inline-grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(139,92,246,.25); }
+        .theme-seg button { height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: #94a3b8; font: 600 12px Inter, sans-serif; cursor: pointer; transition: background .15s, color .15s; }
+        html[data-theme-mode="light"] .theme-seg [data-theme-btn="light"], html[data-theme-mode="dark"] .theme-seg [data-theme-btn="dark"], html[data-theme-mode="auto"] .theme-seg [data-theme-btn="auto"] { background: rgba(0,242,254,.16); color: #00f2fe; }
+        html.light .theme-seg { background: #E9E7E0; border-color: transparent; }
+        html.light .theme-seg button { color: var(--mute); }
+        html.light[data-theme-mode="light"] .theme-seg [data-theme-btn="light"], html.light[data-theme-mode="dark"] .theme-seg [data-theme-btn="dark"], html.light[data-theme-mode="auto"] .theme-seg [data-theme-btn="auto"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(23,27,38,.12); }
+        .theme-icon-btn { width: 36px; height: 36px; flex: none; border-radius: 12px; border: 1px solid rgba(139,92,246,.35); background: rgba(11,10,23,.7); color: #00f2fe; cursor: pointer; }
+        .theme-icon-btn .i-moon { display: none; }
+        html.light .theme-icon-btn { background: #fff; border-color: var(--line2); color: var(--acc); }
+        html.light .theme-icon-btn .i-sun { display: none; }
+        html.light .theme-icon-btn .i-moon { display: block; }
+        html.light [class~="bg-[#07060e]"]{background-color:var(--bg)}
+        html.light [class^="bg-[#07060e]/"],html.light [class*=" bg-[#07060e]/"]{background-color:#F0EEE8}
+        html.light [class~="bg-[#0b0a17]"],html.light [class^="bg-[#0b0a17]/"],html.light [class*=" bg-[#0b0a17]/"]{background-color:var(--inset)}
+        html.light [class~="bg-[#121024]"],html.light [class^="bg-[#121024]/"],html.light [class*=" bg-[#121024]/"]{background-color:#EFEDE6}
+        html.light [class~="bg-[#090814]/90"]{background-color:rgba(255,255,255,.94)}
+        html.light [class~="bg-white/5"]{background-color:rgba(23,27,38,.05)}
+        html.light [class~="bg-white/10"]{background-color:rgba(23,27,38,.08)}
+        html.light [class^="bg-[#00f2fe]/"],html.light [class*=" bg-[#00f2fe]/"]{background-color:rgba(53,56,205,.1)}
+        html.light [class~="bg-[#00f2fe]"]{background-color:var(--acc)}
+        html.light [class^="bg-[#8b5cf6]/"],html.light [class*=" bg-[#8b5cf6]/"]{background-color:rgba(106,50,201,.09)}
+        html.light [class^="bg-[#a855f7]/"],html.light [class*=" bg-[#a855f7]/"]{background-color:rgba(106,50,201,.1)}
+        html.light [class~="bg-[#a855f7]"]{background-color:var(--vio)}
+        html.light [class^="bg-emerald-"],html.light [class*=" bg-emerald-"],html.light [class^="bg-emerald-500/"],html.light [class*=" bg-emerald-500/"]{background-color:#E2F3E8}
+        html.light [class^="bg-amber-400/"],html.light [class*=" bg-amber-400/"],html.light [class^="bg-amber-500/"],html.light [class*=" bg-amber-500/"]{background-color:#FBF0DC}
+        html.light [class^="bg-rose-500/"],html.light [class*=" bg-rose-500/"]{background-color:#FDE8E6}
+        html.light [class~="bg-emerald-400"]{background-color:#1E9E5A}
+        html.light [class~="bg-emerald-500"]{background-color:#15803D}
+        html.light [class~="bg-amber-400"]{background-color:#D98A00}
+        html.light [class~="bg-rose-500"]{background-color:#D92D20}
+        html.light [class*="bg-gradient-to-"]{background-image:none}
+        html.light [class^="from-[#00f2fe]/"],html.light [class*=" from-[#00f2fe]/"]{background-color:rgba(53,56,205,.09)}
+        html.light [class^="from-[#8b5cf6]/"],html.light [class*=" from-[#8b5cf6]/"]{background-color:rgba(106,50,201,.09)}
+        html.light [class^="from-amber-400/"],html.light [class*=" from-amber-400/"],html.light [class^="from-amber-500/"],html.light [class*=" from-amber-500/"]{background-color:#FBF0DC}
+        html.light [class^="from-emerald-500/"],html.light [class*=" from-emerald-500/"]{background-color:#E2F3E8}
+        html.light [class~="from-[#00f2fe]"]{background-color:var(--acc)}
+        html.light [class~="text-white"]{color:var(--ink)}
+        html.light [class~="text-slate-100"]{color:#1F2533}
+        html.light [class~="text-slate-200"]{color:#2A3142}
+        html.light [class~="text-slate-300"]{color:#3A4358}
+        html.light [class~="text-slate-400"]{color:var(--mute)}
+        html.light [class~="text-slate-500"]{color:#626B7F}
+        html.light [class~="text-slate-950"],html.light [class~="text-[#090814]"]{color:#fff}
+        html.light [class~="text-[#00f2fe]"]{color:var(--acc)}
+        html.light [class~="text-[#a855f7]"],html.light [class~="text-[#c084fc]"]{color:var(--vio)}
+        html.light [class~="text-[#d8b4fe]"]{color:#5B2AA8}
+        html.light [class~="text-emerald-300"],html.light [class~="text-emerald-400"]{color:#13653B}
+        html.light [class~="text-amber-300"],html.light [class~="text-amber-400"]{color:#8A5200}
+        html.light [class~="text-rose-300"],html.light [class~="text-rose-400"]{color:#B42318}
+        html.light [class~="hover:text-white"]:hover{color:var(--ink)}
+        html.light [class~="hover:text-[#00f2fe]"]:hover{color:var(--acc)}
+        html.light [class~="hover:text-rose-400"]:hover{color:#B42318}
+        html.light [class~="hover:text-amber-300"]:hover{color:#8A5200}
+        html.light [class^="border-[#8b5cf6]/"],html.light [class*=" border-[#8b5cf6]/"],html.light [class^="border-white/"],html.light [class*=" border-white/"]{border-color:var(--line)}
+        html.light [class^="border-[#00f2fe]/"],html.light [class*=" border-[#00f2fe]/"]{border-color:rgba(53,56,205,.38)}
+        html.light [class^="border-[#a855f7]/"],html.light [class*=" border-[#a855f7]/"]{border-color:rgba(106,50,201,.38)}
+        html.light [class^="border-emerald-"],html.light [class*=" border-emerald-"]{border-color:rgba(19,101,59,.38)}
+        html.light [class^="border-amber-"],html.light [class*=" border-amber-"]{border-color:rgba(138,82,0,.42)}
+        html.light [class^="border-rose-"],html.light [class*=" border-rose-"]{border-color:rgba(180,35,24,.38)}
+        html.light [class~="hover:border-[#00f2fe]/65"]:hover{border-color:rgba(53,56,205,.6)}
+        html.light [class~="hover:border-[#a855f7]/70"]:hover{border-color:rgba(106,50,201,.6)}
+        html.light [class~="hover:border-amber-400/70"]:hover{border-color:rgba(138,82,0,.65)}
+        html.light [class~="hover:border-emerald-400/65"]:hover{border-color:rgba(19,101,59,.6)}
+        html.light [class~="hover:bg-[#8b5cf6]/10"]:hover{background-color:rgba(53,56,205,.07)}
+        html.light [class~="focus:border-[#00f2fe]"]:focus{border-color:var(--acc)}
+        html.light [class~="focus:border-amber-300"]:focus{border-color:#B7791F}
+        html.light [class~="divide-[#8b5cf6]/15"]>*+*{border-color:var(--line)}
+        html.light [class*="shadow-[0_0_"]{box-shadow:none}
+        html.light [class*="shadow-[0_-4px_25px"],html.light [class*="shadow-[0_-8px_28px"]{box-shadow:0 -4px 20px rgba(23,27,38,.10)}
+        html.light [class*="shadow-[0_6px_24px"]{box-shadow:0 1px 0 var(--line)}
+        html.light [class~="shadow-violet-600/35"]{--tw-shadow-color:rgba(53,56,205,.25)}
+        html.light [class~="blur-[90px]"],html.light [class~="blur-[100px]"]{display:none}
+        @media (min-width:1024px){html.light [class~="lg:bg-[#040308]"]{background-color:#E8E6DF}html.light [class~="lg:border-[#241f46]"]{border-color:var(--line2)}html.light [class*="lg:shadow-[0_25px_70px"]{box-shadow:0 25px 70px -20px rgba(23,27,38,.28)}}
+        html.light .neon-btn{background:var(--acc);box-shadow:0 1px 2px rgba(23,27,38,.18)}
+        html.light .neon-btn,html.light .neon-btn *{color:#fff}
     </style>
 </head>
 <body class="w-full h-[100dvh] flex justify-center items-start lg:items-center lg:py-4 lg:px-6 bg-[#07060e] lg:bg-[#040308] text-slate-100 select-none overflow-hidden">
@@ -98,6 +196,7 @@
                         </svg>
                         <span class="text-[11px] lg:text-xs">В меню</span>
                     </button>
+                    <button type="button" class="theme-icon-btn hidden lg:inline-flex items-center justify-center ml-2" onclick="toggleThemeQuick()" aria-label="Переключить светлую и тёмную тему" title="Светлая / тёмная тема"><svg class="i-sun w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
                 </div>
 
                 <!-- Центр: логотип и подзаголовок -->
@@ -115,7 +214,10 @@
                 </div>
 
                 <!-- Правая часть: на ПК здесь отображается переключатель режимов (Потери ΔU / Подбор или Кабель / Заземление) -->
-                <div id="desktop-header-tabs" class="w-[80px] lg:w-[280px] flex items-center justify-end shrink-0"></div>
+                <div class="w-[80px] lg:w-[280px] flex items-center justify-end shrink-0">
+                    <button type="button" class="theme-icon-btn inline-flex items-center justify-center lg:hidden" onclick="toggleThemeQuick()" aria-label="Переключить светлую и тёмную тему" title="Светлая / тёмная тема"><svg class="i-sun w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+                    <div id="desktop-header-tabs" class="hidden lg:flex items-center justify-end"></div>
+                </div>
             </div>
         </header>
 
@@ -126,6 +228,13 @@
                 <div class="px-1 lg:text-center lg:mb-6">
                     <span class="text-[11px] lg:text-xs font-bold uppercase tracking-wider text-[#00f2fe]">Выберите раздел расчёта</span>
                     <p class="text-xs lg:text-sm text-slate-400 mt-0.5">ГОСТ 31996-2012 • ГОСТ 34832-2022 • ПУЭ 7 изд. • Методика М.В. Дмитриева</p>
+                    <div class="mt-3 lg:flex lg:justify-center">
+                        <div class="theme-seg" role="group" aria-label="Тема оформления">
+                            <button type="button" data-theme-btn="light" aria-pressed="false" onclick="setTheme('light')">Светлая</button>
+                            <button type="button" data-theme-btn="dark" aria-pressed="false" onclick="setTheme('dark')">Тёмная</button>
+                            <button type="button" data-theme-btn="auto" aria-pressed="false" onclick="setTheme('auto')">Авто</button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 lg:gap-5">
@@ -1206,6 +1315,39 @@
             }
         };
 
+        // ===== ТЕМА ОФОРМЛЕНИЯ: light / dark / auto =====
+        const THEME_KEY = 'kabelpro_theme';
+        let themeMode = 'auto';
+        try { const t = localStorage.getItem(THEME_KEY); if (t === 'light' || t === 'dark' || t === 'auto') themeMode = t; } catch (e) {}
+        function isLightTheme() {
+            if (themeMode === 'light') return true;
+            if (themeMode === 'dark') return false;
+            return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+        }
+        function svgTheme() { return isLightTheme() ? 'light' : 'dark'; }
+        function applyTheme(rerender) {
+            const light = isLightTheme(), root = document.documentElement;
+            root.classList.remove('light', 'dark');
+            root.classList.add(light ? 'light' : 'dark');
+            root.setAttribute('data-theme-mode', themeMode);
+            const mt = document.querySelector('meta[name="theme-color"]');
+            if (mt) mt.setAttribute('content', light ? '#F4F3EF' : '#07060e');
+            document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-btn') === themeMode)));
+            // SVG-схемы заземления рисуются в JS и зависят от темы
+            if (rerender && state.mod === 'hv') { try { runHvCalculation(); } catch (e) {} }
+        }
+        function setTheme(mode) {
+            themeMode = mode;
+            try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+            applyTheme(true);
+        }
+        function toggleThemeQuick() { setTheme(isLightTheme() ? 'dark' : 'light'); }
+        try {
+            const mq = window.matchMedia('(prefers-color-scheme: light)');
+            const onSysTheme = () => { if (themeMode === 'auto') applyTheme(true); };
+            if (mq.addEventListener) mq.addEventListener('change', onSysTheme); else if (mq.addListener) mq.addListener(onSysTheme);
+        } catch (e) {}
+
         function loadState() {
             try {
                 const s = JSON.parse(localStorage.getItem('kabelpro_v28'));
@@ -2065,14 +2207,15 @@
 
         function renderGroundingSchemeSvg(schemeType, p, theme = 'dark') {
             const isPrint = theme === 'print';
+            const isLight = theme === 'light';
             const font = isPrint ? '"ISOCPEUR", "GOST type A", "GOST Common", sans-serif' : 'JetBrains Mono, monospace';
-            const cA = isPrint ? '#000' : '#00f2fe';
-            const cB = isPrint ? '#000' : '#a855f7';
-            const cC = isPrint ? '#000' : '#38bdf8';
-            const cTxt = isPrint ? '#000' : '#f8fafc';
-            const cMuted = isPrint ? '#444' : '#94a3b8';
-            const cOpn = isPrint ? '#000' : '#a855f7';
-            const bgBox = isPrint ? '#fff' : '#0b0a17';
+            const cA = isPrint ? '#000' : (isLight ? '#3538CD' : '#00f2fe');
+            const cB = isPrint ? '#000' : (isLight ? '#6A32C9' : '#a855f7');
+            const cC = isPrint ? '#000' : (isLight ? '#0E7490' : '#38bdf8');
+            const cTxt = isPrint ? '#000' : (isLight ? '#171B26' : '#f8fafc');
+            const cMuted = isPrint ? '#444' : (isLight ? '#566074' : '#94a3b8');
+            const cOpn = isPrint ? '#000' : (isLight ? '#6A32C9' : '#a855f7');
+            const bgBox = isPrint ? '#fff' : (isLight ? '#F7F6F2' : '#0b0a17');
 
             const gnd = (x, y, color = cA) => `
                 <line x1="${x}" y1="${y}" x2="${x}" y2="${y + 10}" stroke="${color}" stroke-width="1.5"/>
@@ -2085,7 +2228,7 @@
                 <line x1="${x}" y1="${yStart}" x2="${x}" y2="106" stroke="${cOpn}" stroke-width="1.3"/>
                 <rect x="${x - 7}" y="106" width="14" height="7" rx="1.5" fill="${bgBox}" stroke="${cOpn}" stroke-width="1.3"/>
                 ${gnd(x, 113, cOpn)}
-                ${label ? `<text x="${x}" y="14" text-anchor="middle" fill="${isPrint ? '#000' : '#d8b4fe'}" font-family="${font}" font-size="8.5" font-weight="700">${label}</text>` : ''}
+                ${label ? `<text x="${x}" y="14" text-anchor="middle" fill="${isPrint ? '#000' : (isLight ? '#5B2AA8' : '#d8b4fe')}" font-family="${font}" font-size="8.5" font-weight="700">${label}</text>` : ''}
                 ${uText ? `<text x="${x}" y="139" text-anchor="middle" fill="${uColor}" font-family="${font}" font-size="8.5" font-weight="700">${uText}</text>` : ''}
             `;
 
@@ -2098,7 +2241,7 @@
             if (schemeType === 'solid') {
                 headerLeft = '1. Двухстороннее глухое заземление';
                 headerRight = `Iэ/Iж = ${p.iScreenPct}% • ΔPэ = ${p.dpSolidKw} кВт`;
-                const cStatus = isPrint ? '#000' : (p.okSolid ? '#10b981' : '#f43f5e');
+                const cStatus = isPrint ? '#000' : (p.okSolid ? (isLight ? '#13653B' : '#10b981') : (isLight ? '#B42318' : '#f43f5e'));
 
                 svgInner = `
                     <text x="10" y="${yA + 3}" fill="${cA}" font-family="${font}" font-size="8.5" font-weight="700">Экр.A</text>
@@ -2128,7 +2271,7 @@
             } else if (schemeType === 'single') {
                 headerLeft = '2. Одностороннее с коробкой ОПН';
                 headerRight = 'Потери в экранах = 0 кВт';
-                const uCol = isPrint ? '#000' : (p.passSingle ? '#10b981' : '#f43f5e');
+                const uCol = isPrint ? '#000' : (p.passSingle ? (isLight ? '#13653B' : '#10b981') : (isLight ? '#B42318' : '#f43f5e'));
 
                 svgInner = `
                     <text x="10" y="${yA + 3}" fill="${cA}" font-family="${font}" font-size="8.5" font-weight="700">Экр.A</text>
@@ -2166,15 +2309,15 @@
                 const u2 = (p.iOneCable * (L[1] / 1000) * p.xm).toFixed(1);
                 const u3 = (p.iOneCable * (L[2] / 1000) * p.xm).toFixed(1);
 
-                const c1 = isPrint ? '#000' : (+u1 <= 50 ? '#10b981' : '#f43f5e');
-                const c2 = isPrint ? '#000' : (+u2 <= 50 ? '#10b981' : '#f43f5e');
-                const c3 = isPrint ? '#000' : (+u3 <= 50 ? '#10b981' : '#f43f5e');
+                const c1 = isPrint ? '#000' : (+u1 <= 50 ? (isLight ? '#13653B' : '#10b981') : (isLight ? '#B42318' : '#f43f5e'));
+                const c2 = isPrint ? '#000' : (+u2 <= 50 ? (isLight ? '#13653B' : '#10b981') : (isLight ? '#B42318' : '#f43f5e'));
+                const c3 = isPrint ? '#000' : (+u3 <= 50 ? (isLight ? '#13653B' : '#10b981') : (isLight ? '#B42318' : '#f43f5e'));
 
                 const crossNode = (x, label, uVal, uColor) => `
-                    <line x1="${x}" y1="22" x2="${x}" y2="106" stroke="${isPrint ? '#666' : 'rgba(168,85,247,0.35)'}" stroke-dasharray="3 2" stroke-width="1"/>
+                    <line x1="${x}" y1="22" x2="${x}" y2="106" stroke="${isPrint ? '#666' : (isLight ? 'rgba(106,50,201,0.4)' : 'rgba(168,85,247,0.35)')}" stroke-dasharray="3 2" stroke-width="1"/>
                     <rect x="${x - 7}" y="106" width="14" height="7" rx="1.5" fill="${bgBox}" stroke="${cOpn}" stroke-width="1.2"/>
                     ${gnd(x, 113, cOpn)}
-                    <text x="${x}" y="14" text-anchor="middle" fill="${isPrint ? '#000' : '#d8b4fe'}" font-family="${font}" font-size="8.5" font-weight="700">${label}</text>
+                    <text x="${x}" y="14" text-anchor="middle" fill="${isPrint ? '#000' : (isLight ? '#5B2AA8' : '#d8b4fe')}" font-family="${font}" font-size="8.5" font-weight="700">${label}</text>
                     <text x="${x}" y="139" text-anchor="middle" fill="${uColor}" font-family="${font}" font-size="8.5" font-weight="700">${uVal}В</text>
                 `;
 
@@ -2648,7 +2791,7 @@
                                 ki: kiFactor.toFixed(2),
                                 iDopSolid: iDopSolidBonding,
                                 okSolid: okSolidBonding
-                            }, 'dark')}
+                            }, svgTheme())}
                         </div>
 
                         <!-- 2. Одностороннее заземление с коробкой ОПН -->
@@ -2666,7 +2809,7 @@
                                 len: h.len,
                                 uInduced: uInduced.toFixed(1),
                                 passSingle: passSingleEnded
-                            }, 'dark')}
+                            }, svgTheme())}
                         </div>
 
                         <!-- 3. Транспозиция экранов -->
@@ -2684,7 +2827,7 @@
                                 secs: isManualTransp ? h.transpSecs : [h.len / (nCycles * 3), h.len / (nCycles * 3), h.len / (nCycles * 3)],
                                 iOneCable,
                                 xm
-                            }, 'dark')}
+                            }, svgTheme())}
                         </div>
                     </div>
                 </div>
@@ -3122,6 +3265,7 @@
         function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
         window.onload = function () {
+            applyTheme(false);
             loadState();
             document.getElementById('lv-custom-limit-input').value = state.lvLimit;
             updateLvUI();
