@@ -2260,9 +2260,9 @@
             document.getElementById('hv-k-total-badge').textContent = `K:${activeCore.kTotal.toFixed(3)}`;
             document.getElementById('hv-calc-ip-badge').textContent = `Ip: ${activeCore.cur.toFixed(1)} А`;
 
-            const centerCoreIdx = recCoreIdx !== -1 ? recCoreIdx : allCores.length - 2;
-            const coreSliceStart = Math.max(0, Math.min(allCores.length - 3, centerCoreIdx - 1));
-            const coreSlice = allCores.slice(coreSliceStart, coreSliceStart + 3);
+            const centerCoreIdx = recCoreIdx !== -1 ? recCoreIdx : allCores.length - 4;
+            const coreSliceStart = Math.max(0, Math.min(allCores.length - 7, centerCoreIdx - 3));
+            const coreSlice = allCores.slice(coreSliceStart, coreSliceStart + 7);
             const parPrefix = h.par > 1 ? `${h.par} × ` : '';
 
             const isResistorNeutral = h.neutralMode === 'resistor';
@@ -2282,9 +2282,9 @@
             const recScr = recScrIdx !== -1 ? allScreens[recScrIdx] : null;
             const activeScr = (h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[allScreens.length - 1];
 
-            const centerScrIdx = recScrIdx !== -1 ? recScrIdx : allScreens.length - 2;
-            const scrSliceStart = Math.max(0, Math.min(allScreens.length - 3, centerScrIdx - 1));
-            const scrSlice = allScreens.slice(scrSliceStart, scrSliceStart + 3);
+            const centerScrIdx = recScrIdx !== -1 ? recScrIdx : allScreens.length - 4;
+            const scrSliceStart = Math.max(0, Math.min(allScreens.length - 7, centerScrIdx - 3));
+            const scrSlice = allScreens.slice(scrSliceStart, scrSliceStart + 7);
 
             const gndCoreSel = document.getElementById('hv-gnd-core-select');
             if (gndCoreSel) {
