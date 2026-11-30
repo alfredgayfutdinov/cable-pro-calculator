@@ -2209,15 +2209,19 @@
             const isPrint = theme === 'print';
             const isLight = theme === 'light';
             const font = isPrint ? '"ISOCPEUR", "GOST type A", "GOST Common", sans-serif' : 'JetBrains Mono, monospace';
-            const cA = isPrint ? '#000' : (isLight ? '#3538CD' : '#00f2fe');
-            const cB = isPrint ? '#000' : (isLight ? '#6A32C9' : '#a855f7');
-            const cC = isPrint ? '#000' : (isLight ? '#0E7490' : '#38bdf8');
+            const cA = isPrint ? '#000' : (isLight ? '#E5B000' : '#FACC15');   // фаза A — жёлтая
+            const cB = isPrint ? '#000' : (isLight ? '#1F9D44' : '#22C55E');   // фаза B — зелёная
+            const cC = isPrint ? '#000' : (isLight ? '#D92D20' : '#EF4444');   // фаза C — красная
+            const tA = isPrint ? '#000' : (isLight ? '#866400' : '#FACC15');   // подписи фаз (темнее на светлом фоне)
+            const tB = isPrint ? '#000' : (isLight ? '#13653B' : '#22C55E');
+            const tC = isPrint ? '#000' : (isLight ? '#B42318' : '#EF4444');
+            const cGnd = isPrint ? '#000' : (isLight ? '#111827' : '#E2E8F0'); // заземление — чёрное (на тёмной теме светлое, иначе не видно)
             const cTxt = isPrint ? '#000' : (isLight ? '#171B26' : '#f8fafc');
             const cMuted = isPrint ? '#444' : (isLight ? '#566074' : '#94a3b8');
             const cOpn = isPrint ? '#000' : (isLight ? '#6A32C9' : '#a855f7');
             const bgBox = isPrint ? '#fff' : (isLight ? '#F7F6F2' : '#0b0a17');
 
-            const gnd = (x, y, color = cA) => `
+            const gnd = (x, y, color = cGnd) => `
                 <line x1="${x}" y1="${y}" x2="${x}" y2="${y + 10}" stroke="${color}" stroke-width="1.5"/>
                 <line x1="${x - 6}" y1="${y + 10}" x2="${x + 6}" y2="${y + 10}" stroke="${color}" stroke-width="1.5"/>
                 <line x1="${x - 4}" y1="${y + 13}" x2="${x + 4}" y2="${y + 13}" stroke="${color}" stroke-width="1.3"/>
@@ -2227,7 +2231,7 @@
             const opnNode = (x, yStart, label, uText, uColor) => `
                 <line x1="${x}" y1="${yStart}" x2="${x}" y2="106" stroke="${cOpn}" stroke-width="1.3"/>
                 <rect x="${x - 7}" y="106" width="14" height="7" rx="1.5" fill="${bgBox}" stroke="${cOpn}" stroke-width="1.3"/>
-                ${gnd(x, 113, cOpn)}
+                ${gnd(x, 113, cGnd)}
                 ${label ? `<text x="${x}" y="14" text-anchor="middle" fill="${isPrint ? '#000' : (isLight ? '#5B2AA8' : '#d8b4fe')}" font-family="${font}" font-size="8.5" font-weight="700">${label}</text>` : ''}
                 ${uText ? `<text x="${x}" y="139" text-anchor="middle" fill="${uColor}" font-family="${font}" font-size="8.5" font-weight="700">${uText}</text>` : ''}
             `;
@@ -2244,25 +2248,25 @@
                 const cStatus = isPrint ? '#000' : (p.okSolid ? (isLight ? '#13653B' : '#10b981') : (isLight ? '#B42318' : '#f43f5e'));
 
                 svgInner = `
-                    <text x="10" y="${yA + 3}" fill="${cA}" font-family="${font}" font-size="8.5" font-weight="700">Экр.A</text>
-                    <text x="10" y="${yB + 3}" fill="${cB}" font-family="${font}" font-size="8.5" font-weight="700">Экр.B</text>
-                    <text x="10" y="${yC + 3}" fill="${cC}" font-family="${font}" font-size="8.5" font-weight="700">Экр.C</text>
+                    <text x="10" y="${yA + 3}" fill="${tA}" font-family="${font}" font-size="8.5" font-weight="700">Экр.A</text>
+                    <text x="10" y="${yB + 3}" fill="${tB}" font-family="${font}" font-size="8.5" font-weight="700">Экр.B</text>
+                    <text x="10" y="${yC + 3}" fill="${tC}" font-family="${font}" font-size="8.5" font-weight="700">Экр.C</text>
 
                     <line x1="${xStart}" y1="${yA}" x2="${xEnd}" y2="${yA}" stroke="${cA}" stroke-width="2"/>
                     <line x1="${xStart}" y1="${yB}" x2="${xEnd}" y2="${yB}" stroke="${cB}" stroke-width="2"/>
                     <line x1="${xStart}" y1="${yC}" x2="${xEnd}" y2="${yC}" stroke="${cC}" stroke-width="2"/>
 
                     <text x="${(xStart + xEnd) / 2}" y="${yA - 4}" text-anchor="middle" fill="${cMuted}" font-family="${font}" font-size="8">L = ${p.len} м (замкнутый контур экранов &rarr; Iэ = ${p.iScreenA} А)</text>
-                    <text x="${(xStart + xEnd) / 2}" y="${yB - 4}" text-anchor="middle" fill="${cB}" font-family="${font}" font-size="8">&rarr; Iэ</text>
-                    <text x="${(xStart + xEnd) / 2}" y="${yC - 4}" text-anchor="middle" fill="${cC}" font-family="${font}" font-size="8">&rarr; Iэ</text>
+                    <text x="${(xStart + xEnd) / 2}" y="${yB - 4}" text-anchor="middle" fill="${tB}" font-family="${font}" font-size="8">&rarr; Iэ</text>
+                    <text x="${(xStart + xEnd) / 2}" y="${yC - 4}" text-anchor="middle" fill="${tC}" font-family="${font}" font-size="8">&rarr; Iэ</text>
 
-                    <line x1="${xStart}" y1="${yA}" x2="${xStart}" y2="${yC}" stroke="${cA}" stroke-width="2"/>
-                    ${gnd(xStart, yC, cA)}
+                    <line x1="${xStart}" y1="${yA}" x2="${xStart}" y2="${yC}" stroke="${cGnd}" stroke-width="2"/>
+                    ${gnd(xStart, yC, cGnd)}
                     <text x="${xStart}" y="20" text-anchor="middle" fill="${cMuted}" font-family="${font}" font-size="8" font-weight="700">КМ-1</text>
                     <text x="${xStart}" y="136" text-anchor="middle" fill="${cMuted}" font-family="${font}" font-size="8">U = 0 В</text>
 
-                    <line x1="${xEnd}" y1="${yA}" x2="${xEnd}" y2="${yC}" stroke="${cA}" stroke-width="2"/>
-                    ${gnd(xEnd, yC, cA)}
+                    <line x1="${xEnd}" y1="${yA}" x2="${xEnd}" y2="${yC}" stroke="${cGnd}" stroke-width="2"/>
+                    ${gnd(xEnd, yC, cGnd)}
                     <text x="${xEnd}" y="20" text-anchor="middle" fill="${cMuted}" font-family="${font}" font-size="8" font-weight="700">КМ-2</text>
                     <text x="${xEnd}" y="136" text-anchor="middle" fill="${cMuted}" font-family="${font}" font-size="8">U = 0 В</text>
 
@@ -2274,9 +2278,9 @@
                 const uCol = isPrint ? '#000' : (p.passSingle ? (isLight ? '#13653B' : '#10b981') : (isLight ? '#B42318' : '#f43f5e'));
 
                 svgInner = `
-                    <text x="10" y="${yA + 3}" fill="${cA}" font-family="${font}" font-size="8.5" font-weight="700">Экр.A</text>
-                    <text x="10" y="${yB + 3}" fill="${cB}" font-family="${font}" font-size="8.5" font-weight="700">Экр.B</text>
-                    <text x="10" y="${yC + 3}" fill="${cC}" font-family="${font}" font-size="8.5" font-weight="700">Экр.C</text>
+                    <text x="10" y="${yA + 3}" fill="${tA}" font-family="${font}" font-size="8.5" font-weight="700">Экр.A</text>
+                    <text x="10" y="${yB + 3}" fill="${tB}" font-family="${font}" font-size="8.5" font-weight="700">Экр.B</text>
+                    <text x="10" y="${yC + 3}" fill="${tC}" font-family="${font}" font-size="8.5" font-weight="700">Экр.C</text>
 
                     <line x1="${xStart}" y1="${yA}" x2="${xEnd - 24}" y2="${yA}" stroke="${cA}" stroke-width="2"/>
                     <line x1="${xStart}" y1="${yB}" x2="${xEnd - 12}" y2="${yB}" stroke="${cB}" stroke-width="2"/>
@@ -2284,8 +2288,8 @@
 
                     <text x="${(xStart + xEnd) / 2}" y="24" text-anchor="middle" fill="${cTxt}" font-family="${font}" font-size="8.5" font-weight="600">L = ${p.len} м (разомкнутый контур • Iэ = 0 А)</text>
 
-                    <line x1="${xStart}" y1="${yA}" x2="${xStart}" y2="${yC}" stroke="${cA}" stroke-width="2"/>
-                    ${gnd(xStart, yC, cA)}
+                    <line x1="${xStart}" y1="${yA}" x2="${xStart}" y2="${yC}" stroke="${cGnd}" stroke-width="2"/>
+                    ${gnd(xStart, yC, cGnd)}
                     <text x="${xStart}" y="20" text-anchor="middle" fill="${cMuted}" font-family="${font}" font-size="8" font-weight="700">КМ-1</text>
                     <text x="${xStart}" y="139" text-anchor="middle" fill="${cMuted}" font-family="${font}" font-size="8">U = 0 В</text>
 
@@ -2316,42 +2320,42 @@
                 const crossNode = (x, label, uVal, uColor) => `
                     <line x1="${x}" y1="22" x2="${x}" y2="106" stroke="${isPrint ? '#666' : (isLight ? 'rgba(106,50,201,0.4)' : 'rgba(168,85,247,0.35)')}" stroke-dasharray="3 2" stroke-width="1"/>
                     <rect x="${x - 7}" y="106" width="14" height="7" rx="1.5" fill="${bgBox}" stroke="${cOpn}" stroke-width="1.2"/>
-                    ${gnd(x, 113, cOpn)}
+                    ${gnd(x, 113, cGnd)}
                     <text x="${x}" y="14" text-anchor="middle" fill="${isPrint ? '#000' : (isLight ? '#5B2AA8' : '#d8b4fe')}" font-family="${font}" font-size="8.5" font-weight="700">${label}</text>
                     <text x="${x}" y="139" text-anchor="middle" fill="${uColor}" font-family="${font}" font-size="8.5" font-weight="700">${uVal}В</text>
                 `;
 
                 svgInner = `
-                    <text x="10" y="${yA + 3}" fill="${cA}" font-family="${font}" font-size="8.5" font-weight="700">Экр.A</text>
-                    <text x="10" y="${yB + 3}" fill="${cB}" font-family="${font}" font-size="8.5" font-weight="700">Экр.B</text>
-                    <text x="10" y="${yC + 3}" fill="${cC}" font-family="${font}" font-size="8.5" font-weight="700">Экр.C</text>
+                    <text x="10" y="${yA + 3}" fill="${tA}" font-family="${font}" font-size="8.5" font-weight="700">Экр.A</text>
+                    <text x="10" y="${yB + 3}" fill="${tB}" font-family="${font}" font-size="8.5" font-weight="700">Экр.B</text>
+                    <text x="10" y="${yC + 3}" fill="${tC}" font-family="${font}" font-size="8.5" font-weight="700">Экр.C</text>
 
                     <line x1="${xStart}" y1="${yA}" x2="${x1 - 8}" y2="${yA}" stroke="${cA}" stroke-width="2"/>
                     <line x1="${xStart}" y1="${yB}" x2="${x1 - 8}" y2="${yB}" stroke="${cB}" stroke-width="2"/>
                     <line x1="${xStart}" y1="${yC}" x2="${x1 - 8}" y2="${yC}" stroke="${cC}" stroke-width="2"/>
 
-                    <line x1="${x1 - 8}" y1="${yA}" x2="${x1 + 8}" y2="${yB}" stroke="${cA}" stroke-width="1.8"/>
-                    <line x1="${x1 - 8}" y1="${yB}" x2="${x1 + 8}" y2="${yC}" stroke="${cB}" stroke-width="1.8"/>
-                    <line x1="${x1 - 8}" y1="${yC}" x2="${x1 + 8}" y2="${yA}" stroke="${cC}" stroke-width="1.8"/>
+                    <line x1="${x1 - 8}" y1="${yA}" x2="${x1 + 8}" y2="${yB}" stroke="${cOpn}" stroke-width="1.8"/>
+                    <line x1="${x1 - 8}" y1="${yB}" x2="${x1 + 8}" y2="${yC}" stroke="${cOpn}" stroke-width="1.8"/>
+                    <line x1="${x1 - 8}" y1="${yC}" x2="${x1 + 8}" y2="${yA}" stroke="${cOpn}" stroke-width="1.8"/>
 
                     <line x1="${x1 + 8}" y1="${yB}" x2="${x2 - 8}" y2="${yB}" stroke="${cA}" stroke-width="2"/>
                     <line x1="${x1 + 8}" y1="${yC}" x2="${x2 - 8}" y2="${yC}" stroke="${cB}" stroke-width="2"/>
                     <line x1="${x1 + 8}" y1="${yA}" x2="${x2 - 8}" y2="${yA}" stroke="${cC}" stroke-width="2"/>
 
-                    <line x1="${x2 - 8}" y1="${yB}" x2="${x2 + 8}" y2="${yC}" stroke="${cA}" stroke-width="1.8"/>
-                    <line x1="${x2 - 8}" y1="${yC}" x2="${x2 + 8}" y2="${yA}" stroke="${cB}" stroke-width="1.8"/>
-                    <line x1="${x2 - 8}" y1="${yA}" x2="${x2 + 8}" y2="${yB}" stroke="${cC}" stroke-width="1.8"/>
+                    <line x1="${x2 - 8}" y1="${yB}" x2="${x2 + 8}" y2="${yC}" stroke="${cOpn}" stroke-width="1.8"/>
+                    <line x1="${x2 - 8}" y1="${yC}" x2="${x2 + 8}" y2="${yA}" stroke="${cOpn}" stroke-width="1.8"/>
+                    <line x1="${x2 - 8}" y1="${yA}" x2="${x2 + 8}" y2="${yB}" stroke="${cOpn}" stroke-width="1.8"/>
 
                     <line x1="${x2 + 8}" y1="${yC}" x2="${xEnd}" y2="${yC}" stroke="${cA}" stroke-width="2"/>
                     <line x1="${x2 + 8}" y1="${yA}" x2="${xEnd}" y2="${yA}" stroke="${cB}" stroke-width="2"/>
                     <line x1="${x2 + 8}" y1="${yB}" x2="${xEnd}" y2="${yB}" stroke="${cC}" stroke-width="2"/>
 
-                    <line x1="${xStart}" y1="${yA}" x2="${xStart}" y2="${yC}" stroke="${cA}" stroke-width="2"/>
-                    ${gnd(xStart, yC, cA)}
+                    <line x1="${xStart}" y1="${yA}" x2="${xStart}" y2="${yC}" stroke="${cGnd}" stroke-width="2"/>
+                    ${gnd(xStart, yC, cGnd)}
                     <text x="${xStart}" y="22" text-anchor="middle" fill="${cMuted}" font-family="${font}" font-size="8">КМ-1</text>
 
-                    <line x1="${xEnd}" y1="${yA}" x2="${xEnd}" y2="${yC}" stroke="${cA}" stroke-width="2"/>
-                    ${gnd(xEnd, yC, cA)}
+                    <line x1="${xEnd}" y1="${yA}" x2="${xEnd}" y2="${yC}" stroke="${cGnd}" stroke-width="2"/>
+                    ${gnd(xEnd, yC, cGnd)}
                     <text x="${xEnd}" y="22" text-anchor="middle" fill="${cMuted}" font-family="${font}" font-size="8">КМ-2</text>
                     <text x="${xEnd}" y="139" text-anchor="middle" fill="${c3}" font-family="${font}" font-size="8.5" font-weight="700">${u3}В</text>
 
