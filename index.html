@@ -3092,8 +3092,8 @@
                 explicitChoiceText = `<b>одностороннее заземление экранов с коробкой ОПН на конце</b> — длина линии L = ${h.len} м относится к средней длине (600–1500 м), наведённое напряжение U<sub>нав</sub> = ${uInduced.toFixed(1)} В ≤ 50 В (запас ${margin50VPct.toFixed(0)}%), U<sub>кз</sub><sup>(3)</sup> = ${uKzInducedKv.toFixed(2)} кВ ≤ 5,0 кВ; потерь в экране нет, затраты минимальны.`;
             } else {
                 explicitChoiceText = okSolidBonding
-                    ? `<b>одностороннее заземление с коробкой ОПН</b> или <b>двухстороннее глухое заземление экранов</b> — длина линии L = ${h.len} м &lt; 600 м (малая длина по М.В. Дмитриеву), U<sub>нав</sub> = ${uInduced.toFixed(1)} В ≤ 50 В, и при двухстороннем заземлении проходит условие пропускной способности жилы (I<sub>доп.гл</sub> = ${iDopSolidBonding} А ≥ I<sub>p</sub> = ${core.cur.toFixed(1)} А).`
-                    : `<b>одностороннее заземление экранов с коробкой ОПН</b> — длина линии L = ${h.len} м &lt; 600 м (малая длина), U<sub>нав</sub> = ${uInduced.toFixed(1)} В ≤ 50 В; двухстороннее глухое заземление не применяется, так как не проходит по пропускной способности жилы (I<sub>доп.гл</sub> = ${iDopSolidBonding} А &lt; I<sub>p</sub> = ${core.cur.toFixed(1)} А).`;
+                    ? `<b>одностороннее заземление с коробкой ОПН</b> или <b>двухстороннее глухое заземление экранов</b> — длина линии L = ${h.len} м &lt; 600 м (малая длина по М.В. Дмитриеву), U<sub>нав</sub> = ${uInduced.toFixed(1)} В ≤ 50 В, и при двухстороннем заземлении <b style="color:#13653B">проходит условие пропускной способности жилы</b> (I<sub>доп.гл</sub> = ${iDopSolidBonding} А ≥ I<sub>p</sub> = ${core.cur.toFixed(1)} А).`
+                    : `<b>одностороннее заземление экранов с коробкой ОПН</b> — длина линии L = ${h.len} м &lt; 600 м (малая длина), U<sub>нав</sub> = ${uInduced.toFixed(1)} В ≤ 50 В; двухстороннее глухое заземление не применяется, так как <b style="color:#B42318">не проходит по пропускной способности жилы</b> (I<sub>доп.гл</sub> = ${iDopSolidBonding} А &lt; I<sub>p</sub> = ${core.cur.toFixed(1)} А).`;
             }
 
             const printAllSchemesHtml = `
@@ -3323,13 +3323,12 @@
                 </div>
             `;
 
-            const nowStr = new Date().toLocaleDateString('ru-RU');
             const alphaVal = h.mat === 'Cu' ? 0.00393 : 0.00403;
             const docHtml = `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Расчёт кабельной линии ${uKv} кВ</title>
+<title></title>
 <style>
     @page { size: A4; margin: 20mm 15mm 20mm 25mm; }
     body {
@@ -3345,7 +3344,22 @@
     h1 { font-size: 16pt; text-align: center; text-transform: uppercase; margin: 0 0 12pt 0; letter-spacing: 0.5pt; }
     h2 { font-size: 13.5pt; margin: 14pt 0 6pt 0; border-bottom: 1px solid #000; padding-bottom: 2pt; }
     p { margin: 4pt 0; text-align: justify; }
-    .formula { margin: 5pt 0 5pt 14pt; }
+    .formula { margin: 5pt 0; text-align: left; }
+    .equation { margin: 5pt 0 7pt; text-align: center; page-break-inside: avoid; break-inside: avoid; overflow-wrap: anywhere; }
+    .report-ok { color: #13653B; font-weight: bold; }
+    .report-fail { color: #B42318; font-weight: bold; }
+    html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    h2 { page-break-after: avoid; break-after: avoid; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    img, svg { max-width: 100%; }
+    .report-verdict-page { page-break-before: always; break-before: page; }
+    .report-sheet { box-sizing: border-box; width: 210mm; min-height: 297mm; padding: 20mm 15mm 20mm 25mm; background: #fff; }
+    .report-sheet + .report-sheet { page-break-before: always; break-before: page; }
+    @media print {
+        body.report-paginated { margin: 0; padding: 0; }
+        .report-paginated .report-sheet { min-height: 296.5mm; }
+        .report-paginated .report-verdict-page { page-break-before: auto; break-before: auto; }
+    }
     table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 11.5pt; }
     th, td { border: 1px solid #000; padding: 4pt 6pt; text-align: left; vertical-align: top; }
     th { background: #f2f2f2; font-weight: bold; }
@@ -3355,7 +3369,7 @@
 </head>
 <body>
     <h1>Расчёт кабельной линии напряжением ${uKv} кВ</h1>
-    <p style="text-align: right; font-size: 10.5pt;">Дата расчёта: ${nowStr} • Нормативная база: ПУЭ 7 изд., ГОСТ 34832-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
+    <p style="text-align: right; font-size: 10.5pt;">Нормативная база: ПУЭ 7 изд., ГОСТ 34832-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
 
     <h2>1. Исходные данные</h2>
     <table>
@@ -3375,54 +3389,54 @@
     <p class="formula">1) Расчётный рабочий ток линии:<br>${loadFormulaStr}</p>
     <p class="formula">2) Результирующий поправочный коэффициент:<br>K<sub>общ</sub> = K<sub>1</sub> · K<sub>2</sub> · K<sub>3</sub> · K<sub>4</sub> = ${h.k1} · ${h.k2} · ${h.k3} · ${h.k4} = <b>${core.kTotal.toFixed(3)}</b></p>
     <p>Принимаем к расчёту кабель сечением жилы <b>${h.par > 1 ? h.par + ' × ' : ''}${core.sec} мм²</b>${h.groundingCore ? ' <i>(задано вручную в проекте)</i>' : ''} (каталожный длительно допустимый ток I<sub>табл</sub> = ${core.baseIdop} А, сопротивление при 20 °C по ГОСТ 22483-2021 R<sub>20</sub> = ${core.r20} Ом/км, X<sub>0</sub> = ${core.x0.toFixed(4)} Ом/км).</p>
-    <p class="formula">3) Проверка по длительно допустимому току нагрева в нормальном режиме:<br>I<sub>доп.ф</sub> = I<sub>табл</sub> · K<sub>общ</sub> · n = ${core.baseIdop} · ${core.kTotal.toFixed(3)} · ${h.par} = <b>${core.iDopFact} А</b> ${core.okI ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b>${core.okI ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b> (загрузка ${Math.round(core.loadPct)}%).</p>
+    <p class="formula">3) Проверка по длительно допустимому току нагрева в нормальном режиме:<br>I<sub>доп.ф</sub> = I<sub>табл</sub> · K<sub>общ</sub> · n = ${core.baseIdop} · ${core.kTotal.toFixed(3)} · ${h.par} = <b>${core.iDopFact} А</b> ${core.okI ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b style="color:${core.okI ? '#13653B' : '#B42318'}">${core.okI ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b> (загрузка ${Math.round(core.loadPct)}%).</p>
     ${h.par >= 2 ? `<p class="formula">4) Проверка послеаварийного режима (отключение 1 нитки из ${h.par}, коэффициент аварийной перегрузки по ПУЭ K<sub>ав</sub> = ${core.kEmerg}):<br>
-    I<sub>доп.ав</sub> = I<sub>табл</sub> · K<sub>общ</sub> · (n − 1) · K<sub>ав</sub> = ${core.baseIdop} · ${core.kTotal.toFixed(3)} · (${h.par} − 1) · ${core.kEmerg} = <b>${core.iDopEmerg} А</b> ${core.okEmerg ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b>${core.okEmerg ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>` : ''}
+    I<sub>доп.ав</sub> = I<sub>табл</sub> · K<sub>общ</sub> · (n − 1) · K<sub>ав</sub> = ${core.baseIdop} · ${core.kTotal.toFixed(3)} · (${h.par} − 1) · ${core.kEmerg} = <b>${core.iDopEmerg} А</b> ${core.okEmerg ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b style="color:${core.okEmerg ? '#13653B' : '#B42318'}">${core.okEmerg ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>` : ''}
     <p class="formula">${h.par >= 2 ? '5' : '4'}) Температурный пересчёт активного сопротивления жилы на рабочую температуру θ<sub>раб</sub> = ${core.thetaWork} °C:<br>
     R<sub>θ</sub> = R<sub>20</sub> · (1 + α · (θ<sub>раб</sub> − 20)) = ${core.r20} · (1 + ${alphaVal} · (${core.thetaWork} − 20)) = <b>${core.rTheta.toFixed(4)} Ом/км</b></p>
     <p class="formula">${h.par >= 2 ? '6' : '5'}) Проверка потерей напряжения в нормальном режиме:<br>ΔU = √3 · I<sub>p</sub> · L · ((R<sub>θ</sub> · cos φ + X<sub>0</sub> · sin φ) / n) = 1.732 · ${core.cur.toFixed(2)} · ${lenKm.toFixed(3)} · ((${core.rTheta.toFixed(4)} · ${h.cos} + ${core.x0.toFixed(4)} · ${sinPhi.toFixed(3)}) / ${h.par}) = <b>${core.dV.toFixed(1)} В</b></p>
-    <p class="formula">ΔU% = (ΔU / U<sub>ном</sub>) · 100% = (${core.dV.toFixed(1)} / ${uKv * 1000}) · 100% = <b>${core.dPct.toFixed(2)} %</b> ${core.okU ? '≤' : '>'} ΔU<sub>доп</sub> = ${h.limit.toFixed(1)} % — <b>${core.okU ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
+    <p class="formula">ΔU% = (ΔU / U<sub>ном</sub>) · 100% = (${core.dV.toFixed(1)} / ${uKv * 1000}) · 100% = <b>${core.dPct.toFixed(2)} %</b> ${core.okU ? '≤' : '>'} ΔU<sub>доп</sub> = ${h.limit.toFixed(1)} % — <b style="color:${core.okU ? '#13653B' : '#B42318'}">${core.okU ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
     <p class="formula">${h.par >= 2 ? '7' : '6'}) Коэффициент времени и проверка термической стойкости жилы по трёхфазному току КЗ (ПУЭ гл. 1.4, I<sub>кз.1с</sub> = ${core.iCore1s} кА):<br>
     K<sub>t</sub> = 1 / √t<sub>кз</sub> = 1 / √${h.t} = <b>${kTime.toFixed(3)}</b><br>
-    I<sub>доп.кз</sub> = I<sub>кз.1с</sub> · K<sub>t</sub> = ${core.iCore1s} · ${kTime.toFixed(3)} = <b>${core.iCorePerm.toFixed(3)} кА</b> ${core.okCoreKz ? '>' : '<'} I<sub>кз</sub><sup>(3)</sup> = ${h.ikz.toFixed(3)} кА — <b>${core.okCoreKz ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
+    I<sub>доп.кз</sub> = I<sub>кз.1с</sub> · K<sub>t</sub> = ${core.iCore1s} · ${kTime.toFixed(3)} = <b>${core.iCorePerm.toFixed(3)} кА</b> ${core.okCoreKz ? '>' : '<'} I<sub>кз</sub><sup>(3)</sup> = ${h.ikz.toFixed(3)} кА — <b style="color:${core.okCoreKz ? '#13653B' : '#B42318'}">${core.okCoreKz ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
 
     ${isXlpe ? `
     <h2>3. Выбор и проверка сечения медного экрана кабеля</h2>
     <p class="formula">1) Расчётный ток замыкания на землю в экране:<br>
     ${isResistorNeutral
-        ? `При резистивном заземлении нейтрали расчётным является ток однофазного замыкания: ${faultLabelHtml} = I<sub>озз</sub> / 1000 = ${h.iozz} / 1000 = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`
-        : `При изолированной / компенсированной нейтрали расчётным является ток двойного замыкания на землю (методика М.В. Дмитриева): I<sub>кз</sub><sup>(2)</sup> = (√3 / 2) · I<sub>кз</sub><sup>(3)</sup> = 0.866 · ${h.ikz} = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`}</p>
+        ? `При резистивном заземлении нейтрали расчётным является ток однофазного замыкания:<br>${faultLabelHtml} = I<sub>озз</sub> / 1000 = ${h.iozz} / 1000 = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`
+        : `При изолированной / компенсированной нейтрали расчётным является ток двойного замыкания на землю (методика М.В. Дмитриева):<br>I<sub>кз</sub><sup>(2)</sup> = (√3 / 2) · I<sub>кз</sub><sup>(3)</sup> = 0.866 · ${h.ikz} = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`}</p>
     <p class="formula">2) Расчётное минимальное сечение медного экрана по термической стойкости (ГОСТ Р МЭК 60949-2014, θ<sub>н</sub> = 70 °C, θ<sub>к</sub> = ${h.screenTemp} °C, β = 234.5):<br>
     S<sub>экр.расч</sub> = √( (${faultLabelHtml})² · t<sub>кз</sub> / (K<sub>т</sub>² · C² · ln((${h.screenTemp} + 234.5)/(70 + 234.5))) ) · 1000 = √( (${iScreenFaultKa.toFixed(3)}² · ${h.t}) / (1.089² · 226² · ${lnTerm.toFixed(4)}) ) · 1000 = <b>${sScreenCalc.toFixed(2)} мм²</b></p>
     <p>Принимаем к расчёту медный экран <b>S<sub>экр</sub> = ${scr.sec} мм²</b>${h.groundingScreen ? ' <i>(задано вручную в проекте)</i>' : ''} (односекундный ток КЗ экрана по ГОСТ Р МЭК 60949 I<sub>экр.1с</sub> = ${scr.i1s.toFixed(2)} кА).</p>
     <p class="formula">3) Проверка термической стойкости выбранного экрана:<br>
-    I<sub>доп.экр</sub> = I<sub>экр.1с</sub> · K<sub>t</sub> = ${scr.i1s.toFixed(2)} · ${kTime.toFixed(3)} = <b>${scr.iPerm.toFixed(3)} кА</b> ${scr.ok ? '≥' : '<'} ${faultLabelHtml} = ${iScreenFaultKa.toFixed(3)} кА — <b>${scr.ok ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
+    I<sub>доп.экр</sub> = I<sub>экр.1с</sub> · K<sub>t</sub> = ${scr.i1s.toFixed(2)} · ${kTime.toFixed(3)} = <b>${scr.iPerm.toFixed(3)} кА</b> ${scr.ok ? '≥' : '<'} ${faultLabelHtml} = ${iScreenFaultKa.toFixed(3)} кА — <b style="color:${scr.ok ? '#13653B' : '#B42318'}">${scr.ok ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
 
     <h2>4. Выбор схемы заземления экранов (по методике М.В. Дмитриева)</h2>
-    <p class="formula">1) Геометрические параметры кабеля (${core.sec}/${scr.sec} мм²): наружный диаметр d<sub>нар</sub> = ${geom.dOut} мм, средний диаметр экрана d<sub>э</sub> = ${geom.dScr} мм, расстояние между осями фаз S = ${sSpacing} мм.</p>
+    <p class="formula">1) Геометрические параметры кабеля (${core.sec}/${scr.sec} мм²):<br>Наружный диаметр:<br>d<sub>нар</sub> = ${geom.dOut} мм.<br>Средний диаметр экрана:<br>d<sub>э</sub> = ${geom.dScr} мм.<br>Расстояние между осями фаз:<br>S = ${sSpacing} мм.</p>
     <p class="formula">2) Взаимное индуктивное сопротивление между жилой и экраном:<br>${xmFormulaHtml}</p>
     <p class="formula">3) Наведённое напряжение на экране в нормальном режиме на всю длину (при одностороннем заземлении, ток одной нитки I<sub>1</sub> = ${iOneCable.toFixed(2)} А):<br>
-    U<sub>нав</sub> = I<sub>1</sub> · L · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(4)} = <b>${uInduced.toFixed(1)} В</b> (${used50VPct.toFixed(0)}% от порога 50 В — <b>${pass50V ? `выполняется, запас ${margin50VPct.toFixed(0)}%` : 'ПРЕВЫШЕН'}</b>; при токе до предельного I<sub>доп</sub> = ${iDopOneCable.toFixed(1)} А составит ${uInducedAtIdop.toFixed(1)} В).</p>
+    U<sub>нав</sub> = I<sub>1</sub> · L · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(4)} = <b>${uInduced.toFixed(1)} В</b> (${used50VPct.toFixed(0)}% от порога 50 В — <b style="color:${pass50V ? '#13653B' : '#B42318'}">${pass50V ? `выполняется, запас ${margin50VPct.toFixed(0)}%` : 'ПРЕВЫШЕН'}</b>; при токе до предельного I<sub>доп</sub> = ${iDopOneCable.toFixed(1)} А составит ${uInducedAtIdop.toFixed(1)} В).</p>
     <p class="formula">4) Наведённое напряжение на экране при трёхфазном КЗ на всю длину (ток одной нитки I<sub>кз1</sub><sup>(3)</sup> = ${ikz3OneCableKa.toFixed(2)} кА):<br>
-    U<sub>кз</sub><sup>(3)</sup> = I<sub>кз1</sub><sup>(3)</sup> · L · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(4)} = <b>${uKzInducedKv.toFixed(2)} кВ</b> (допустимый порог ≤ 5,0 кВ — <b>${pass5kV ? 'выполняется' : 'ПРЕВЫШЕН'}</b>).</p>
+    U<sub>кз</sub><sup>(3)</sup> = I<sub>кз1</sub><sup>(3)</sup> · L · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(4)} = <b>${uKzInducedKv.toFixed(2)} кВ</b> (допустимый порог ≤ 5,0 кВ — <b style="color:${pass5kV ? '#13653B' : '#B42318'}">${pass5kV ? 'выполняется' : 'ПРЕВЫШЕН'}</b>).</p>
 
     <p class="formula">5) Оценка режима двухстороннего глухого заземления экранов (при рабочей температуре экрана ~70 °C):<br>
-    R<sub>э</sub> = 21.4 / S<sub>экр</sub> = 21.4 / ${scr.sec} = ${rScreenOhmKm.toFixed(4)} Ом/км; &nbsp; R<sub>ж</sub>(θ) = <b>${rCoreOhmKm.toFixed(4)} Ом/км</b>.<br>
-    Относительный ток в экране: I<sub>э</sub> / I<sub>ж</sub> = 1 / √(1 + (R<sub>э</sub> / X<sub>m</sub>)²) = 1 / √(1 + (${rScreenOhmKm.toFixed(4)} / ${xm.toFixed(4)})²) = <b>${(iScreenRatio * 100).toFixed(1)} %</b>.<br>
-    Относительные потери в экранах: ΔP<sub>э</sub> / ΔP<sub>ж</sub> = (R<sub>э</sub> / R<sub>ж</sub>) / (1 + (R<sub>э</sub> / X<sub>m</sub>)²) = <b>${(dpLossRatio * 100).toFixed(1)} %</b>.<br>
-    Коэффициент снижения пропускной способности: K<sub>и</sub> = 1 / √(1 + ΔP<sub>э</sub> / ΔP<sub>ж</sub>) = 1 / √(1 + ${dpLossRatio.toFixed(4)}) = <b>${kiFactor.toFixed(3)}</b> (I<sub>доп.гл</sub> = ${iDopSolidBonding} А против I<sub>p</sub> = ${core.cur.toFixed(1)} А — <b>${okSolidBonding ? 'тепловой режим проходит' : 'перегрев жилы'}</b>).</p>
+    R<sub>э</sub> = 21.4 / S<sub>экр</sub> = 21.4 / ${scr.sec} = ${rScreenOhmKm.toFixed(4)} Ом/км;<br>R<sub>ж</sub>(θ) = <b>${rCoreOhmKm.toFixed(4)} Ом/км</b>.<br>
+    Относительный ток в экране:<br>I<sub>э</sub> / I<sub>ж</sub> = 1 / √(1 + (R<sub>э</sub> / X<sub>m</sub>)²) = 1 / √(1 + (${rScreenOhmKm.toFixed(4)} / ${xm.toFixed(4)})²) = <b>${(iScreenRatio * 100).toFixed(1)} %</b>.<br>
+    Относительные потери в экранах:<br>ΔP<sub>э</sub> / ΔP<sub>ж</sub> = (R<sub>э</sub> / R<sub>ж</sub>) / (1 + (R<sub>э</sub> / X<sub>m</sub>)²) = <b>${(dpLossRatio * 100).toFixed(1)} %</b>.<br>
+    Коэффициент снижения пропускной способности:<br>K<sub>и</sub> = 1 / √(1 + ΔP<sub>э</sub> / ΔP<sub>ж</sub>) = 1 / √(1 + ${dpLossRatio.toFixed(4)}) = <b>${kiFactor.toFixed(3)}</b> (I<sub>доп.гл</sub> = ${iDopSolidBonding} А против I<sub>p</sub> = ${core.cur.toFixed(1)} А — <b style="color:${okSolidBonding ? '#13653B' : '#B42318'}">${okSolidBonding ? 'тепловой режим проходит' : 'перегрев жилы'}</b>).</p>
 
     ${needTransp ? `
     <p class="formula">6) Расчёт параметров транспозиции экранов (${isManualTransp ? 'неидеальная транспозиция, ручной ввод участков' : 'идеальная транспозиция, равные участки'}):<br>
     Число циклов транспозиции (на 1 цепь): <b>${nCycles}</b> (количество участков: ${nSections}, длины: ${secs.map((v, i) => `L<sub>${i+1}</sub>=${v} м`).join(', ')}).<br>
     Максимальное напряжение в узле транспозиции (на участке L<sub>max</sub> = ${maxSecLenM} м):<br>
-    U<sub>узла</sub> = I<sub>1</sub> · L<sub>max</sub> · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(4)} = <b>${uNodeV.toFixed(1)} В</b> (≤ 50 В — <b>${uNodeV <= 50 ? 'норма' : 'ПРЕВЫШЕНИЕ'}</b>);<br>
-    U<sub>кз.узла</sub> = I<sub>кз1</sub><sup>(3)</sup> · L<sub>max</sub> · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(4)} = <b>${uKzNodeKv.toFixed(2)} кВ</b> (≤ 5,0 кВ — <b>${uKzNodeKv <= 5.0 ? 'норма' : 'ПРЕВЫШЕНИЕ'}</b>).</p>
+    U<sub>узла</sub> = I<sub>1</sub> · L<sub>max</sub> · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(4)} = <b>${uNodeV.toFixed(1)} В</b> (≤ 50 В — <b style="color:${uNodeV <= 50 ? '#13653B' : '#B42318'}">${uNodeV <= 50 ? 'норма' : 'ПРЕВЫШЕНИЕ'}</b>);<br>
+    U<sub>кз.узла</sub> = I<sub>кз1</sub><sup>(3)</sup> · L<sub>max</sub> · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(4)} = <b>${uKzNodeKv.toFixed(2)} кВ</b> (≤ 5,0 кВ — <b style="color:${uKzNodeKv <= 5.0 ? '#13653B' : '#B42318'}">${uKzNodeKv <= 5.0 ? 'норма' : 'ПРЕВЫШЕНИЕ'}</b>).</p>
     ${isManualTransp ? `
     <p class="formula">7) Расчёт небаланса при неидеальной транспозиции (ΣL<sub>A</sub>=${sumL1} м, ΣL<sub>B</sub>=${sumL2} м, ΣL<sub>C</sub>=${sumL3} м):<br>
     L<sub>неб</sub> = √(L<sub>A</sub>² + L<sub>B</sub>² + L<sub>C</sub>² − L<sub>A</sub>L<sub>B</sub> − L<sub>B</sub>L<sub>C</sub> − L<sub>A</sub>L<sub>C</sub>) = <b>${lUnbalM.toFixed(1)} м</b> (${unbalPct.toFixed(1)}% от L).<br>
-    Остаточный уравнительный ток: I<sub>э.ост</sub> / I<sub>ж</sub> = (I<sub>э</sub> / I<sub>ж</sub>) · (L<sub>неб</sub> / L) = ${(iScreenRatio * 100).toFixed(1)}% · (${lUnbalM.toFixed(1)} / ${sumTotal}) = <b>${(iScreenTranspRatio * 100).toFixed(2)} %</b>.<br>
-    Коэффициент снижения тока при небалансе: K<sub>и.тр</sub> = <b>${kiTranspFactor.toFixed(3)}</b> (I<sub>доп.тр</sub> = ${iDopTransp} А).</p>` : ''}
+    Остаточный уравнительный ток:<br>I<sub>э.ост</sub> / I<sub>ж</sub> = (I<sub>э</sub> / I<sub>ж</sub>) · (L<sub>неб</sub> / L) = ${(iScreenRatio * 100).toFixed(1)}% · (${lUnbalM.toFixed(1)} / ${sumTotal}) = <b>${(iScreenTranspRatio * 100).toFixed(2)} %</b>.<br>
+    Коэффициент снижения тока при небалансе:<br>K<sub>и.тр</sub> = <b>${kiTranspFactor.toFixed(3)}</b> (I<sub>доп.тр</sub> = ${iDopTransp} А).</p>` : ''}
     ` : ''}
     ${isXlpe ? (format === 'word' ? wordAllSchemesHtml : printAllSchemesHtml) : ''}
 
@@ -3432,35 +3446,72 @@
     <p class="formula">2) Активные потери мощности в жилах одной цепи (при θ<sub>раб</sub> = ${core.thetaWork} °C):<br>
     ΔP<sub>ж</sub> = 3 · I<sub>1</sub>² · R<sub>ж</sub>(θ) · L = 3 · ${iOneCable.toFixed(2)}² · ${rCoreOhmKm.toFixed(4)} · ${lenKm.toFixed(3)} = <b>${(pCoreOneChainWatts / 1000).toFixed(2)} кВт</b></p>
     <p class="formula">3) Потери мощности в экранах одной цепи по вариантам заземления:<br>
-    • Двухстороннее глухое заземление: ΔP<sub>э.гл</sub> = ΔP<sub>ж</sub> · (ΔP<sub>э</sub> / ΔP<sub>ж</sub>) = ${(pCoreOneChainWatts / 1000).toFixed(2)} · ${dpLossRatio.toFixed(4)} = <b>${(pScreenSolidWatts / 1000).toFixed(2)} кВт</b>;<br>
-    • Одностороннее заземление с ОПН: ΔP<sub>э.одн</sub> = <b>0.00 кВт</b> (контур экранов разомкнут);<br>
-    • Транспозиция экранов: ΔP<sub>э.тр</sub> = <b>${(pScreenTranspWatts / 1000).toFixed(2)} кВт</b>.</p>
+    • Двухстороннее глухое заземление:<br>ΔP<sub>э.гл</sub> = ΔP<sub>ж</sub> · (ΔP<sub>э</sub> / ΔP<sub>ж</sub>) = ${(pCoreOneChainWatts / 1000).toFixed(2)} · ${dpLossRatio.toFixed(4)} = <b>${(pScreenSolidWatts / 1000).toFixed(2)} кВт</b>;<br>
+    • Одностороннее заземление с ОПН:<br>ΔP<sub>э.одн</sub> = <b>0.00 кВт</b> (контур экранов разомкнут);<br>
+    • Транспозиция экранов:<br>ΔP<sub>э.тр</sub> = <b>${(pScreenTranspWatts / 1000).toFixed(2)} кВт</b>.</p>
     <p class="formula">4) Расчётный срок окупаемости транспозиции (относительно глухого 2-стороннего заземления, капитальные затраты К<sub>тр</sub> = ${nCycles} · ${h.transpCost} = <b>${transpCostOneChain.toFixed(2)} млн ₽</b>, тариф Т = ${h.tariff} ₽/кВт·ч):<br>
     ΔW<sub>эк</sub> = (ΔP<sub>э.гл</sub> − ΔP<sub>э.тр</sub>) · τ = ${((pScreenSolidWatts - pScreenTranspWatts) / 1000).toFixed(2)} · ${tauCalc} = <b>${wSavedYearKwh.toFixed(0)} кВт·ч/год</b><br>
     Э<sub>год</sub> = ΔW<sub>эк</sub> · Т = ${wSavedYearKwh.toFixed(0)} · ${h.tariff} = <b>${(moneySavedYearMln * 1000000).toFixed(0)} ₽/год (${moneySavedYearMln.toFixed(3)} млн ₽/год)</b><br>
     Т<sub>ок</sub> = К<sub>тр</sub> / Э<sub>год</sub> = ${transpCostOneChain.toFixed(2)} / ${moneySavedYearMln.toFixed(3)} = <b>${paybackStr}</b>.</p>
 
-    <div class="verdict">
+    <div class="verdict report-verdict-page" style="page-break-before:always;">
         <b>Сводный вывод по результатам расчёта:</b><br>
         1. К прокладке принимается кабель марки <b>${cableMark} ${h.par > 1 ? h.par + ' × ' : ''}(1×${core.sec}/${scr.sec})</b>, проложенный ${layName}.<br>
         2. Сравнение трёх схем заземления экранов:<br>
-        &nbsp;&nbsp;• <b>Двухстороннее глухое (без ОПН):</b> ${okSolidBonding ? '<b>подходит по тепловому режиму</b>' : '<b>не подходит (перегрев)</b>'} — потери ${(pScreenSolidWatts / 1000).toFixed(2)} кВт, I<sub>э</sub>/I<sub>ж</sub> = ${(iScreenRatio * 100).toFixed(0)}% (K<sub>и</sub> = ${kiFactor.toFixed(2)}), I<sub>доп.гл</sub> = ${iDopSolidBonding} А против I<sub>p</sub> = ${core.cur.toFixed(1)} А.<br>
-        &nbsp;&nbsp;• <b>Одностороннее с коробкой ОПН:</b> ${passSingleEnded ? '<b>подходит</b>' : '<b>не подходит</b>'} — потерь нет, затрат минимум; U<sub>нав</sub> = ${uInduced.toFixed(1)} В (${used50VPct.toFixed(0)}% от 50 В, запас ${margin50VPct.toFixed(0)}%), при токе до I<sub>доп</sub> около ${uInducedAtIdop.toFixed(1)} В; U<sub>кз</sub><sup>(3)</sup> = ${uKzInducedKv.toFixed(2)} кВ (≤ 5 кВ).<br>
-        &nbsp;&nbsp;• <b>Транспозиция экранов (${nCycles} цикл.):</b> ${passTranspAll ? '<b>подходит</b>' : '<b>не подходит</b>'} — стоит ${transpCostOneChain.toFixed(2)} млн ₽, потерь ${(pScreenTranspWatts / 1000).toFixed(2)} кВт, наведённое напряжение на участке ${uNodeV.toFixed(1)} В, расчётная окупаемость: <b>${paybackStr}</b>.<br>
+        &nbsp;&nbsp;• <b>Двухстороннее глухое (без ОПН):</b> ${okSolidBonding ? '<b style="color:#13653B">подходит по тепловому режиму</b>' : '<b style="color:#B42318">не подходит (перегрев)</b>'} — потери ${(pScreenSolidWatts / 1000).toFixed(2)} кВт, I<sub>э</sub>/I<sub>ж</sub> = ${(iScreenRatio * 100).toFixed(0)}% (K<sub>и</sub> = ${kiFactor.toFixed(2)}), I<sub>доп.гл</sub> = ${iDopSolidBonding} А против I<sub>p</sub> = ${core.cur.toFixed(1)} А.<br>
+        &nbsp;&nbsp;• <b>Одностороннее с коробкой ОПН:</b> ${passSingleEnded ? '<b style="color:#13653B">подходит</b>' : '<b style="color:#B42318">не подходит</b>'} — потерь нет, затрат минимум; U<sub>нав</sub> = ${uInduced.toFixed(1)} В (${used50VPct.toFixed(0)}% от 50 В, запас ${margin50VPct.toFixed(0)}%), при токе до I<sub>доп</sub> около ${uInducedAtIdop.toFixed(1)} В; U<sub>кз</sub><sup>(3)</sup> = ${uKzInducedKv.toFixed(2)} кВ (≤ 5 кВ).<br>
+        &nbsp;&nbsp;• <b>Транспозиция экранов (${nCycles} цикл.):</b> ${passTranspAll ? '<b style="color:#13653B">подходит</b>' : '<b style="color:#B42318">не подходит</b>'} — стоит ${transpCostOneChain.toFixed(2)} млн ₽, потерь ${(pScreenTranspWatts / 1000).toFixed(2)} кВт, наведённое напряжение на участке ${uNodeV.toFixed(1)} В, расчётная окупаемость: <b>${paybackStr}</b>.<br>
         3. <b>Рекомендуемый выбор:</b> ${explicitChoiceText}
     </div>
     ` : `
-    <div class="verdict">
-        <b>Вывод по результатам расчёта:</b><br>
+    <div class="verdict report-verdict-page" style="page-break-before:always;">
+        <b>Сводный вывод по результатам расчёта:</b><br>
         К прокладке принимается трёхжильный кабель с бумажно-пропитанной изоляцией марки <b>${cableMark} ${h.par > 1 ? h.par + ' × ' : ''}(3×${core.sec})</b>. Броня и металлическая оболочка заземляются с двух сторон стандартным порядком согласно ПУЭ.
     </div>
     `}
 </body>
 </html>`;
 
+            // Общее оформление для Word и PDF: пояснения отдельно от формул.
+            const reportDoc = new DOMParser().parseFromString(docHtml, 'text/html');
+            // Некоторые сравнения исходного шаблона содержат буквальный знак <.
+            // DOMParser сохраняет его как текст, а при сериализации экранирует.
+            reportDoc.querySelectorAll('p.formula').forEach(p => {
+                const lines = p.innerHTML.split(/<br\s*\/?\s*>/i);
+                const fragment = reportDoc.createDocumentFragment();
+                lines.forEach(line => {
+                    if (!line.trim()) return;
+                    const item = reportDoc.createElement('p');
+                    item.innerHTML = line.trim();
+                    const equation = /^(?:[IKRUSLXTТЭτΔ][^=]{0,80}=)/u.test(item.textContent.trim());
+                    item.className = equation ? 'equation' : 'formula';
+                    item.style.textAlign = equation ? 'center' : 'left';
+                    if (equation) item.setAttribute('align', 'center');
+                    fragment.appendChild(item);
+                });
+                p.replaceWith(fragment);
+            });
+            reportDoc.querySelectorAll('.verdict').forEach(v => {
+                v.style.pageBreakBefore = 'always';
+                v.style.breakBefore = 'page';
+            });
+            // Неразрывные пробелы в сравнениях: знак, число и единица измерения
+            // остаются вместе в Word и PDF, независимо от ширины строки.
+            const keepComparisonTogether = text => text.replace(
+                /([<>]=|[≤≥<>≠])[ \t\u00a0]*(?=[+−-]?\d)([+−-]?\d+(?:[.,]\d+)?)(?:[ \t\u00a0]*(кВт·ч\/год|кВт·ч|млн[ \t\u00a0]+₽|Ом\/км|кВА|кВт|МВт|кА|кВ|мм²|мм|км|°C|°С|В|А|м|с|%|₽)(?![\p{L}\p{N}]))?/gu,
+                (match, sign, number, unit) => sign + '\u00a0' + number + (unit ? '\u00a0' + unit.replace(/[ \t]+/g, '\u00a0') : '')
+            );
+            const reportTextWalker = reportDoc.createTreeWalker(reportDoc.body, NodeFilter.SHOW_TEXT);
+            while (reportTextWalker.nextNode()) {
+                const node = reportTextWalker.currentNode;
+                if (node.parentElement.closest('svg, script, style')) continue;
+                node.nodeValue = keepComparisonTogether(node.nodeValue);
+            }
+            const formattedHtml = '<!DOCTYPE html>\n' + reportDoc.documentElement.outerHTML;
+
             if (format === 'word') {
                 const wordHeader = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>`;
-                const wordContent = docHtml.replace('<html lang="ru">', wordHeader);
+                const wordContent = formattedHtml.replace('<html lang="ru">', wordHeader);
                 const blob = new Blob(['﻿', wordContent], { type: 'application/msword;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -3478,10 +3529,63 @@
                     return;
                 }
                 printWin.document.open();
-                printWin.document.write(docHtml);
+                printWin.document.write(formattedHtml);
                 printWin.document.close();
                 printWin.focus();
-                setTimeout(() => { printWin.print(); }, 350);
+                const preparePrint = async () => {
+                    const d = printWin.document;
+                    if (d.fonts && d.fonts.ready) await d.fonts.ready;
+                    const body = d.body;
+                    const blocks = Array.from(body.children);
+                    // Разделяем контейнер схем на отдельные карточки для переноса между листами.
+                    const items = blocks.flatMap(el => {
+                        if (el.querySelector('svg') && el.children.length > 1) {
+                            return Array.from(el.children);
+                        }
+                        return [el];
+                    });
+                    const style = d.createElement('style');
+                    style.textContent = '@page { size: A4; margin: 0; } .report-paginated .report-verdict-page { page-break-before: auto !important; break-before: auto !important; } .report-sheet { display: flow-root; }';
+                    d.head.appendChild(style);
+                    body.replaceChildren();
+                    body.classList.add('report-paginated');
+                    let sheet;
+                    const newSheet = () => {
+                        sheet = d.createElement('section');
+                        sheet.className = 'report-sheet';
+                        body.appendChild(sheet);
+                    };
+                    newSheet();
+                    const mm = 96 / 25.4;
+                    const maxHeight = 296 * mm;
+                    // Не оставляем заголовок раздела в конце листа без следующего блока.
+                    for (let i = 0; i < items.length; i++) {
+                        const item = items[i];
+                        if (item.classList.contains('report-verdict-page') && sheet.children.length) newSheet();
+                        const group = [item];
+                        if (item.tagName === 'H2' && items[i+1] && !items[i+1].classList.contains('report-verdict-page')) group.push(items[++i]);
+                        sheet.style.minHeight = '0';
+                        const hadContent = sheet.children.length > 0;
+                        group.forEach(el => sheet.appendChild(el));
+                        if (sheet.getBoundingClientRect().height > maxHeight && hadContent) {
+                            sheet.style.minHeight = '';
+                            newSheet();
+                            sheet.style.minHeight = '0';
+                            group.forEach(el => sheet.appendChild(el));
+                        }
+                        // Если один блок физически больше листа, не обрезаем его:
+                        // браузер перенесёт продолжение на следующий лист.
+                        sheet.style.minHeight = '';
+                    }
+                    printWin.focus();
+                    printWin.print();
+                };
+                setTimeout(() => { preparePrint().catch(() => {
+                    printWin.document.open();
+                    printWin.document.write(formattedHtml);
+                    printWin.document.close();
+                    printWin.print();
+                }); }, 350);
             }
         }
 
