@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="КабельПро">
-    <title>КабельПро PRO v1.9.1 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
+    <title>КабельПро PRO v1.9.4 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M34.5 14L17 36h15l-2.5 14L47 28H32l2.5-14z' fill='none' stroke='%23090814' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
@@ -185,6 +185,57 @@
         html.light [class~="text-amber-200"] { color:#805500 !important; }
         html.light [class~="text-amber-300"] { color:#8A5200 !important; }
         html.light [class~="shadow-sm"] { box-shadow:0 1px 3px rgba(23,27,38,.07) !important; }
+
+        /* ===== ЕДИНЫЙ СТИЛЬ ИСХОДНЫХ ДАННЫХ КЛ 0,4 кВ И ВЛИ ===== */
+        #view-lv .field-value-wrap,#view-vli .field-value-wrap{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+        #view-lv .field-value-box,#view-vli .field-value-box{display:flex;align-items:center;width:100%;min-width:0;max-width:112px;border:1px solid rgba(251,191,36,.48);border-radius:10px;background:rgba(251,191,36,.10);padding:7px 10px;box-shadow:inset 0 1px 8px rgba(251,191,36,.035)}
+        #view-lv .field-value-box input,#view-vli .field-value-box input{width:100%;min-width:0;background:transparent;color:#FFF7E6;text-align:right;font:700 12px 'JetBrains Mono',monospace;outline:none}
+        #view-lv .field-unit,#view-vli .field-unit{min-width:38px;flex:none;color:#F3C969;font-size:10px;font-weight:700;white-space:nowrap}
+        #view-lv .segment-card,#view-vli .segment-card{border-radius:16px;padding:12px 12px 12px 15px;border-color:rgba(148,163,184,.24)}
+        html.light #view-lv .field-value-box,html.light #view-vli .field-value-box{background:#FFF2D6;border-color:#D6A64B;box-shadow:inset 0 1px 3px rgba(23,27,38,.04)}
+        html.light #view-lv .field-value-box input,html.light #view-vli .field-value-box input{color:#62420B}
+        html.light #view-lv .field-unit,html.light #view-vli .field-unit{color:#805500}
+        html.light #view-lv .segment-card,html.light #view-vli .segment-card{background:#fff;border-color:#D5DCE7;box-shadow:0 1px 3px rgba(23,27,38,.06)}
+
+        /* Подписи исходных данных: стиль карточек КЛ 6/10 кВ */
+        #view-lv .field-caption,#view-vli .field-caption{display:block;margin:0 0 5px 2px;color:#CBD5E1;font-size:10px;font-weight:600;line-height:1.25;white-space:nowrap}
+        #view-lv .field-value-wrap,#view-vli .field-value-wrap{justify-content:flex-start;gap:6px}
+        #view-lv .field-value-box,#view-vli .field-value-box{max-width:none;min-height:34px;padding:7px 10px}
+        #view-lv .field-unit,#view-vli .field-unit{min-width:auto;font-size:10px}
+        html.light #view-lv .field-caption,html.light #view-vli .field-caption{color:#566074}
+
+
+        /* Единый формат карточек исходных параметров КЛ 0,4 кВ и ВЛИ — по образцу КЛ 6/10 кВ */
+        #view-lv .param-row,#view-vli .param-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,auto);align-items:center;gap:12px;border:1px solid rgba(148,163,184,.30);border-radius:12px;background:rgba(51,65,85,.28);padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:border-color .15s}
+        #view-lv .param-row:hover,#view-vli .param-row:hover{border-color:rgba(251,191,36,.30)}
+        #view-lv .param-row-copy,#view-vli .param-row-copy{min-width:0}
+        #view-lv .param-row-title,#view-vli .param-row-title{font-size:12px;font-weight:650;color:#e2e8f0;line-height:1.35}
+        #view-lv .param-row-hint,#view-vli .param-row-hint{margin-top:2px;font-size:10px;color:#94a3b8;line-height:1.35}
+        #view-lv .param-row-control,#view-vli .param-row-control{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+        #view-lv .param-input,#view-vli .param-input{display:flex;align-items:center;width:96px;min-width:72px;border:1px solid rgba(251,191,36,.45);border-radius:9px;background:rgba(251,191,36,.10);padding:8px 10px}
+        #view-lv .param-input input,#view-vli .param-input input{width:100%;min-width:0;background:transparent;color:#fff7e6;text-align:right;font:700 12px 'JetBrains Mono',monospace;outline:none}
+        #view-lv .param-unit,#view-vli .param-unit{min-width:34px;color:#f3c969;font-size:10px;font-weight:700;white-space:nowrap}
+        #view-lv .param-select,#view-vli .param-select{max-width:145px;min-width:75px;border:1px solid rgba(148,163,184,.35);border-radius:9px;background:#252a31;color:#f1f5f9;padding:8px 9px;font:700 11px 'JetBrains Mono',monospace;outline:none}
+        #view-lv .param-chip,#view-vli .param-chip{border:1px solid rgba(251,191,36,.35);border-radius:9px;background:rgba(251,191,36,.10);color:#f3c969;padding:8px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+        #view-lv .param-chip-active,#view-vli .param-chip-active{background:rgba(251,191,36,.20);border-color:rgba(251,191,36,.55)}
+        #view-lv .param-mode,#view-vli .param-mode{margin-top:4px;border:1px solid rgba(255,255,255,.10);border-radius:6px;background:rgba(0,0,0,.18);color:#f3c969;padding:3px 7px;font-size:9px;font-weight:700}
+        #view-lv .param-grid-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+        #view-lv .param-row.compact{grid-template-columns:minmax(0,1fr) auto;padding:8px 10px}
+        #view-lv .param-row.compact .param-row-title{font-size:10px}
+        #view-lv .param-metrics,#view-vli .param-metrics{border:1px solid rgba(148,163,184,.28);border-radius:10px;background:rgba(15,23,42,.35);padding:8px 10px;text-align:right;font:10px 'JetBrains Mono',monospace;color:#cbd5e1}
+        #view-lv .param-metrics strong,#view-vli .param-metrics strong{color:#f8fafc}
+        #view-lv .param-metrics.is-over,#view-vli .param-metrics.is-over{border-color:rgba(244,63,94,.45);color:#fb7185}
+        #view-lv .param-footnote{font-size:10px;color:#94a3b8;padding:0 3px}
+        #view-lv .param-footnote strong{color:#00f2fe}
+        html.light #view-lv .param-row,html.light #view-vli .param-row{background:#fff;border-color:#d5dce7;box-shadow:0 1px 3px rgba(23,27,38,.06)}
+        html.light #view-lv .param-row-title,html.light #view-vli .param-row-title{color:#1f2937}
+        html.light #view-lv .param-row-hint,html.light #view-vli .param-row-hint{color:#64748b}
+        html.light #view-lv .param-input,html.light #view-vli .param-input{background:#fff2d6;border-color:#d6a64b}
+        html.light #view-lv .param-input input,html.light #view-vli .param-input input{color:#62420b}
+        html.light #view-lv .param-select,html.light #view-vli .param-select{background:#f7f6f2;color:#1f2937;border-color:#d5dce7}
+        html.light #view-lv .param-metrics,html.light #view-vli .param-metrics{background:#f7f6f2;color:#475569;border-color:#d5dce7}
+        html.light #view-lv .param-metrics strong,html.light #view-vli .param-metrics strong{color:#1f2937}
+        @media(max-width:520px){#view-lv .param-row,#view-vli .param-row{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px 10px}#view-lv .param-row-hint,#view-vli .param-row-hint{font-size:9px}#view-lv .param-grid-two{grid-template-columns:1fr}}
 
         /* ===== ТЁМНАЯ ТЕМА v1.5 — инженерный минимализм ===== */
         html.dark {
@@ -509,7 +560,7 @@
                             <span class="text-[10px] text-slate-500">ГОСТ 31996-2012 (K<sub>4ж</sub>=0,93)</span>
                         </div>
 
-                        <div class="glass-panel rounded-2xl p-3 pl-4 relative overflow-hidden space-y-2.5">
+                        <div class="glass-panel segment-card rounded-2xl relative overflow-hidden space-y-2.5">
                             <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#00f2fe]"></div>
 
                             <div class="flex items-center justify-between gap-2">
@@ -556,25 +607,11 @@
                             </div>
 
                             <div class="grid grid-cols-12 gap-1.5 items-center">
-                                <div class="col-span-4 pill-control px-3 py-1 flex items-center justify-center gap-1">
-                                    <span class="text-[10px] text-slate-400 shrink-0">L:</span>
-                                    <input id="lv-sel-length" type="number" step="5" min="1" value="100" oninput="runLvCableSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-slate-400 shrink-0">м</span>
-                                </div>
+                                <div class="col-span-4"><span class="field-caption">Длина линии</span><div class="field-value-wrap"><div class="field-value-box"><input id="lv-sel-length" type="number" step="5" min="1" value="100" oninput="runLvCableSelection()"></div><span class="field-unit">м</span></div></div>
 
-                                <div class="col-span-5 pill-control px-3 py-1 flex items-center justify-center gap-1">
-                                    <span class="text-[10px] text-slate-400 shrink-0">P:</span>
-                                    <input id="lv-sel-power" type="number" step="1" min="0" value="150" oninput="runLvCableSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-[#00f2fe] font-bold shrink-0">кВт</span>
-                                </div>
+                                <div class="col-span-5"><span class="field-caption">Передаваемая мощность</span><div class="field-value-wrap"><div class="field-value-box"><input id="lv-sel-power" type="number" step="1" min="0" value="150" oninput="runLvCableSelection()"></div><span class="field-unit">кВт</span></div></div>
 
-                                <div class="col-span-3 pill-control px-2.5 py-1 flex items-center justify-center gap-1">
-                                    <input id="lv-sel-cosphi" type="number" step="0.01" min="0.5" max="1" value="0.9" oninput="runLvCableSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-slate-400 shrink-0">&phi;</span>
-                                </div>
+                                <div class="col-span-3"><span class="field-caption">Коэфф. мощности</span><div class="field-value-wrap"><div class="field-value-box"><input id="lv-sel-cosphi" type="number" step="0.01" min="0.5" max="1" value="0.9" oninput="runLvCableSelection()"></div><span class="field-unit">&phi;</span></div></div>
                             </div>
                         </div>
                     </div>
@@ -682,7 +719,7 @@
                             <span class="text-[10px] text-slate-500">Жила: алюминий (Al)</span>
                         </div>
 
-                        <div class="glass-panel rounded-2xl p-3 pl-4 relative overflow-hidden space-y-2.5">
+                        <div class="glass-panel segment-card rounded-2xl relative overflow-hidden space-y-2.5">
                             <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-400"></div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs sm:text-sm font-bold text-white">Параметры подбираемого провода</span>
@@ -699,23 +736,9 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-12 gap-1.5 items-center">
-                                <div class="col-span-4 pill-control px-3 py-1 flex items-center justify-center gap-1">
-                                    <span class="text-[10px] text-slate-400 shrink-0">L:</span>
-                                    <input id="vli-sel-length" type="number" step="5" min="1" value="200" oninput="runVliSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-slate-400 shrink-0">м</span>
-                                </div>
-                                <div class="col-span-5 pill-control px-3 py-1 flex items-center justify-center gap-1">
-                                    <span class="text-[10px] text-slate-400 shrink-0">P:</span>
-                                    <input id="vli-sel-power" type="number" step="1" min="0.1" value="50" oninput="runVliSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-amber-300 font-bold shrink-0">кВт</span>
-                                </div>
-                                <div class="col-span-3 pill-control px-2.5 py-1 flex items-center justify-center gap-1">
-                                    <input id="vli-sel-cosphi" type="number" step="0.01" min="0.5" max="1" value="0.9" oninput="runVliSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-slate-400 shrink-0">&phi;</span>
-                                </div>
+                                <div class="col-span-4"><span class="field-caption">Длина линии</span><div class="field-value-wrap"><div class="field-value-box"><input id="vli-sel-length" type="number" step="5" min="1" value="200" oninput="runVliSelection()"></div><span class="field-unit">м</span></div></div>
+                                <div class="col-span-5"><span class="field-caption">Передаваемая мощность</span><div class="field-value-wrap"><div class="field-value-box"><input id="vli-sel-power" type="number" step="1" min="0.1" value="50" oninput="runVliSelection()"></div><span class="field-unit">кВт</span></div></div>
+                                <div class="col-span-3"><span class="field-caption">Коэфф. мощности</span><div class="field-value-wrap"><div class="field-value-box"><input id="vli-sel-cosphi" type="number" step="0.01" min="0.5" max="1" value="0.9" oninput="runVliSelection()"></div><span class="field-unit">&phi;</span></div></div>
                             </div>
                         </div>
                     </div>
@@ -845,11 +868,8 @@
                                         <div class="text-xs font-semibold text-slate-100">Длина трассы</div>
                                         <div class="text-[10px] text-slate-400">Lобщ — общая длина кабельной линии</div>
                                     </div>
-                                    <div class="flex w-36 min-w-[9rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]">
-                                        <input id="hv-length" type="number" step="50" min="1" value="2400" oninput="onHvManualLengthInput(this.value)"
-                                            class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none">
-                                        <span class="text-[10px] font-semibold text-amber-200 whitespace-nowrap">м</span>
-                                    </div>
+                                    <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-length" type="number" step="50" min="1" value="2400" oninput="onHvManualLengthInput(this.value)"
+                                            class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">м</span></div>
                                 </div>
 
 <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
@@ -861,11 +881,8 @@
                                             <button type="button" id="hv-mode-current-btn" onclick="setHvLoadMode('I')" class="rounded px-2 py-0.5 text-[9px] font-bold whitespace-nowrap">Ток · А</button>
                                         </div>
                                     </div>
-                                    <div class="flex w-36 min-w-[9rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]">
-                                        <input id="hv-load-val" type="number" step="50" min="0.1" value="5000" oninput="runHvCalculation()"
-                                            class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none">
-                                        <span id="hv-mode-unit-label" class="text-[10px] text-amber-300 font-bold shrink-0 whitespace-nowrap">кВт</span>
-                                    </div>
+                                    <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-load-val" type="number" step="50" min="0.1" value="5000" oninput="runHvCalculation()"
+                                            class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span id="hv-mode-unit-label" class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">кВт</span></div>
                                 </div>
 
 <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
@@ -873,11 +890,8 @@
                                         <div class="text-xs font-semibold text-slate-100">Ток трёхфазного КЗ</div>
                                         <div class="text-[10px] text-slate-400">Iкз⁽³⁾ — действующее значение</div>
                                     </div>
-                                    <div class="flex w-36 min-w-[9rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2">
-                                        <input id="hv-ikz" type="number" step="0.5" min="0.1" value="15.24" oninput="runHvCalculation()"
-                                            class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none">
-                                        <span class="text-[10px] font-semibold text-amber-200 whitespace-nowrap">кА</span>
-                                    </div>
+                                    <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-ikz" type="number" step="0.5" min="0.1" value="15.24" oninput="runHvCalculation()"
+                                            class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">кА</span></div>
                                 </div>
 
 <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
@@ -885,11 +899,8 @@
                                         <div class="text-xs font-semibold text-slate-100">Время отключения КЗ</div>
                                         <div class="text-[10px] text-slate-400">tкз — расчётное время воздействия</div>
                                     </div>
-                                    <div class="flex w-36 min-w-[9rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2">
-                                        <input id="hv-tkz-time" type="number" step="0.1" min="0.05" value="1.5" oninput="runHvCalculation()"
-                                            class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none">
-                                        <span class="text-[10px] font-semibold text-amber-200 whitespace-nowrap">с</span>
-                                    </div>
+                                    <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-tkz-time" type="number" step="0.1" min="0.05" value="1.5" oninput="runHvCalculation()"
+                                            class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">с</span></div>
                                 </div>
 
 <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
@@ -897,7 +908,7 @@
                                         <div class="text-xs font-semibold text-slate-100">Коэффициент мощности</div>
                                         <div class="text-[10px] text-slate-400">cos φ</div>
                                     </div>
-                                    <div class="flex w-36 min-w-[9rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2">
+                                    <div class="flex w-24 min-w-[6rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]">
                                         <input id="hv-cosphi" type="number" step="0.01" min="0.3" max="1" value="0.93" oninput="runHvCalculation()"
                                             title="cos φ" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none">
                                     </div>
@@ -911,30 +922,21 @@
                                     <div class="text-xs font-semibold text-slate-100">Тариф электроэнергии</div>
                                     <div class="text-[10px] text-slate-400">T — стоимость 1 кВт·ч</div>
                                 </div>
-                                <div class="flex w-36 min-w-[9rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2">
-                                    <input id="hv-eco-tariff" type="number" step="0.5" value="9.0" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none">
-                                    <span class="shrink-0 whitespace-nowrap text-[10px] font-semibold text-amber-200 whitespace-nowrap">₽/кВт·ч</span>
-                                </div>
+                                <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-eco-tariff" type="number" step="0.5" value="9.0" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">₽/кВт·ч</span></div>
                             </div>
         <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
                                 <div class="min-w-0">
                                     <div class="text-xs font-semibold text-slate-100">Стоимость цикла транспозиции</div>
                                     <div class="text-[10px] text-slate-400">Затраты на один цикл для одной цепи</div>
                                 </div>
-                                <div class="flex w-36 min-w-[9rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2">
-                                    <input id="hv-eco-cost" type="number" step="0.1" value="2.5" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none">
-                                    <span class="shrink-0 whitespace-nowrap text-[10px] font-semibold text-amber-200 whitespace-nowrap">млн ₽</span>
-                                </div>
+                                <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-eco-cost" type="number" step="0.1" value="2.5" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">млн ₽</span></div>
                             </div>
         <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
                                 <div class="min-w-0">
                                     <div class="text-xs font-semibold text-slate-100">Часы использования максимума</div>
                                     <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] text-slate-400"><span>Tmax — в течение года</span><span id="hv-eco-tau-badge" class="shrink-0 font-mono text-cyan-300">τ = 2890 ч/год</span></div>
                                 </div>
-                                <div class="flex w-36 min-w-[9rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2">
-                                    <input id="hv-eco-tmax" type="number" step="250" min="500" max="8760" value="4500" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none">
-                                    <span class="shrink-0 whitespace-nowrap text-[10px] font-semibold text-amber-200 whitespace-nowrap">ч/год</span>
-                                </div>
+                                <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-eco-tmax" type="number" step="250" min="500" max="8760" value="4500" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">ч/год</span></div>
                             </div>
     </div>
 </div>
@@ -1071,7 +1073,7 @@
                     </div>
 
                     <div id="hv-screen-extra-panel" class="glass-panel rounded-xl p-3 space-y-2 text-xs text-slate-300">
-                      <div class="font-bold text-amber-400">v1.9.1 • исправлена контрастность светлой темы</div>
+                      <div class="font-bold text-amber-400">v1.9.2 • единицы измерения вынесены за поля ввода</div>
                       <div>Расчётная база: глубина прокладки 0,7 м и тепловое сопротивление грунта 1,2 К·м/Вт; фактические параметры грунта и прокладки необходимо подтвердить. Для АПвПг-10 выполняется отдельная проверка жилы и медного экрана. Автоматический ток экрана определяется по выбранному режиму нейтрали; при неизвестном режиме требуется задать ток через экран вручную. Время КЗ экрана задаётся автоматически по времени КЗ линии либо вручную.</div>
                       <label class="block">Расстояние между КЛ, мм <select id="hv-v17-gap" onchange="runHvCalculation()" class="pill-control px-2"><option>100</option><option>200</option><option>300</option></select></label>
                       <label class="block"><input type="checkbox" id="hv-v17-n1" checked onchange="runHvCalculation()"> Проверять N−1</label>
@@ -1861,7 +1863,7 @@
                 const v = getLvSegVisualClasses(m);
                 const opts = LV_SECS.filter(s => LV_AMP_DB[seg.ins]?.[seg.mat]?.[LV_SECS.indexOf(s)] || +seg.sec===s).map(s => `<option value="${s}" ${seg.sec == s ? 'selected' : ''} class="bg-[#0b0a17] text-white">${s} мм²</option>`).join('');
                 return `
-                <div class="glass-panel rounded-2xl p-3 pl-4 relative overflow-hidden space-y-2 transition-all">
+                <div class="glass-panel segment-card rounded-2xl relative overflow-hidden space-y-2.5 transition-all">
                     <div id="lv-stripe-${seg.id}" class="absolute left-0 top-0 bottom-0 w-1.5 ${v.stripeColor} transition-colors"></div>
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -1874,44 +1876,21 @@
                             ${state.lvSegs.length > 1 ? `<button type="button" onclick="delLvSeg(${seg.id})" class="p-1 text-slate-400 hover:text-rose-400 text-xs">✕</button>` : ''}
                         </div>
                     </div>
-                    <div class="grid grid-cols-12 gap-1.5 items-center">
-                        <div class="col-span-4 flex items-center bg-[#00f2fe]/10 border border-[#00f2fe]/45 rounded-full p-0.5 pr-1.5 shadow-[0_0_12px_rgba(0,242,254,0.12)]">
-                            <button type="button" onclick="updLvSeg(${seg.id},'mat','${seg.mat === 'Al' ? 'Cu' : 'Al'}',true)" class="px-2 py-1 rounded-full text-[11px] font-extrabold transition shrink-0 ${seg.mat === 'Al' ? 'bg-[#00f2fe]/25 text-[#00f2fe]' : 'bg-amber-500/30 text-amber-300'}">${seg.mat}</button>
-                            <select onchange="updLvSeg(${seg.id},'sec',+this.value,true)" class="w-full bg-transparent text-white font-mono text-[11px] font-bold outline-none text-center appearance-none cursor-pointer pl-0.5">${opts}</select>
+                    <div class="space-y-2">
+                        <div class="param-row"><div class="param-row-copy"><div class="param-row-title">Материал и сечение жилы</div><div class="param-row-hint">Материал проводника и номинальное сечение</div></div><div class="param-row-control"><button type="button" onclick="updLvSeg(${seg.id},'mat','${seg.mat === 'Al' ? 'Cu' : 'Al'}',true)" class="param-chip ${seg.mat === 'Al' ? 'param-chip-active' : ''}">${seg.mat}</button><select onchange="updLvSeg(${seg.id},'sec',+this.value,true)" class="param-select">${opts}</select></div></div>
+                        <div class="param-row"><div class="param-row-copy"><div class="param-row-title">Длина участка</div><div class="param-row-hint">L — длина рассматриваемого участка кабельной линии</div></div><div class="param-row-control"><div class="param-input"><input type="number" step="5" min="1" value="${seg.len}" oninput="updLvSeg(${seg.id},'len',this.value,false)"></div><span class="param-unit">м</span></div></div>
+                        <div class="param-row"><div class="param-row-copy"><div class="param-row-title">${seg.mode === 'P' ? 'Передаваемая мощность' : 'Ток нагрузки'}</div><div class="param-row-hint">${seg.mode === 'P' ? 'P — активная мощность нагрузки' : 'I — действующее значение тока нагрузки'}</div><button type="button" onclick="updLvSeg(${seg.id},'mode','${seg.mode === 'P' ? 'I' : 'P'}',true)" class="param-mode">${seg.mode === 'P' ? 'Мощность · кВт' : 'Ток · А'}</button></div><div class="param-row-control"><div class="param-input"><input type="number" step="1" min="0" value="${seg.mode === 'P' ? seg.p : seg.i}" oninput="updLvSeg(${seg.id},'${seg.mode === 'P' ? 'p' : 'i'}',this.value,false)"></div><span class="param-unit">${seg.mode === 'P' ? 'кВт' : 'А'}</span></div></div>
+                        <div class="param-row"><div class="param-row-copy"><div class="param-row-title">Коэффициент мощности</div><div class="param-row-hint">cos φ — коэффициент мощности нагрузки</div></div><div class="param-row-control"><div class="param-input"><input type="number" step="0.01" min="0.5" max="1" value="${seg.cos}" oninput="updLvSeg(${seg.id},'cos',this.value,false)"></div><span class="param-unit">cos φ</span></div></div>
+                        <div class="param-grid-two">
+                            <div class="param-row compact"><div class="param-row-copy"><div class="param-row-title">Тип изоляции</div></div><div class="param-row-control"><select onchange="updLvSeg(${seg.id},'ins',this.value,true)" class="param-select"><option value="PVC" ${seg.ins === 'PVC' ? 'selected' : ''}>ПВХ</option><option value="XLPE" ${seg.ins === 'XLPE' ? 'selected' : ''}>СПЭ</option></select></div></div>
+                            <div class="param-row compact"><div class="param-row-copy"><div class="param-row-title">Параллельные кабели</div></div><div class="param-row-control"><select onchange="updLvSeg(${seg.id},'par',+this.value,true)" class="param-select">${[1,2,3,4].map(n => `<option value="${n}" ${seg.par == n ? 'selected' : ''}>${n} шт.</option>`).join('')}</select></div></div>
+                            <div class="param-row compact"><div class="param-row-copy"><div class="param-row-title">Kтр — коэффициент трансформации тока</div></div><div class="param-row-control"><div class="param-input narrow"><input type="number" min="0.5" max="1" step="0.01" value="${esc(seg.ktr ?? state.ktr)}" oninput="updLvSeg(${seg.id},'ktr',this.value,false)"></div></div></div>
+                            <div class="param-row compact"><div class="param-row-copy"><div class="param-row-title">Расстояние между кабелями</div></div><div class="param-row-control"><select onchange="updLvSeg(${seg.id},'spacing',+this.value,true)" class="param-select">${lvSpacingOptions(seg.spacing ?? 100)}</select></div></div>
                         </div>
-                        <div class="col-span-3 pill-control px-2 py-1 flex items-center justify-center gap-0.5">
-                            <input type="number" step="5" min="1" value="${seg.len}" oninput="updLvSeg(${seg.id},'len',this.value,false)" class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                            <span class="text-[10px] text-slate-400 shrink-0">м</span>
-                        </div>
-                        <div class="col-span-3 pill-control px-2 py-1 flex items-center justify-center gap-0.5">
-                            <input type="number" step="1" min="0" value="${seg.mode === 'P' ? seg.p : seg.i}" oninput="updLvSeg(${seg.id},'${seg.mode === 'P' ? 'p' : 'i'}',this.value,false)" class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                            <button type="button" onclick="updLvSeg(${seg.id},'mode','${seg.mode === 'P' ? 'I' : 'P'}',true)" class="text-[10px] text-[#00f2fe] font-bold shrink-0 hover:underline">${seg.mode === 'P' ? 'кВт' : 'А'}</button>
-                        </div>
-                        <div class="col-span-2 pill-control px-2 py-1 flex items-center justify-center gap-0.5">
-                            <input type="number" step="0.01" min="0.5" max="1" value="${seg.cos}" oninput="updLvSeg(${seg.id},'cos',this.value,false)" title="cos φ" class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                            <span class="text-[10px] text-slate-400 shrink-0">&phi;</span>
-                        </div>
+                        <div id="lv-submetrics-${seg.id}" class="param-metrics ${v.over ? 'is-over' : ''}">Ip: <strong>${lvFmt(m.cur,1)} А</strong> / Iд: <strong>${lvFmt(m.totIdop,2)} А</strong> (${lvFmt(m.loadPct,0)}%)</div>
+                        <div class="param-footnote">Kгр = <strong id="lv-group-${seg.id}">${lvFmt(m.kg,2)}</strong> — коэффициент группировки</div>
                     </div>
-                    <div class="grid grid-cols-12 gap-1.5 items-center pt-0.5">
-                        <div class="col-span-3 pill-control px-2 py-1 flex items-center justify-center relative">
-                            <select onchange="updLvSeg(${seg.id},'ins',this.value,true)" class="w-full bg-transparent text-white font-mono text-[11px] font-bold outline-none text-center appearance-none cursor-pointer pr-2.5">
-                                <option value="PVC" ${seg.ins === 'PVC' ? 'selected' : ''} class="bg-[#0b0a17] text-white">ПВХ</option><option value="XLPE" ${seg.ins === 'XLPE' ? 'selected' : ''} class="bg-[#0b0a17] text-white">СПЭ</option>
-                            </select><span class="pointer-events-none absolute right-2 text-[8px] text-slate-400">▼</span>
-                        </div>
-                        <div class="col-span-2 pill-control px-1.5 py-1 flex items-center justify-center relative">
-                            <select onchange="updLvSeg(${seg.id},'par',+this.value,true)" class="w-full bg-transparent text-white font-mono text-[11px] font-bold outline-none text-center appearance-none cursor-pointer pr-2">
-                                ${[1,2,3,4].map(n => `<option value="${n}" ${seg.par == n ? 'selected' : ''} class="bg-[#0b0a17] text-white">${n}х</option>`).join('')}
-                            </select><span class="pointer-events-none absolute right-1.5 text-[8px] text-slate-400">▼</span>
-                        </div>
-                        <div id="lv-submetrics-${seg.id}" class="col-span-7 pill-control px-2.5 py-1 text-right font-mono text-[10px] truncate ${v.over ? 'text-rose-400 font-bold border-rose-500/40' : 'text-slate-400'}">
-                            Ip: <strong class="text-white">${lvFmt(m.cur,1)}А</strong> / Iд: <strong class="text-[#00f2fe]">${lvFmt(m.totIdop,2)}А</strong> (${lvFmt(m.loadPct,0)}%)
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 text-[10px] text-slate-400">
-                        <label class="pill-control px-2 py-1">Kтр <input type="number" min="0.5" max="1" step="0.01" value="${esc(seg.ktr ?? state.ktr)}" oninput="updLvSeg(${seg.id},'ktr',this.value,false)" class="w-12 bg-transparent text-white font-mono"></label>
-                        <label class="pill-control px-2 py-1">В свету <select onchange="updLvSeg(${seg.id},'spacing',+this.value,true)" class="bg-transparent text-white font-mono">${lvSpacingOptions(seg.spacing ?? 100)}</select></label>
-                        <span id="lv-group-${seg.id}">Kгр = ${lvFmt(m.kg,2)}</span>
-                    </div>
+                
                 </div>`;
             }).join('');
         }
@@ -1926,7 +1905,7 @@
                 const stripeEl = document.getElementById(`lv-stripe-${id}`), badgeEl = document.getElementById(`lv-badge-${id}`), subEl = document.getElementById(`lv-submetrics-${id}`);
                 if (stripeEl) stripeEl.className = `absolute left-0 top-0 bottom-0 w-1.5 ${vis.stripeColor} transition-colors`;
                 if (badgeEl) { badgeEl.className = `px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold border ${vis.badgeClass}`; badgeEl.innerHTML = `&Delta;U: ${m.invalid ? 'Ошибка данных' : lvFmt(m.dPct,2)+'% ('+lvFmt(m.dV,1)+' В)'}`; }
-                if (subEl) { subEl.className = `col-span-7 pill-control px-2.5 py-1 text-right font-mono text-[10px] truncate ${vis.over ? 'text-rose-400 font-bold border-rose-500/40' : 'text-slate-400'}`; subEl.innerHTML = `Ip: <strong class="text-white">${lvFmt(m.cur,1)}А</strong> / Iд: <strong class="text-[#00f2fe]">${lvFmt(m.totIdop,2)}А</strong> (${lvFmt(m.loadPct,0)}%)`; }
+                if (subEl) { subEl.className = `param-metrics ${vis.over ? 'is-over' : ''}`; subEl.innerHTML = `Ip: <strong class="text-white">${lvFmt(m.cur,1)}А</strong> / Iд: <strong class="text-[#00f2fe]">${lvFmt(m.totIdop,2)}А</strong> (${lvFmt(m.loadPct,0)}%)`; }
             }
             updateLvSummary();
         }
@@ -2150,7 +2129,7 @@
                 const badgeCls = v.over ? v.badgeClass : 'bg-amber-400/12 text-amber-300 border-amber-400/40';
                 const opts = vliSecsFor(seg.type).map(s => `<option value="${s}" ${seg.sec == s ? 'selected' : ''} class="bg-[#0b0a17] text-white">${s} мм²</option>`).join('');
                 return `
-                <div class="glass-panel rounded-2xl p-3 pl-4 relative overflow-hidden space-y-2 transition-all">
+                <div class="glass-panel segment-card rounded-2xl relative overflow-hidden space-y-2.5 transition-all">
                     <div id="vli-stripe-${seg.id}" class="absolute left-0 top-0 bottom-0 w-1.5 ${v.stripeColor} transition-colors"></div>
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -2163,32 +2142,15 @@
                             ${state.vliSegs.length > 1 ? `<button type="button" onclick="delVliSeg(${seg.id})" class="p-1 text-slate-400 hover:text-rose-400 text-xs">✕</button>` : ''}
                         </div>
                     </div>
-                    <div class="grid grid-cols-12 gap-1.5 items-center">
-                        <div class="col-span-5 flex items-center bg-amber-400/10 border border-amber-400/45 rounded-full p-0.5 pr-1.5">
-                            <button type="button" onclick="updVliSeg(${seg.id},'type','${seg.type === 'SIP2' ? 'SIP4' : 'SIP2'}',true)" title="Переключить СИП-2 / СИП-4" class="px-2 py-1 rounded-full text-[10px] font-extrabold transition shrink-0 bg-amber-400/25 text-amber-300 whitespace-nowrap">${VLI_TYPE_NAME[seg.type]}</button>
-                            <select onchange="updVliSeg(${seg.id},'sec',+this.value,true)" class="w-full bg-transparent text-white font-mono text-[11px] font-bold outline-none text-center appearance-none cursor-pointer pl-0.5">${opts}</select>
-                        </div>
-                        <div class="col-span-2 pill-control px-2 py-1 flex items-center justify-center gap-0.5">
-                            <input type="number" step="5" min="1" value="${seg.len}" oninput="updVliSeg(${seg.id},'len',this.value,false)" class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                            <span class="text-[10px] text-slate-400 shrink-0">м</span>
-                        </div>
-                        <div class="col-span-3 pill-control px-2 py-1 flex items-center justify-center gap-0.5">
-                            <input type="number" step="1" min="0" value="${seg.mode === 'P' ? seg.p : seg.i}" oninput="updVliSeg(${seg.id},'${seg.mode === 'P' ? 'p' : 'i'}',this.value,false)" class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                            <button type="button" onclick="updVliSeg(${seg.id},'mode','${seg.mode === 'P' ? 'I' : 'P'}',true)" class="text-[10px] text-amber-300 font-bold shrink-0 hover:underline">${seg.mode === 'P' ? 'кВт' : 'А'}</button>
-                        </div>
-                        <div class="col-span-2 pill-control px-2 py-1 flex items-center justify-center gap-0.5">
-                            <input type="number" step="0.01" min="0.5" max="1" value="${seg.cos}" oninput="updVliSeg(${seg.id},'cos',this.value,false)" title="cos φ" class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                            <span class="text-[10px] text-slate-400 shrink-0">&phi;</span>
-                        </div>
+                    <div class="space-y-2">
+                        <div class="param-row"><div class="param-row-copy"><div class="param-row-title">Тип провода и сечение</div><div class="param-row-hint">Марка СИП и номинальное сечение фазной жилы</div></div><div class="param-row-control"><button type="button" onclick="updVliSeg(${seg.id},'type','${seg.type === 'SIP2' ? 'SIP4' : 'SIP2'}',true)" title="Переключить СИП-2 / СИП-4" class="param-chip param-chip-active">${VLI_TYPE_NAME[seg.type]}</button><select onchange="updVliSeg(${seg.id},'sec',+this.value,true)" class="param-select">${opts}</select></div></div>
+                        <div class="param-row"><div class="param-row-copy"><div class="param-row-title">Длина участка</div><div class="param-row-hint">L — длина рассматриваемого участка воздушной линии</div></div><div class="param-row-control"><div class="param-input"><input type="number" step="5" min="1" value="${seg.len}" oninput="updVliSeg(${seg.id},'len',this.value,false)"></div><span class="param-unit">м</span></div></div>
+                        <div class="param-row"><div class="param-row-copy"><div class="param-row-title">${seg.mode === 'P' ? 'Передаваемая мощность' : 'Ток нагрузки'}</div><div class="param-row-hint">${seg.mode === 'P' ? 'P — активная мощность нагрузки' : 'I — действующее значение тока нагрузки'}</div><button type="button" onclick="updVliSeg(${seg.id},'mode','${seg.mode === 'P' ? 'I' : 'P'}',true)" class="param-mode">${seg.mode === 'P' ? 'Мощность · кВт' : 'Ток · А'}</button></div><div class="param-row-control"><div class="param-input"><input type="number" step="1" min="0" value="${seg.mode === 'P' ? seg.p : seg.i}" oninput="updVliSeg(${seg.id},'${seg.mode === 'P' ? 'p' : 'i'}',this.value,false)"></div><span class="param-unit">${seg.mode === 'P' ? 'кВт' : 'А'}</span></div></div>
+                        <div class="param-row"><div class="param-row-copy"><div class="param-row-title">Коэффициент мощности</div><div class="param-row-hint">cos φ — коэффициент мощности нагрузки</div></div><div class="param-row-control"><div class="param-input"><input type="number" step="0.01" min="0.5" max="1" value="${seg.cos}" oninput="updVliSeg(${seg.id},'cos',this.value,false)"></div><span class="param-unit">cos φ</span></div></div>
+                        <div class="param-row param-readonly"><div class="param-row-copy"><div class="param-row-title">Активное сопротивление жилы</div><div class="param-row-hint">R при расчётной температуре θ = ${m.theta} °C</div></div><div class="param-row-control"><strong id="vli-rinfo-${seg.id}">${m.r0.toFixed(3)}</strong><span class="param-unit">Ом/км</span></div></div>
+                        <div id="vli-submetrics-${seg.id}" class="param-metrics ${v.over ? 'is-over' : ''}">Ip: <strong>${m.cur.toFixed(1)} А</strong> / Iд: <strong>${m.totIdop} А</strong> (${Math.round(m.loadPct)}%)</div>
                     </div>
-                    <div class="grid grid-cols-12 gap-1.5 items-center pt-0.5">
-                        <div id="vli-rinfo-${seg.id}" class="col-span-5 pill-control px-2.5 py-1 font-mono text-[10px] text-slate-400 truncate" title="Активное сопротивление при заданной температуре жилы">
-                            R<sub>${m.theta}°</sub>: <strong class="text-rose-300">${m.r0.toFixed(3)}</strong> Ом/км
-                        </div>
-                        <div id="vli-submetrics-${seg.id}" class="col-span-7 pill-control px-2.5 py-1 text-right font-mono text-[10px] truncate ${v.over ? 'text-rose-400 font-bold border-rose-500/40' : 'text-slate-400'}">
-                            Ip: <strong class="text-white">${m.cur.toFixed(1)}А</strong> / Iд: <strong class="text-amber-300">${m.totIdop}А</strong> (${Math.round(m.loadPct)}%)
-                        </div>
-                    </div>
+                
                 </div>`;
             }).join('');
         }
@@ -2204,7 +2166,7 @@
                 const st = document.getElementById(`vli-stripe-${id}`), bd = document.getElementById(`vli-badge-${id}`), sm = document.getElementById(`vli-submetrics-${id}`);
                 if (st) st.className = `absolute left-0 top-0 bottom-0 w-1.5 ${vis.stripeColor} transition-colors`;
                 if (bd) { bd.className = `px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold border ${vis.over ? vis.badgeClass : 'bg-amber-400/12 text-amber-300 border-amber-400/40'}`; bd.innerHTML = `&Delta;U: ${m.dPct.toFixed(2)}% (${m.dV.toFixed(1)} В)`; }
-                if (sm) { sm.className = `col-span-7 pill-control px-2.5 py-1 text-right font-mono text-[10px] truncate ${vis.over ? 'text-rose-400 font-bold border-rose-500/40' : 'text-slate-400'}`; sm.innerHTML = `Ip: <strong class="text-white">${m.cur.toFixed(1)}А</strong> / Iд: <strong class="text-amber-300">${m.totIdop}А</strong> (${Math.round(m.loadPct)}%)`; }
+                if (sm) { sm.className = `param-metrics ${vis.over ? 'is-over' : ''}`; sm.innerHTML = `Ip: <strong class="text-white">${m.cur.toFixed(1)}А</strong> / Iд: <strong class="text-amber-300">${m.totIdop}А</strong> (${Math.round(m.loadPct)}%)`; }
             }
             updateVliSummary();
         }
