@@ -2432,8 +2432,8 @@
 
             // K1, K2 и K4 относятся только к грунтовой ветви. Для ААБл-10 K3 по ПУЭ
             // также применяется только к земле; для АПвПг используется таблица группировки производителя.
-            const k3Earth = h.k3;
-            const k3Air = c ? (isFlatXlpe ? h.k3 : 1.0) : 1.0;
+            const k3Earth = c ? (isFlatXlpe ? h.k3 : 1.0) : h.k3;
+            const k3Air = c && isFlatXlpe ? h.k3 : 1.0;
             const kEarth = h.k1 * h.k2 * k3Earth * h.k4;
             const kAir = k3Air;
             const iDopEarthOne = baseIdopEarth == null ? 0 : baseIdopEarth * kEarth;
@@ -3722,7 +3722,7 @@
     <p class="report-note">Требования: Iр = ${fmt(core.cur)} А; ΔU ≤ ${fmt(h.limit)} %; Iкз(3) = ${fmt(h.ikz,3)} кА. «Да» означает выполнение соответствующей проверки.</p>
     <h3>2.2. Подробный расчёт</h3>
     <p class="formula">1) Расчётный рабочий ток линии:<br>${loadFormulaStr}</p>
-    <p class="formula">2) Результирующий поправочный коэффициент:<br>K<sub>общ</sub> = K<sub>1</sub> · K<sub>2</sub> · K<sub>3</sub> · K<sub>4</sub> = ${h.k1} · ${h.k2} · ${h.k3} · ${h.k4} = <b>${core.kTotal.toFixed(3)}</b></p>
+    <p class="formula">2) Раздельная проверка условий прокладки:<br>Земля: I<sub>зем</sub> = I<sub>табл,зем</sub> · K<sub>1</sub> · K<sub>2</sub> · K<sub>3,зем</sub> · K<sub>4</sub> · n = ${core.baseIdopEarth ?? 'нет данных'} · ${core.kEarth.toFixed(3)} · ${h.par} = <b>${core.iDopEarthFact.toFixed(1)} А</b>.<br>Воздух: I<sub>возд</sub> = I<sub>табл,возд</sub> · K<sub>3,возд</sub> · n = ${core.baseIdopAir ?? 'нет данных'} · ${core.kAir.toFixed(3)} · ${h.par} = <b>${core.iDopAirFact.toFixed(1)} А</b>.<br>Принимаем меньшее значение: I<sub>доп</sub> = min(I<sub>зем</sub>, I<sub>возд</sub>) = <b>${core.iDopFact.toFixed(1)} А</b>; ограничивающее условие: <b>${core.limitingMode === 'ground' ? 'земля' : 'воздух'}</b>.</p>
     <p>Принимаем к расчёту кабель сечением жилы <b>${h.par > 1 ? h.par + ' × ' : ''}${core.sec} мм²</b>${h.groundingCore ? ' <i>(задано вручную в проекте)</i>' : ''} (каталожный длительно допустимый ток I<sub>табл</sub> = ${core.baseIdop} А, сопротивление при 20 °C по ГОСТ 22483-2021 R<sub>20</sub> = ${core.r20} Ом/км, X<sub>0</sub> = ${core.x0.toFixed(4)} Ом/км).</p>
     <p class="formula">3) Проверка по длительно допустимому току нагрева в нормальном режиме:<br>I<sub>доп.ф</sub> = I<sub>табл</sub> · K<sub>общ</sub> · n = ${core.baseIdop} · ${core.kTotal.toFixed(3)} · ${h.par} = <b>${core.iDopFact.toFixed(1)} А</b> ${core.okI ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b style="color:${core.okI ? '#13653B' : '#B42318'}">${core.okI ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b> (загрузка ${Math.round(core.loadPct)}%).</p>
     ${h.par >= 2 && h.checkN1!==false ? `<p class="formula">4) Проверка послеаварийного режима (отключение 1 нитки из ${h.par}, коэффициент временной перегрузки по ХКА (при обосновании) K<sub>ав</sub> = ${core.kEmerg}):<br>
