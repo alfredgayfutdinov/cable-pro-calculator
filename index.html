@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="КабельПро">
-    <title>КабельПро PRO v1.7.7 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
+    <title>КабельПро PRO v1.7.8 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M34.5 14L17 36h15l-2.5 14L47 28H32l2.5-14z' fill='none' stroke='%23090814' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
@@ -891,9 +891,9 @@
                                 </div>
                             </div>
 
-                            <!-- Коэффициенты K1..K4 по ПУЭ табл. 1.3.3–1.3.26 (земля, опорная +15°C) -->
-                            <div class="text-[9px] text-slate-400 leading-relaxed">Смешанная прокладка: программа отдельно рассчитывает ток для земли и воздуха и принимает меньшее значение. K₁ — температура грунта; K₂ — тепловое сопротивление грунта; K₃ — группировка по применимой таблице; K₄ = 0,90 по умолчанию применяется только к ветви «земля» (трубы в грунте). Для воздушной ветви K₁, K₂ и K₄ не применяются; базовые значения соответствуют воздуху +25 °C.</div>
-                            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                            <!-- Коэффициенты K1..K4: для ААБл-10 K1 отдельно по ПУЭ табл. 1.3.3 (земля 15/60 и воздух 25/60) -->
+                            <div class="text-[9px] text-slate-400 leading-relaxed">Смешанная прокладка: программа отдельно рассчитывает ток для земли и воздуха и принимает меньшее значение. Для ААБл-10 K₁,зем и K₁,возд выбираются отдельно по ПУЭ табл. 1.3.3 (строки 15/60 и 25/60). K₂, K₃ и K₄ применяются к грунтовой ветви; K₄ = 0,90 по умолчанию — согласованное расчётное допущение для труб в грунте. Для АПвПг сохраняется отдельная характеристика СПЭ.</div>
+                            <div class="grid grid-cols-2 lg:grid-cols-5 gap-1.5 pt-0.5">
                                 <div class="pill-control px-2 py-1 flex items-center justify-between relative">
                                     <span class="text-[9px] text-slate-400">K₁:</span>
                                     <select id="hv-k1" onchange="runHvCalculation()" title="Температура грунта (опорная +15°C)" class="bg-transparent text-white font-mono text-[10px] font-bold outline-none appearance-none cursor-pointer pr-2">
@@ -910,6 +910,13 @@
 <option value="0.77" class="bg-[#0b0a17]">0.77 (+45°C)</option>
 <option value="0.73" class="bg-[#0b0a17]">0.73 (+50°C)</option>
 </select>
+                                    <span class="pointer-events-none absolute right-1.5 text-[7px] text-slate-400">▼</span>
+                                </div>
+                                <div id="hv-k1-air-wrap" class="pill-control px-2 py-1 flex items-center justify-between relative hidden">
+                                    <span class="text-[9px] text-slate-400">K₁ возд.:</span>
+                                    <select id="hv-k1-air" onchange="runHvCalculation()" title="Температура воздуха; ПУЭ табл. 1.3.3, строка 25/60" class="bg-transparent text-white font-mono text-[10px] font-bold outline-none appearance-none cursor-pointer pr-2">
+                                        <option value="1.36">1.36 (−5°C)</option><option value="1.31">1.31 (0°C)</option><option value="1.25">1.25 (+5°C)</option><option value="1.20">1.20 (+10°C)</option><option value="1.13">1.13 (+15°C)</option><option value="1.07">1.07 (+20°C)</option><option value="1.00" selected>1.00 (+25°C)</option><option value="0.93">0.93 (+30°C)</option><option value="0.85">0.85 (+35°C)</option><option value="0.76">0.76 (+40°C)</option><option value="0.66">0.66 (+45°C)</option><option value="0.54">0.54 (+50°C)</option>
+                                    </select>
                                     <span class="pointer-events-none absolute right-1.5 text-[7px] text-slate-400">▼</span>
                                 </div>
                                 <div class="pill-control px-2 py-1 flex items-center justify-between relative">
@@ -945,7 +952,7 @@
                     </div>
 
                     <div id="hv-screen-extra-panel" class="glass-panel rounded-xl p-3 space-y-2 text-xs text-slate-300">
-                      <div class="font-bold text-amber-400">v1.7.7 • промежуточная сборка / ААБл-10 без экрана</div>
+                      <div class="font-bold text-amber-400">v1.7.8 • промежуточная сборка / ААБл-10 без экрана</div>
                       <div>База: грунт 0,7 м, 1,2 К·м/Вт. Для ААБл-10 экранные расчёты и схемы заземления экранов не применяются; K₄ по умолчанию 0,90 с ручной корректировкой. Для АПвПг расчёт экрана сохраняется. Для иной глубины нужен тепловой расчёт.</div>
                       <label class="block">Расстояние между КЛ, мм <select id="hv-v17-gap" onchange="runHvCalculation()" class="pill-control px-2"><option>100</option><option>200</option><option>300</option></select></label>
                       <label class="block"><input type="checkbox" id="hv-v17-n1" checked onchange="runHvCalculation()"> Проверять N−1</label>
@@ -1501,7 +1508,7 @@
             ],
             hv: {
                 ins: 'XLPE', voltageKv: 10, mat: 'Al', lay: 'triangle', flatS: 100, par: 1,
-                k1: 1.0, k2: 1.0, k3: 1.0, k4: 0.9, checkN1:true, allowOverload:false, groupGap:100, drum:1200, screenFault:13.2, screenTime:1.5, screenFaultAuto:true, screenTimeAuto:true,
+                k1: 1.0, k1Air: 1.0, k2: 1.0, k3: 1.0, k4: 0.9, checkN1:true, allowOverload:false, groupGap:100, drum:1200, screenFault:13.2, screenTime:1.5, screenFaultAuto:true, screenTimeAuto:true,
                 mode: 'P', val: 5000, len: 2400, cos: 0.93,
                 ikz: 15.24, t: 1.5, limit: 5.0,
                 screenTemp: 350,
@@ -2246,6 +2253,7 @@
             document.getElementById('hv-cosphi').value = state.hv.cos;
             document.getElementById('hv-maxdrop').value = state.hv.limit;
             document.getElementById('hv-k1').value = String(state.hv.k1.toFixed(2));
+            document.getElementById('hv-k1-air').value = String((state.hv.k1Air ?? 1).toFixed(2));
             document.getElementById('hv-k2').value = String(state.hv.k2.toFixed(2));
             document.getElementById('hv-k3').value = String(state.hv.k3.toFixed(2));
             document.getElementById('hv-k4').value = String(state.hv.k4.toFixed(2));
@@ -2357,8 +2365,31 @@
             showToast('Длины участков выровнены');
         }
 
+        function updateHvK1Controls() {
+            const ground = document.getElementById('hv-k1');
+            const airWrap = document.getElementById('hv-k1-air-wrap');
+            const air = document.getElementById('hv-k1-air');
+            if (!ground || !airWrap || !air) return;
+            if (!ground.dataset.xlpeOptions) ground.dataset.xlpeOptions = ground.innerHTML;
+            const isPaper = state.hv.ins === 'PAPER';
+            airWrap.classList.toggle('hidden', !isPaper);
+            if (isPaper) {
+                ground.innerHTML = '<option value="1.20">1.20 (−5°C)</option><option value="1.15">1.15 (0°C)</option><option value="1.12">1.12 (+5°C)</option><option value="1.06">1.06 (+10°C)</option><option value="1.00">1.00 (+15°C)</option><option value="0.94">0.94 (+20°C)</option><option value="0.88">0.88 (+25°C)</option><option value="0.82">0.82 (+30°C)</option><option value="0.75">0.75 (+35°C)</option><option value="0.67">0.67 (+40°C)</option><option value="0.57">0.57 (+45°C)</option><option value="0.47">0.47 (+50°C)</option>';
+                ground.title = 'Температура грунта; ПУЭ табл. 1.3.3, строка 15/60';
+                air.title = 'Температура воздуха; ПУЭ табл. 1.3.3, строка 25/60';
+            } else {
+                ground.innerHTML = ground.dataset.xlpeOptions;
+                ground.title = 'Температура грунта (опорная +15°C); действующая характеристика СПЭ';
+            }
+            ground.value = String(Number(state.hv.k1 ?? 1).toFixed(2));
+            if (!ground.value) { state.hv.k1 = 1.0; ground.value = '1.00'; }
+            air.value = String(Number(state.hv.k1Air ?? 1).toFixed(2));
+            if (!air.value) { state.hv.k1Air = 1.0; air.value = '1.00'; }
+        }
+
         function updateHvUI() {
             const isXlpe = state.hv.ins === 'XLPE';
+            updateHvK1Controls();
             const uKv = state.hv.voltageKv || 10;
 
             const sub = document.getElementById('header-subtitle');
@@ -2434,8 +2465,11 @@
             // также применяется только к земле; для АПвПг используется таблица группировки производителя.
             const k3Earth = c ? (isFlatXlpe ? h.k3 : 1.0) : h.k3;
             const k3Air = c && isFlatXlpe ? h.k3 : 1.0;
-            const kEarth = h.k1 * h.k2 * k3Earth * h.k4;
-            const kAir = k3Air;
+            // ААБл-10: K1 отдельно по ПУЭ 1.3.3 — земля (15/60), воздух (25/60).
+            const k1Earth = h.k1;
+            const k1Air = c ? 1.0 : (h.k1Air ?? 1.0);
+            const kEarth = k1Earth * h.k2 * k3Earth * h.k4;
+            const kAir = k1Air * k3Air;
             const iDopEarthOne = baseIdopEarth == null ? 0 : baseIdopEarth * kEarth;
             const iDopAirOne = baseIdopAir == null ? 0 : baseIdopAir * kAir;
             const iDopEarthFact = iDopEarthOne * h.par;
@@ -2473,7 +2507,7 @@
 
             return {
                 sec, r20, rTheta, thetaWork, x0, baseIdop, kTotal, iDopOne, iDopFact, iDopEmerg, kEmerg,
-                baseIdopEarth, baseIdopAir, kEarth, kAir, k3Earth, k3Air, iDopEarthOne, iDopAirOne, iDopEarthFact, iDopAirFact, iDopEmergEarth, iDopEmergAir, limitingMode,
+                baseIdopEarth, baseIdopAir, k1Earth, k1Air, kEarth, kAir, k3Earth, k3Air, iDopEarthOne, iDopAirOne, iDopEarthFact, iDopAirFact, iDopEmergEarth, iDopEmergAir, limitingMode,
                 cur, dV, dPct, dP,
                 loadPct: (cur / iDopFact) * 100,
                 ikz2, kTime, iCore1s, iCorePerm,
@@ -2930,6 +2964,7 @@
             h.screenFault=Math.max(0.1,+document.getElementById('hv-v17-fault').value||13.2);
             h.screenTime=Math.max(0.05,+document.getElementById('hv-v17-time').value||1.5);
             h.k1 = +document.getElementById('hv-k1').value || 1;
+            h.k1Air = +document.getElementById('hv-k1-air').value || 1;
             h.k2 = +document.getElementById('hv-k2').value || 1.00;
             h.k3 = HKA_GROUP[h.groupGap][h.par-1]; const k3el=document.getElementById('hv-k3'); k3el.innerHTML=`<option value="${h.k3.toFixed(2)}">${h.k3.toFixed(2)} (авто)</option>`;
             h.k4 = Number(document.getElementById('hv-k4').value); if (!Number.isFinite(h.k4)) h.k4 = 0.90;
@@ -3674,7 +3709,7 @@
 </head>
 <body>
     <h1>Расчёт кабельной линии напряжением ${uKv} кВ</h1>
-    <p style="text-align: right; font-size: 10.5pt;">Версия v1.7.7. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
+    <p style="text-align: right; font-size: 10.5pt;">Версия v1.7.8. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
 
     <h2>1. Исходные данные</h2>
     <h3>1.1. Электрические параметры</h3>
@@ -3692,7 +3727,8 @@
         ['Способ прокладки','—',layName],
         ['Количество параллельных цепей','n',h.par],
         ['Длина трассы','L',`${fmt(h.len,2)} м`],
-        ['Температура грунта (опорная +15 °C)','K₁',`${fmt(h.k1)}; ${optionLabel('hv-k1')}`],
+        ['Температура грунта (ПУЭ 1.3.3, строка 15/60 для ААБл-10)','K₁,зем',`${fmt(h.k1)}; ${optionLabel('hv-k1')}`],
+        ...(!isXlpe ? [['Температура воздуха (ПУЭ 1.3.3, строка 25/60)','K₁,возд',`${fmt(h.k1Air)}; ${optionLabel('hv-k1-air')}`]] : []),
         ['Тепловое сопротивление грунта','K₂',`${fmt(h.k2)}; ${optionLabel('hv-k2')}`],
         ['Число кабелей в траншее','K₃',`${fmt(h.k3)}; ${optionLabel('hv-k3')}`],
         ['Глубина заложения / трубы','K₄',`${fmt(h.k4)}; ${optionLabel('hv-k4')}`],
@@ -3722,7 +3758,7 @@
     <p class="report-note">Требования: Iр = ${fmt(core.cur)} А; ΔU ≤ ${fmt(h.limit)} %; Iкз(3) = ${fmt(h.ikz,3)} кА. «Да» означает выполнение соответствующей проверки.</p>
     <h3>2.2. Подробный расчёт</h3>
     <p class="formula">1) Расчётный рабочий ток линии:<br>${loadFormulaStr}</p>
-    <p class="formula">2) Раздельная проверка условий прокладки:<br>Земля: I<sub>зем</sub> = I<sub>табл,зем</sub> · K<sub>1</sub> · K<sub>2</sub> · K<sub>3,зем</sub> · K<sub>4</sub> · n = ${core.baseIdopEarth ?? 'нет данных'} · ${core.kEarth.toFixed(3)} · ${h.par} = <b>${core.iDopEarthFact.toFixed(1)} А</b>.<br>Воздух: I<sub>возд</sub> = I<sub>табл,возд</sub> · K<sub>3,возд</sub> · n = ${core.baseIdopAir ?? 'нет данных'} · ${core.kAir.toFixed(3)} · ${h.par} = <b>${core.iDopAirFact.toFixed(1)} А</b>.<br>Принимаем меньшее значение: I<sub>доп</sub> = min(I<sub>зем</sub>, I<sub>возд</sub>) = <b>${core.iDopFact.toFixed(1)} А</b>; ограничивающее условие: <b>${core.limitingMode === 'ground' ? 'земля' : 'воздух'}</b>.</p>
+    <p class="formula">2) Раздельная проверка условий прокладки:<br>Земля: I<sub>зем</sub> = I<sub>табл,зем</sub> · K<sub>1,зем</sub> · K<sub>2</sub> · K<sub>3,зем</sub> · K<sub>4</sub> · n = ${core.baseIdopEarth ?? 'нет данных'} · ${core.kEarth.toFixed(3)} · ${h.par} = <b>${core.iDopEarthFact.toFixed(1)} А</b>.<br>Воздух: I<sub>возд</sub> = I<sub>табл,возд</sub> · ${isXlpe ? 'K<sub>3,возд</sub>' : 'K<sub>1,возд</sub> · K<sub>3,возд</sub>'} · n = ${core.baseIdopAir ?? 'нет данных'} · ${core.kAir.toFixed(3)} · ${h.par} = <b>${core.iDopAirFact.toFixed(1)} А</b>.<br>Принимаем меньшее значение: I<sub>доп</sub> = min(I<sub>зем</sub>, I<sub>возд</sub>) = <b>${core.iDopFact.toFixed(1)} А</b>; ограничивающее условие: <b>${core.limitingMode === 'ground' ? 'земля' : 'воздух'}</b>.</p>
     <p>Принимаем к расчёту кабель сечением жилы <b>${h.par > 1 ? h.par + ' × ' : ''}${core.sec} мм²</b>${h.groundingCore ? ' <i>(задано вручную в проекте)</i>' : ''} (каталожный длительно допустимый ток I<sub>табл</sub> = ${core.baseIdop} А, сопротивление при 20 °C по ГОСТ 22483-2021 R<sub>20</sub> = ${core.r20} Ом/км, X<sub>0</sub> = ${core.x0.toFixed(4)} Ом/км).</p>
     <p class="formula">3) Проверка по длительно допустимому току нагрева в нормальном режиме:<br>I<sub>доп.ф</sub> = I<sub>табл</sub> · K<sub>общ</sub> · n = ${core.baseIdop} · ${core.kTotal.toFixed(3)} · ${h.par} = <b>${core.iDopFact.toFixed(1)} А</b> ${core.okI ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b style="color:${core.okI ? '#13653B' : '#B42318'}">${core.okI ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b> (загрузка ${Math.round(core.loadPct)}%).</p>
     ${h.par >= 2 && h.checkN1!==false ? `<p class="formula">4) Проверка послеаварийного режима (отключение 1 нитки из ${h.par}, коэффициент временной перегрузки по ХКА (при обосновании) K<sub>ав</sub> = ${core.kEmerg}):<br>
