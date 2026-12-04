@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="КабельПро">
-    <title>КабельПро PRO v1.7.6 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
+    <title>КабельПро PRO v1.7.7 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M34.5 14L17 36h15l-2.5 14L47 28H32l2.5-14z' fill='none' stroke='%23090814' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
@@ -892,7 +892,7 @@
                             </div>
 
                             <!-- Коэффициенты K1..K4 по ПУЭ табл. 1.3.3–1.3.26 (земля, опорная +15°C) -->
-                            <div class="text-[9px] text-slate-400 leading-relaxed">K₁ — температура грунта относительно +15 °C; K₂ — тепловое сопротивление грунта; K₃ — групповая прокладка (авто); K₄ — поправка на прокладку в трубе длиной более 10 м. Для АПвПг и ААБл-10 по умолчанию принято K₄ = 0,90; значение можно изменить вручную в зависимости от фактической схемы прокладки.</div>
+                            <div class="text-[9px] text-slate-400 leading-relaxed">Смешанная прокладка: программа отдельно рассчитывает ток для земли и воздуха и принимает меньшее значение. K₁ — температура грунта; K₂ — тепловое сопротивление грунта; K₃ — группировка по применимой таблице; K₄ = 0,90 по умолчанию применяется только к ветви «земля» (трубы в грунте). Для воздушной ветви K₁, K₂ и K₄ не применяются; базовые значения соответствуют воздуху +25 °C.</div>
                             <div class="grid grid-cols-4 gap-1.5 pt-0.5">
                                 <div class="pill-control px-2 py-1 flex items-center justify-between relative">
                                     <span class="text-[9px] text-slate-400">K₁:</span>
@@ -945,7 +945,7 @@
                     </div>
 
                     <div id="hv-screen-extra-panel" class="glass-panel rounded-xl p-3 space-y-2 text-xs text-slate-300">
-                      <div class="font-bold text-amber-400">v1.7.6 • промежуточная сборка / ААБл-10 без экрана</div>
+                      <div class="font-bold text-amber-400">v1.7.7 • промежуточная сборка / ААБл-10 без экрана</div>
                       <div>База: грунт 0,7 м, 1,2 К·м/Вт. Для ААБл-10 экранные расчёты и схемы заземления экранов не применяются; K₄ по умолчанию 0,90 с ручной корректировкой. Для АПвПг расчёт экрана сохраняется. Для иной глубины нужен тепловой расчёт.</div>
                       <label class="block">Расстояние между КЛ, мм <select id="hv-v17-gap" onchange="runHvCalculation()" class="pill-control px-2"><option>100</option><option>200</option><option>300</option></select></label>
                       <label class="block"><input type="checkbox" id="hv-v17-n1" checked onchange="runHvCalculation()"> Проверять N−1</label>
@@ -1454,7 +1454,7 @@
                 Cu: { 1.5:[32,26], 2.5:[43,33], 4:[56,43], 6:[70,55], 10:[94,75], 16:[130,135], 25:[165,180], 35:[190,210], 50:[225,213], 70:[275,259], 95:[326,306], 120:[370,346], 150:[413,385], 185:[466,433], 240:[537,498], 300:[604,558], 400:[685,630], 500:[768,704], 630:[862,786] }
             },
             PAPER: {
-                Al: { 1.5:[20,14], 2.5:[26,18], 4:[34,24], 6:[42,30], 10:[58,40], 16:[75,46], 25:[90,65], 35:[115,80], 50:[140,140], 70:[165,165], 95:[205,205], 120:[240,240], 150:[275,275], 185:[310,310], 240:[355,355], 300:[405,405], 400:[465,465], 500:[510,510], 630:[575,575] },
+                Al: { 1.5:[20,14], 2.5:[26,18], 4:[34,24], 6:[42,30], 10:[58,40], 16:[75,46], 25:[90,65], 35:[115,80], 50:[140,105], 70:[165,130], 95:[205,155], 120:[240,185], 150:[275,210], 185:[310,235], 240:[355,270], 300:[405,null], 400:[465,null], 500:[510,null], 630:[575,null] },
                 Cu: { 1.5:[26,18], 2.5:[34,24], 4:[44,31], 6:[55,39], 10:[75,52], 16:[95,60], 25:[120,85], 35:[150,105], 50:[180,180], 70:[215,215], 95:[265,265], 120:[310,310], 150:[355,355], 185:[400,400], 240:[460,460], 300:[525,525], 400:[600,600], 500:[660,660], 630:[745,745] }
             }
         };
@@ -2424,22 +2424,39 @@
             const r20 = c ? c.r20 : h.mat === 'Cu' ? rx[0] : rx[1];
 
             const isFlatXlpe = h.ins === 'XLPE' && h.lay === 'flat';
-            const ampPair = AMP_DB[h.ins][h.mat][sec] || [200, 185];
-            const baseIdop = c ? (isFlatXlpe ? c.flat : c.ground) : ampPair[0];
+            const ampPair = AMP_DB[h.ins][h.mat][sec];
+            const baseIdopEarth = c ? (isFlatXlpe ? c.flat : c.ground) : (ampPair ? ampPair[0] : null);
+            const baseIdopAir = c ? (isFlatXlpe ? c.airFlat : c.air) : (ampPair ? ampPair[1] : null);
 
             const x0 = c ? (isFlatXlpe ? c.xf + .1445*Math.log10(Math.max(c.d,h.flatS)/(2*c.d)) : c.x) : rx[3];
 
-            const kTotal = (h.k1 * h.k2 * h.k3 * h.k4);
-            const iDopOne = (baseIdop * kTotal);
-            const iDopFact = (iDopOne * h.par);
+            // K1, K2 и K4 относятся только к грунтовой ветви. Для ААБл-10 K3 по ПУЭ
+            // также применяется только к земле; для АПвПг используется таблица группировки производителя.
+            const k3Earth = h.k3;
+            const k3Air = c ? (isFlatXlpe ? h.k3 : 1.0) : 1.0;
+            const kEarth = h.k1 * h.k2 * k3Earth * h.k4;
+            const kAir = k3Air;
+            const iDopEarthOne = baseIdopEarth == null ? 0 : baseIdopEarth * kEarth;
+            const iDopAirOne = baseIdopAir == null ? 0 : baseIdopAir * kAir;
+            const iDopEarthFact = iDopEarthOne * h.par;
+            const iDopAirFact = iDopAirOne * h.par;
+            const limitingMode = iDopAirFact > 0 && iDopAirFact < iDopEarthFact ? 'air' : 'ground';
+            const baseIdop = limitingMode === 'air' ? baseIdopAir : baseIdopEarth;
+            const kTotal = limitingMode === 'air' ? kAir : kEarth;
+            const iDopOne = limitingMode === 'air' ? iDopAirOne : iDopEarthOne;
+            const iDopFact = Math.min(iDopEarthFact || Infinity, iDopAirFact || Infinity);
+            const iDopEmergEarth = h.par >= 2 ? iDopEarthOne * (h.par - 1) * (c && h.allowOverload ? 1.17 : 1.0) : iDopEarthFact;
+            const iDopEmergAir = h.par >= 2 ? iDopAirOne * (h.par - 1) : iDopAirFact;
+            const iDopEmerg = Math.min(iDopEmergEarth || Infinity, iDopEmergAir || Infinity);
+            const kEmerg = c && h.allowOverload ? 1.17 : 1.0;
 
             const sin = Math.sqrt(Math.max(0, 1 - h.cos * h.cos));
             const cur = h.mode === 'I' ? h.val : (h.val / (Math.sqrt(3) * uKv * h.cos));
             const loadRatio = iDopFact > 0 ? cur / iDopFact : 1.0;
 
             const tAmb = c ? (HKA_TEMP[h.k1.toFixed(2)] ?? 15) : 15;
-            const tMaxIns = h.ins === 'XLPE' ? 90.0 : 70.0;
-            const thetaWork = c ? 90 : (tAmb + (tMaxIns - tAmb) * Math.pow(loadRatio, 2));
+            const tMaxIns = h.ins === 'XLPE' ? 90.0 : 60.0;
+            const thetaWork = c ? 90 : 60.0;
             const alpha = h.mat === 'Cu' ? 0.00393 : 0.00403;
             const rTheta = c ? c.r90 : (r20 * (1 + alpha * (thetaWork - 20)));
 
@@ -2447,8 +2464,6 @@
             const dPct = (dV / (uKv * 1000)) * 100;
             const dP = (3 * cur * cur * (rTheta / h.par) * (h.len / 1000)) / 1000;
 
-            const kEmerg = c && h.allowOverload ? 1.17 : 1.0;
-            const iDopEmerg = h.par >= 2 ? (iDopOne * (h.par - 1) * kEmerg) : iDopFact;
             const okEmerg = h.par < 2 || h.checkN1 === false ? true : (iDopEmerg >= cur);
 
             const ikz2 = (Math.sqrt(3) / 2 * h.ikz);
@@ -2458,6 +2473,7 @@
 
             return {
                 sec, r20, rTheta, thetaWork, x0, baseIdop, kTotal, iDopOne, iDopFact, iDopEmerg, kEmerg,
+                baseIdopEarth, baseIdopAir, kEarth, kAir, k3Earth, k3Air, iDopEarthOne, iDopAirOne, iDopEarthFact, iDopAirFact, iDopEmergEarth, iDopEmergAir, limitingMode,
                 cur, dV, dPct, dP,
                 loadPct: (cur / iDopFact) * 100,
                 ikz2, kTime, iCore1s, iCorePerm,
@@ -3658,7 +3674,7 @@
 </head>
 <body>
     <h1>Расчёт кабельной линии напряжением ${uKv} кВ</h1>
-    <p style="text-align: right; font-size: 10.5pt;">Версия v1.7.6. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
+    <p style="text-align: right; font-size: 10.5pt;">Версия v1.7.7. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
 
     <h2>1. Исходные данные</h2>
     <h3>1.1. Электрические параметры</h3>
