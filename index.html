@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="КабельПро">
-    <title>КабельПро PRO v1.7.9 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
+    <title>КабельПро PRO v1.8.0 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M34.5 14L17 36h15l-2.5 14L47 28H32l2.5-14z' fill='none' stroke='%23090814' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
@@ -952,7 +952,7 @@
                     </div>
 
                     <div id="hv-screen-extra-panel" class="glass-panel rounded-xl p-3 space-y-2 text-xs text-slate-300">
-                      <div class="font-bold text-amber-400">v1.7.9 • промежуточная сборка / ААБл-10 без экрана</div>
+                      <div class="font-bold text-amber-400">v1.8.0 • промежуточная сборка / ААБл-10 без экрана</div>
                       <div>База: грунт 0,7 м, 1,2 К·м/Вт. Для ААБл-10 экранные расчёты и схемы заземления экранов не применяются; K₄ по умолчанию 0,90 с ручной корректировкой. Для АПвПг расчёт экрана сохраняется. Для иной глубины нужен тепловой расчёт.</div>
                       <label class="block">Расстояние между КЛ, мм <select id="hv-v17-gap" onchange="runHvCalculation()" class="pill-control px-2"><option>100</option><option>200</option><option>300</option></select></label>
                       <label class="block"><input type="checkbox" id="hv-v17-n1" checked onchange="runHvCalculation()"> Проверять N−1</label>
@@ -2780,8 +2780,8 @@
                 : 0.144 * Math.sqrt(Math.pow(lgRatio, 2) + Math.pow(lg2, 2) - lgRatio * lg2));
 
             const xmFormulaHtml = h.lay === 'triangle'
-                ? `X<sub>m</sub> = 0.144 · lg(2 · S / d<sub>э</sub>) = 0.144 · lg(2 · ${sSpacing} / ${geom.dScr}) = 0.144 · ${lgRatio.toFixed(4)} = <b>${xm.toFixed(4)} Ом/км</b>`
-                : `X<sub>m</sub> = 0.144 · √(lg²(2S/d<sub>э</sub>) + lg²2 − lg(2S/d<sub>э</sub>)·lg2) = 0.144 · √(${lgRatio.toFixed(4)}² + ${lg2.toFixed(4)}² − ${lgRatio.toFixed(4)}·${lg2.toFixed(4)}) = <b>${xm.toFixed(4)} Ом/км</b>`;
+                ? `X<sub>m</sub> = 0.144 · lg(2 · S / d<sub>э</sub>) = 0.144 · lg(2 · ${sSpacing} / ${geom.dScr}) = 0.144 · ${lgRatio.toFixed(3)} = <b>${xm.toFixed(3)} Ом/км</b>`
+                : `X<sub>m</sub> = 0.144 · √(lg²(2S/d<sub>э</sub>) + lg²2 − lg(2S/d<sub>э</sub>)·lg2) = 0.144 · √(${lgRatio.toFixed(3)}² + ${lg2.toFixed(3)}² − ${lgRatio.toFixed(3)}·${lg2.toFixed(3)}) = <b>${xm.toFixed(3)} Ом/км</b>`;
 
             const uInduced = hasScreen ? iOneCable * lenKm * xm : 0;
             const uInducedAtIdop = hasScreen ? iDopOneCable * lenKm * xm : 0;
@@ -3709,7 +3709,7 @@
 </head>
 <body>
     <h1>Расчёт кабельной линии напряжением ${uKv} кВ</h1>
-    <p style="text-align: right; font-size: 10.5pt;">Версия v1.7.9. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
+    <p style="text-align: right; font-size: 10.5pt;">Версия v1.8.0. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
 
     <h2>1. Исходные данные</h2>
     <h3>1.1. Электрические параметры</h3>
@@ -3759,13 +3759,13 @@
     <h3>2.2. Подробный расчёт</h3>
     <p class="formula">1) Расчётный рабочий ток линии:<br>${loadFormulaStr}</p>
     <p class="formula">2) Раздельная проверка условий прокладки:<br>Земля: I<sub>зем</sub> = I<sub>табл,зем</sub> · K<sub>1,зем</sub> · K<sub>2</sub> · K<sub>3,зем</sub> · K<sub>4</sub> · n = ${core.baseIdopEarth ?? 'нет данных'} · ${core.kEarth.toFixed(3)} · ${h.par} = <b>${core.iDopEarthFact.toFixed(1)} А</b>.<br>Воздух: I<sub>возд</sub> = I<sub>табл,возд</sub> · ${isXlpe ? 'K<sub>3,возд</sub>' : 'K<sub>1,возд</sub> · K<sub>3,возд</sub>'} · n = ${core.baseIdopAir ?? 'нет данных'} · ${core.kAir.toFixed(3)} · ${h.par} = <b>${core.iDopAirFact.toFixed(1)} А</b>.<br>Принимаем меньшее значение: I<sub>доп</sub> = min(I<sub>зем</sub>, I<sub>возд</sub>) = <b>${core.iDopFact.toFixed(1)} А</b>; ограничивающее условие: <b>${core.limitingMode === 'ground' ? 'земля' : 'воздух'}</b>.</p>
-    <p>Принимаем к расчёту кабель сечением жилы <b>${h.par > 1 ? h.par + ' × ' : ''}${core.sec} мм²</b>${h.groundingCore ? ' <i>(задано вручную в проекте)</i>' : ''} (каталожный длительно допустимый ток I<sub>табл</sub> = ${core.baseIdop} А, сопротивление при 20 °C по ГОСТ 22483-2021 R<sub>20</sub> = ${core.r20} Ом/км, X<sub>0</sub> = ${core.x0.toFixed(4)} Ом/км).</p>
+    <p>Принимаем к расчёту кабель сечением жилы <b>${h.par > 1 ? h.par + ' × ' : ''}${core.sec} мм²</b>${h.groundingCore ? ' <i>(задано вручную в проекте)</i>' : ''} (каталожный длительно допустимый ток I<sub>табл</sub> = ${core.baseIdop} А, сопротивление при 20 °C по ГОСТ 22483-2021 R<sub>20</sub> = ${core.r20} Ом/км, X<sub>0</sub> = ${core.x0.toFixed(3)} Ом/км).</p>
     <p class="formula">3) Проверка по длительно допустимому току нагрева в нормальном режиме:<br>I<sub>доп.ф</sub> = I<sub>табл</sub> · K<sub>общ</sub> · n = ${core.baseIdop} · ${core.kTotal.toFixed(3)} · ${h.par} = <b>${core.iDopFact.toFixed(1)} А</b> ${core.okI ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b style="color:${core.okI ? '#13653B' : '#B42318'}">${core.okI ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b> (загрузка ${Math.round(core.loadPct)}%).</p>
     ${h.par >= 2 && h.checkN1!==false ? `<p class="formula">4) Проверка послеаварийного режима (отключение 1 нитки из ${h.par}, коэффициент временной перегрузки по ХКА (при обосновании) K<sub>ав</sub> = ${core.kEmerg}):<br>
     I<sub>доп.ав</sub> = min(I<sub>зем,ав</sub>; I<sub>возд,ав</sub>) = min(${core.iDopEmergEarth.toFixed(1)}; ${core.iDopEmergAir.toFixed(1)}) = <b>${core.iDopEmerg.toFixed(1)} А</b> ${core.okEmerg ? '≥' : '<'} I<sub>p</sub> = ${core.cur.toFixed(2)} А — <b style="color:${core.okEmerg ? '#13653B' : '#B42318'}">${core.okEmerg ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>` : ''}
     <p class="formula">${h.par >= 2 ? '5' : '4'}) Температурный пересчёт активного сопротивления жилы на рабочую температуру θ<sub>раб</sub> = ${core.thetaWork.toFixed(1)} °C:<br>
-    ${isXlpe ? `R<sub>AC,90</sub> по каталогу ХКА = <b>${core.rTheta.toFixed(4)} Ом/км</b> (консервативно при 90 °C)` : `R<sub>θ</sub> = R<sub>20</sub> · (1 + α · (θ<sub>раб</sub> − 20)) = <b>${core.rTheta.toFixed(4)} Ом/км</b>`}</p>
-    <p class="formula">${h.par >= 2 ? '6' : '5'}) Проверка потерей напряжения в нормальном режиме:<br>ΔU = √3 · I<sub>p</sub> · L · ((R<sub>θ</sub> · cos φ + X<sub>0</sub> · sin φ) / n) = 1.732 · ${core.cur.toFixed(2)} · ${lenKm.toFixed(3)} · ((${core.rTheta.toFixed(4)} · ${h.cos} + ${core.x0.toFixed(4)} · ${sinPhi.toFixed(3)}) / ${h.par}) = <b>${core.dV.toFixed(1)} В</b></p>
+    ${isXlpe ? `R<sub>AC,90</sub> по каталогу ХКА = <b>${core.rTheta.toFixed(3)} Ом/км</b> (консервативно при 90 °C)` : `R<sub>θ</sub> = R<sub>20</sub> · (1 + α · (θ<sub>раб</sub> − 20)) = <b>${core.rTheta.toFixed(3)} Ом/км</b>`}</p>
+    <p class="formula">${h.par >= 2 ? '6' : '5'}) Проверка потерей напряжения в нормальном режиме:<br>ΔU = √3 · I<sub>p</sub> · L · ((R<sub>θ</sub> · cos φ + X<sub>0</sub> · sin φ) / n) = 1.732 · ${core.cur.toFixed(2)} · ${lenKm.toFixed(3)} · ((${core.rTheta.toFixed(3)} · ${h.cos} + ${core.x0.toFixed(3)} · ${sinPhi.toFixed(3)}) / ${h.par}) = <b>${core.dV.toFixed(1)} В</b></p>
     <p class="formula">ΔU% = (ΔU / U<sub>ном</sub>) · 100% = (${core.dV.toFixed(1)} / ${uKv * 1000}) · 100% = <b>${core.dPct.toFixed(2)} %</b> ${core.okU ? '≤' : '>'} ΔU<sub>доп</sub> = ${h.limit.toFixed(1)} % — <b style="color:${core.okU ? '#13653B' : '#B42318'}">${core.okU ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
     <p class="formula">${h.par >= 2 ? '7' : '6'}) Коэффициент времени и проверка термической стойкости жилы по трёхфазному току КЗ (ПУЭ гл. 1.4, I<sub>кз.1с</sub> = ${core.iCore1s} кА):<br>
     K<sub>t</sub> = 1 / √t<sub>кз</sub> = 1 / √${h.t} = <b>${kTime.toFixed(3)}</b><br>
@@ -3790,21 +3790,21 @@
     <p class="formula">1) Геометрические параметры кабеля (${core.sec}/${scr.sec} мм²):<br>Наружный диаметр:<br>d<sub>нар</sub> = ${fmt(geom.dOut,2)} мм.<br>Средний диаметр экрана (оценка):<br>d<sub>э</sub> = ${fmt(geom.dScr,2)} мм.<br>Расстояние между осями фаз:<br>S = ${fmt(sSpacing,2)} мм.</p>
     <p class="formula">2) Взаимное индуктивное сопротивление между жилой и экраном:<br>${xmFormulaHtml}</p>
     <p class="formula">3) Наведённое напряжение на экране в нормальном режиме на всю длину (при одностороннем заземлении, ток одной нитки I<sub>1</sub> = ${iOneCable.toFixed(2)} А):<br>
-    U<sub>нав</sub> = I<sub>1</sub> · L · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(4)} = <b>${uInduced.toFixed(1)} В</b> <br>Проверка по максимальному току предусмотренных режимов: ${fmt(maxNormalV,1)} В ${pass50V ? '≤' : '>'} 50 В — ${status(pass50V)}.<br>Использовано ${(maxNormalV/50*100).toFixed(0)}% от порога 50 В${pass50V ? `; запас ${(100-maxNormalV/50*100).toFixed(0)}%` : ''}. При токе до предельного I<sub>доп</sub> = ${iDopOneCable.toFixed(1)} А напряжение составит ${uInducedAtIdop.toFixed(1)} В.</p>
+    U<sub>нав</sub> = I<sub>1</sub> · L · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(3)} = <b>${uInduced.toFixed(1)} В</b> <br>Проверка по максимальному току предусмотренных режимов: ${fmt(maxNormalV,1)} В ${pass50V ? '≤' : '>'} 50 В — ${status(pass50V)}.<br>Использовано ${(maxNormalV/50*100).toFixed(0)}% от порога 50 В${pass50V ? `; запас ${(100-maxNormalV/50*100).toFixed(0)}%` : ''}. При токе до предельного I<sub>доп</sub> = ${iDopOneCable.toFixed(1)} А напряжение составит ${uInducedAtIdop.toFixed(1)} В.</p>
     <p class="formula">4) Наведённое напряжение на экране при трёхфазном КЗ на всю длину (ток одной нитки I<sub>кз1</sub><sup>(3)</sup> = ${ikz3OneCableKa.toFixed(2)} кА):<br>
-    U<sub>кз</sub><sup>(3)</sup> = I<sub>кз1</sub><sup>(3)</sup> · L · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(4)} = <b>${uKzInducedKv.toFixed(2)} кВ</b> <br>Проверка: ${fmt(uKzInducedKv)} кВ ${pass5kV ? '≤' : '>'} 5,0 кВ — ${status(pass5kV)}.</p>
+    U<sub>кз</sub><sup>(3)</sup> = I<sub>кз1</sub><sup>(3)</sup> · L · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${lenKm.toFixed(3)} · ${xm.toFixed(3)} = <b>${uKzInducedKv.toFixed(2)} кВ</b> <br>Проверка: ${fmt(uKzInducedKv)} кВ ${pass5kV ? '≤' : '>'} 5,0 кВ — ${status(pass5kV)}.</p>
 
     <p class="formula">5) Оценка режима двухстороннего глухого заземления экранов (при рабочей температуре экрана ~70 °C):<br>
-    R<sub>э</sub> = R<sub>кат</sub> · (234,5+70)/254,5 (допущение R20) = ${rScreenOhmKm.toFixed(4)} Ом/км;<br>R<sub>ж</sub>(θ) = <b>${rCoreOhmKm.toFixed(4)} Ом/км</b>.<br>
-    Относительный ток в экране:<br>I<sub>э</sub> / I<sub>ж</sub> = 1 / √(1 + (R<sub>э</sub> / X<sub>m</sub>)²) = 1 / √(1 + (${rScreenOhmKm.toFixed(4)} / ${xm.toFixed(4)})²) = <b>${(iScreenRatio * 100).toFixed(1)} %</b>.<br>
+    R<sub>э</sub> = R<sub>кат</sub> · (234,5+70)/254,5 (допущение R20) = ${rScreenOhmKm.toFixed(3)} Ом/км;<br>R<sub>ж</sub>(θ) = <b>${rCoreOhmKm.toFixed(3)} Ом/км</b>.<br>
+    Относительный ток в экране:<br>I<sub>э</sub> / I<sub>ж</sub> = 1 / √(1 + (R<sub>э</sub> / X<sub>m</sub>)²) = 1 / √(1 + (${rScreenOhmKm.toFixed(3)} / ${xm.toFixed(3)})²) = <b>${(iScreenRatio * 100).toFixed(1)} %</b>.<br>
     Относительные потери в экранах:<br>ΔP<sub>э</sub> / ΔP<sub>ж</sub> = (R<sub>э</sub> / R<sub>ж</sub>) / (1 + (R<sub>э</sub> / X<sub>m</sub>)²) = <b>${(dpLossRatio * 100).toFixed(1)} %</b>.<br>
     Коэффициент снижения пропускной способности:<br>K<sub>и</sub> = min(1; √((1+λ<sub>баз</sub>)/(1+λ<sub>выбр</sub>))) (оценка относительно каталожного режима) = <b>${kiFactor.toFixed(3)}</b> <br>I<sub>доп.гл</sub> = I<sub>доп.ф</sub> · K<sub>и</sub> = ${core.iDopFact.toFixed(1)} · ${kiFactor.toFixed(3)} = <b>${iDopSolidBonding.toFixed(1)} А</b><br>Проверка: ${fmt(iDopSolidBonding,1)} А ${iDopSolidBonding >= core.cur ? '≥' : '&lt;'} ${fmt(core.cur,1)} А — ${status(iDopSolidBonding >= core.cur)}.<br>${h.par >= 2 ? `Проверка n−1: ${fmt(core.iDopEmerg*kiFactor,1)} А ${core.iDopEmerg*kiFactor >= core.cur ? '≥' : '&lt;'} ${fmt(core.cur,1)} А — ${status(core.iDopEmerg*kiFactor >= core.cur)}.<br>` : ''}</p>
 
     <p class="formula">6) Расчёт параметров транспозиции экранов (${isManualTransp ? 'неидеальная транспозиция, ручной ввод участков' : 'идеальная транспозиция, равные участки'}):<br>
     Число циклов транспозиции (на 1 цепь): <b>${nCycles}</b> (количество участков: ${nSections}; длины приведены в ведомости ниже).<br>
     Максимальное напряжение в узле транспозиции (на участке L<sub>max</sub> = ${maxSecLenM.toFixed(2)} м):<br>
-    U<sub>узла</sub> = I<sub>1</sub> · L<sub>max</sub> · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(4)} = <b>${uNodeV.toFixed(1)} В</b> <br>Проверка по максимальному току предусмотренных режимов: ${fmt(maxNodeV,1)} В ${passNode50V ? '≤' : '>'} 50 В — ${status(passNode50V)}.<br>
-    U<sub>кз.узла</sub> = I<sub>кз1</sub><sup>(3)</sup> · L<sub>max</sub> · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(4)} = <b>${uKzNodeKv.toFixed(2)} кВ</b> <br>Проверка: ${fmt(uKzNodeKv)} кВ ${passNode5kV ? '≤' : '>'} 5,0 кВ — ${status(passNode5kV)}.</p>
+    U<sub>узла</sub> = I<sub>1</sub> · L<sub>max</sub> · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(3)} = <b>${uNodeV.toFixed(1)} В</b> <br>Проверка по максимальному току предусмотренных режимов: ${fmt(maxNodeV,1)} В ${passNode50V ? '≤' : '>'} 50 В — ${status(passNode50V)}.<br>
+    U<sub>кз.узла</sub> = I<sub>кз1</sub><sup>(3)</sup> · L<sub>max</sub> · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(3)} = <b>${uKzNodeKv.toFixed(2)} кВ</b> <br>Проверка: ${fmt(uKzNodeKv)} кВ ${passNode5kV ? '≤' : '>'} 5,0 кВ — ${status(passNode5kV)}.</p>
     ${isManualTransp ? `
     <p class="formula">7) Оценка небаланса по наиболее неблагоприятному отдельному циклу:<br>max[√(a²+b²+c²−ab−bc−ac)/(a+b+c)] = <b>${unbalPct.toFixed(2)}%</b>.<br>Оценочный относительный остаточный ток = ${ (iScreenTranspRatio*100).toFixed(2)}%. Полный комплексный расчёт ещё не выполнен.<br>
     Коэффициент снижения тока при небалансе:<br>K<sub>и.тр</sub> = <b>${kiTranspFactor.toFixed(3)}</b> (I<sub>доп.тр</sub> = ${iDopTransp.toFixed(1)} А).</p>` : ''}
@@ -3821,9 +3821,9 @@
     <p class="formula">1) Расчётное время максимальных потерь (при числе часов использования максимума нагрузки T<sub>max</sub> = ${h.tmax} ч/год):<br>
     τ = (0.124 + T<sub>max</sub> / 10⁴)² · 8760 = (0.124 + ${h.tmax} / 10000)² · 8760 = <b>${tauCalc.toFixed(0)} ч/год</b></p>
     <p class="formula">2) Активные потери мощности в жилах одной цепи (при θ<sub>раб</sub> = ${core.thetaWork.toFixed(1)} °C):<br>
-    ΔP<sub>ж</sub> = 3 · I<sub>1</sub>² · R<sub>ж</sub>(θ) · L = 3 · ${iOneCable.toFixed(2)}² · ${rCoreOhmKm.toFixed(4)} · ${lenKm.toFixed(3)} = ${pCoreOneChainWatts.toFixed(1)} Вт = <b>${(pCoreOneChainWatts / 1000).toFixed(2)} кВт</b></p>
+    ΔP<sub>ж</sub> = 3 · I<sub>1</sub>² · R<sub>ж</sub>(θ) · L = 3 · ${iOneCable.toFixed(2)}² · ${rCoreOhmKm.toFixed(3)} · ${lenKm.toFixed(3)} = ${pCoreOneChainWatts.toFixed(1)} Вт = <b>${(pCoreOneChainWatts / 1000).toFixed(2)} кВт</b></p>
     <p class="formula">3) Потери мощности в экранах одной цепи по вариантам заземления:<br>
-    • Двухстороннее глухое заземление:<br>ΔP<sub>э.гл</sub> = ΔP<sub>ж</sub> · (ΔP<sub>э</sub> / ΔP<sub>ж</sub>) = ${(pCoreOneChainWatts / 1000).toFixed(2)} · ${dpLossRatio.toFixed(4)} = <b>${(pScreenSolidWatts / 1000).toFixed(2)} кВт</b>;<br>
+    • Двухстороннее глухое заземление:<br>ΔP<sub>э.гл</sub> = ΔP<sub>ж</sub> · (ΔP<sub>э</sub> / ΔP<sub>ж</sub>) = ${(pCoreOneChainWatts / 1000).toFixed(2)} · ${dpLossRatio.toFixed(3)} = <b>${(pScreenSolidWatts / 1000).toFixed(2)} кВт</b>;<br>
     • Одностороннее заземление с ОПН:<br>ΔP<sub>э.одн</sub> = <b>0.00 кВт</b> (контур экранов разомкнут);<br>
     • Транспозиция экранов:<br>ΔP<sub>э.тр</sub> = <b>${(pScreenTranspWatts / 1000).toFixed(2)} кВт</b>.</p>
     <p class="formula">4) Расчётный срок окупаемости транспозиции (относительно глухого 2-стороннего заземления, заданные дополнительные затраты К<sub>тр</sub> = ${nCycles} · ${h.transpCost} = <b>${transpCostOneChain.toFixed(2)} млн ₽</b>, тариф Т = ${h.tariff} ₽/кВт·ч):<br>
