@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="КабельПро">
-    <title>КабельПро PRO v1.8.0 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
+    <title>КабельПро PRO v1.8.1 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M34.5 14L17 36h15l-2.5 14L47 28H32l2.5-14z' fill='none' stroke='%23090814' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
@@ -952,7 +952,7 @@
                     </div>
 
                     <div id="hv-screen-extra-panel" class="glass-panel rounded-xl p-3 space-y-2 text-xs text-slate-300">
-                      <div class="font-bold text-amber-400">v1.8.0 • промежуточная сборка / ААБл-10 без экрана</div>
+                      <div class="font-bold text-amber-400">v1.8.1 • промежуточная сборка / ААБл-10 без экрана</div>
                       <div>База: грунт 0,7 м, 1,2 К·м/Вт. Для ААБл-10 экранные расчёты и схемы заземления экранов не применяются; K₄ по умолчанию 0,90 с ручной корректировкой. Для АПвПг расчёт экрана сохраняется. Для иной глубины нужен тепловой расчёт.</div>
                       <label class="block">Расстояние между КЛ, мм <select id="hv-v17-gap" onchange="runHvCalculation()" class="pill-control px-2"><option>100</option><option>200</option><option>300</option></select></label>
                       <label class="block"><input type="checkbox" id="hv-v17-n1" checked onchange="runHvCalculation()"> Проверять N−1</label>
@@ -2025,7 +2025,7 @@
         function getVliParams(sec, type, vStr, theta, k) {
             const db = VLI_DB[sec] || VLI_DB[70];
             const base = db[type] || db.SIP2;
-            const r0 = +(db.r20 * (1 + VLI_ALPHA_AL * (theta - 20))).toFixed(4);   // R при заданной температуре жилы
+            const r0 = +(db.r20 * (1 + VLI_ALPHA_AL * (theta - 20)));   // R при заданной температуре жилы
             return { r20: db.r20, r0, x0: db.x0, base, iDop: Math.round(base * k), theta };
         }
 
@@ -3074,20 +3074,20 @@
                     <div class="absolute left-0 top-0 bottom-0 w-1.5 ${activeScr.ok ? 'bg-emerald-400' : 'bg-rose-500'}"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <span class="text-[10px] uppercase tracking-wider font-bold text-[#a855f7] block">Медный экран (θ<sub>к</sub>=${h.screenTemp}°C, ${faultLabelShort}=${iScreenFaultKa} кА)</span>
+                            <span class="text-[10px] uppercase tracking-wider font-bold text-[#a855f7] block">Медный экран (θ<sub>к</sub>=${h.screenTemp}°C, ${faultLabelShort}=${Number(iScreenFaultKa).toFixed(3)} кА)</span>
                             ${recScr ? `<div class="text-2xl font-extrabold font-mono text-white mt-0.5">${recScr.sec} мм² <span class="text-xs font-sans font-normal text-slate-400">(расч. ${sScreenCalc.toFixed(2)} мм²)</span></div>` : `<div class="text-sm font-bold text-rose-400 mt-1">Требуется экран &gt; 240 мм²</div>`}
                         </div>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${activeScr.ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border-rose-400/40'}">${activeScr.ok ? 'Подходит' : 'Мало'}</span>
                     </div>
                     <div class="pill-control py-1.5 px-3 flex items-center justify-between gap-2 text-[11px] font-mono ${activeScr.ok ? 'text-emerald-300 border-emerald-500/35' : 'text-rose-300 border-rose-500/45'}">
                         <span>Экран ${activeScr.sec} мм²: I<sub>доп</sub>(t=${h.t}с) vs ${faultLabelShort}:</span>
-                        <strong class="whitespace-nowrap">${activeScr.iPerm.toFixed(2)} кА ${activeScr.ok ? '≥' : '<'} ${iScreenFaultKa} кА</strong>
+                        <strong class="whitespace-nowrap">${activeScr.iPerm.toFixed(2)} кА ${activeScr.ok ? '≥' : '<'} ${Number(iScreenFaultKa).toFixed(3)} кА</strong>
                     </div>
                     <div class="overflow-hidden rounded-xl border border-[#8b5cf6]/25 bg-[#0b0a17]/70">
                         <table class="w-full text-left text-xs">
-                            <thead><tr class="bg-[#07060e]/90 text-slate-400 text-[10px] border-b border-[#8b5cf6]/20"><th class="py-2 px-2.5 font-bold">S<sub>экр</sub></th><th class="py-2 px-2 font-bold">I<sub>кз.1с</sub></th><th class="py-2 px-2 font-bold">I<sub>доп</sub>(t=${h.t}с) vs ${faultLabelShort}=${iScreenFaultKa} кА</th><th class="py-2 px-2 text-right font-bold">Статус</th></tr></thead>
+                            <thead><tr class="bg-[#07060e]/90 text-slate-400 text-[10px] border-b border-[#8b5cf6]/20"><th class="py-2 px-2.5 font-bold">S<sub>экр</sub></th><th class="py-2 px-2 font-bold">I<sub>кз.1с</sub></th><th class="py-2 px-2 font-bold">I<sub>доп</sub>(t=${h.t}с) vs ${faultLabelShort}=${Number(iScreenFaultKa).toFixed(3)} кА</th><th class="py-2 px-2 text-right font-bold">Статус</th></tr></thead>
                             <tbody>
-                                ${scrSlice.map(x => `<tr onclick="pickHvScreen(${x.sec})" class="cursor-pointer border-b border-[#8b5cf6]/15 transition ${recScr && x.sec === recScr.sec ? 'bg-emerald-500/15 text-white font-bold' : (x.sec === activeScr.sec ? 'bg-[#8b5cf6]/20 text-white' : 'text-slate-300')}"><td class="py-2 px-2.5 font-mono">${x.sec} мм² ${recScr && x.sec === recScr.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono text-slate-400">${x.i1s.toFixed(1)} кА</td><td class="py-2 px-2 font-mono ${x.ok ? 'text-[#00f2fe]' : 'text-rose-400 font-bold'}"><span class="whitespace-nowrap">${x.iPerm.toFixed(2)} ${x.ok ? '≥' : '<'} ${iScreenFaultKa} кА</span></td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}
+                                ${scrSlice.map(x => `<tr onclick="pickHvScreen(${x.sec})" class="cursor-pointer border-b border-[#8b5cf6]/15 transition ${recScr && x.sec === recScr.sec ? 'bg-emerald-500/15 text-white font-bold' : (x.sec === activeScr.sec ? 'bg-[#8b5cf6]/20 text-white' : 'text-slate-300')}"><td class="py-2 px-2.5 font-mono">${x.sec} мм² ${recScr && x.sec === recScr.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono text-slate-400">${x.i1s.toFixed(1)} кА</td><td class="py-2 px-2 font-mono ${x.ok ? 'text-[#00f2fe]' : 'text-rose-400 font-bold'}"><span class="whitespace-nowrap">${x.iPerm.toFixed(2)} ${x.ok ? '≥' : '<'} ${Number(iScreenFaultKa).toFixed(3)} кА</span></td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}
                             </tbody>
                         </table>
                     </div>
@@ -3709,7 +3709,7 @@
 </head>
 <body>
     <h1>Расчёт кабельной линии напряжением ${uKv} кВ</h1>
-    <p style="text-align: right; font-size: 10.5pt;">Версия v1.8.0. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
+    <p style="text-align: right; font-size: 10.5pt;">Версия v1.8.1. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
 
     <h2>1. Исходные данные</h2>
     <h3>1.1. Электрические параметры</h3>
@@ -3740,7 +3740,7 @@
         ['Режим нейтрали','—',isResistorNeutral ? 'Резистивное заземление' : 'Изолированная / компенсированная'],
         ['Ток трёхфазного КЗ (принят для проверки жилы)','Iкз(3)',`${fmt(h.ikz,3)} кА`],
         ['Время отключения КЗ','tкз',`${fmt(h.t,3)} с`],
-        ...(isXlpe && isResistorNeutral ? [['Ток однофазного замыкания','Iозз',`${h.iozz} А`]] : []),
+        ...(isXlpe && isResistorNeutral ? [['Ток однофазного замыкания','Iозз',`${Number(h.iozz).toFixed(3)} А`]] : []),
         ...(h.par >= 2 ? [['Коэффициент аварийной перегрузки (принят в модели)','Kав',fmt(core.kEmerg)]] : []),
         ...(isXlpe ? [['Расчётная температура экрана при КЗ','θк',`${h.screenTemp} °C (каталожный режим 350 °C; при 250 °C дополнительно оценка от 70 °C)`],['Ток КЗ экрана','Iэкр',`${fmt(iScreenFaultKa,3)} кА (${!h.screenFaultAuto?'задано':'оценка'})`],['Время КЗ экрана','tэкр',`${(h.screenTimeAuto ? h.t : h.screenTime)} с`],['Режим транспозиции','—',isManualTransp ? 'Ручной' : 'Автоматический'],['Число циклов / участков','—',`${nCycles} / ${nSections}`]] : [])
     ])}
@@ -3779,8 +3779,8 @@
     <h3>3.2. Подробный расчёт</h3>
     <p class="formula">1) Расчётный ток замыкания на землю в экране:<br>
     ${!h.screenFaultAuto ? `Заданный ток экрана: ${iScreenFaultKa.toFixed(3)} кА.` : isResistorNeutral
-        ? `При резистивном заземлении нейтрали расчётным является ток однофазного замыкания:<br>${faultLabelHtml} = I<sub>озз</sub> / 1000 = ${h.iozz} / 1000 = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`
-        : `При изолированной / компенсированной нейтрали расчётным является ток двойного замыкания на землю (методика М.В. Дмитриева):<br>I<sub>кз</sub><sup>(2)</sup> = (√3 / 2) · I<sub>кз</sub><sup>(3)</sup> = 0.866 · ${h.ikz} = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`}</p>
+        ? `При резистивном заземлении нейтрали расчётным является ток однофазного замыкания:<br>${faultLabelHtml} = I<sub>озз</sub> / 1000 = ${Number(h.iozz).toFixed(3)} / 1000 = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`
+        : `При изолированной / компенсированной нейтрали расчётным является ток двойного замыкания на землю (методика М.В. Дмитриева):<br>I<sub>кз</sub><sup>(2)</sup> = (√3 / 2) · I<sub>кз</sub><sup>(3)</sup> = 0.866 · ${Number(h.ikz).toFixed(3)} = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`}</p>
     <p class="formula">2) Минимальное расчётное сечение экрана (ХКА, табл. 11; при 250 °C дополнительно ограничено адиабатической оценкой):<br>S<sub>экр.расч</sub> = I<sub>экр</sub> · √t / k = <b>${sScreenCalc.toFixed(2)} мм²</b>. Время экрана: ${(h.screenTimeAuto ? h.t : h.screenTime)} с; окончательный подбор по табличным токам.</p>
     <p>Принимаем к расчёту медный экран <b>S<sub>экр</sub> = ${scr.sec} мм²</b>${h.groundingScreen ? ' <i>(задано вручную в проекте)</i>' : ''} (односекундный ток КЗ экрана по ХКА / ограничению при 250 °C I<sub>экр.1с</sub> = ${scr.i1s.toFixed(2)} кА).</p>
     <p class="formula">3) Проверка термической стойкости выбранного экрана:<br>
@@ -4029,14 +4029,14 @@
             if (thEl) thEl.innerHTML = `R<sub>${theta}</sub>, Ом/км`;
             tbody.innerHTML = VLI_SECS.map(s => {
                 const d = VLI_DB[s];
-                const rTheta = (d.r20 * (1 + VLI_ALPHA_AL * (theta - 20))).toFixed(4);
+                const rTheta = (d.r20 * (1 + VLI_ALPHA_AL * (theta - 20)));
                 return `<tr class="hover:bg-[#8b5cf6]/10">
                     <td class="py-2 px-3 font-bold text-white">${s}</td>
                     <td class="py-2 px-3 text-amber-300 font-bold">${d.SIP2}</td>
                     <td class="py-2 px-3 text-[#00f2fe] font-semibold">${d.SIP4 ? d.SIP4 : '—'}</td>
                     <td class="py-2 px-3 text-slate-300">${d.r20.toFixed(3)}</td>
-                    <td class="py-2 px-3 text-rose-300 font-semibold">${rTheta}</td>
-                    <td class="py-2 px-3 text-slate-400">${d.x0.toFixed(4)}</td>
+                    <td class="py-2 px-3 text-rose-300 font-semibold">${Number(rTheta).toFixed(3)}</td>
+                    <td class="py-2 px-3 text-slate-400">${d.x0.toFixed(3)}</td>
                 </tr>`;
             }).join('');
         }
@@ -4058,7 +4058,7 @@
                     <td class="py-2 px-2 text-[#00f2fe] font-bold">${amp[0]}</td>
                     <td class="py-2 px-2 text-[#a855f7] font-semibold">${amp[1]}</td>
                     <td class="py-2 px-2 text-emerald-400 font-semibold">${ikz1s}</td>
-                    <td class="py-2 px-2 text-slate-400">${refR.toFixed(4)}</td>
+                    <td class="py-2 px-2 text-slate-400">${refR.toFixed(3)}</td>
                     <td class="py-2 px-2.5 text-slate-400">${refX.toFixed(3)}</td>
                 </tr>`;
             }).join('');
