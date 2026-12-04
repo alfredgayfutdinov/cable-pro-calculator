@@ -520,7 +520,7 @@
                             <span class="text-[10px] text-slate-500">ГОСТ 31996-2012 (K<sub>4ж</sub>=0,93)</span>
                         </div>
 
-                        <div class="glass-panel rounded-2xl p-3 pl-4 relative overflow-hidden space-y-2.5">
+                        <div class="glass-panel segment-card rounded-2xl relative overflow-hidden space-y-2.5">
                             <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#00f2fe]"></div>
 
                             <div class="flex items-center justify-between gap-2">
@@ -567,25 +567,11 @@
                             </div>
 
                             <div class="grid grid-cols-12 gap-1.5 items-center">
-                                <div class="col-span-4 pill-control px-3 py-1 flex items-center justify-center gap-1">
-                                    <span class="text-[10px] text-slate-400 shrink-0">L:</span>
-                                    <input id="lv-sel-length" type="number" step="5" min="1" value="100" oninput="runLvCableSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-slate-400 shrink-0">м</span>
-                                </div>
+                                <div class="col-span-4 field-value-wrap justify-start"><span class="field-unit">L:</span><div class="field-value-box"><input id="lv-sel-length" type="number" step="5" min="1" value="100" oninput="runLvCableSelection()"></div><span class="field-unit">м</span></div>
 
-                                <div class="col-span-5 pill-control px-3 py-1 flex items-center justify-center gap-1">
-                                    <span class="text-[10px] text-slate-400 shrink-0">P:</span>
-                                    <input id="lv-sel-power" type="number" step="1" min="0" value="150" oninput="runLvCableSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-[#00f2fe] font-bold shrink-0">кВт</span>
-                                </div>
+                                <div class="col-span-5 field-value-wrap justify-start"><span class="field-unit">P:</span><div class="field-value-box"><input id="lv-sel-power" type="number" step="1" min="0" value="150" oninput="runLvCableSelection()"></div><span class="field-unit">кВт</span></div>
 
-                                <div class="col-span-3 pill-control px-2.5 py-1 flex items-center justify-center gap-1">
-                                    <input id="lv-sel-cosphi" type="number" step="0.01" min="0.5" max="1" value="0.9" oninput="runLvCableSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-slate-400 shrink-0">&phi;</span>
-                                </div>
+                                <div class="col-span-3 field-value-wrap"><div class="field-value-box"><input id="lv-sel-cosphi" type="number" step="0.01" min="0.5" max="1" value="0.9" oninput="runLvCableSelection()"></div><span class="field-unit">&phi;</span></div>
                             </div>
                         </div>
                     </div>
@@ -693,7 +679,7 @@
                             <span class="text-[10px] text-slate-500">Жила: алюминий (Al)</span>
                         </div>
 
-                        <div class="glass-panel rounded-2xl p-3 pl-4 relative overflow-hidden space-y-2.5">
+                        <div class="glass-panel segment-card rounded-2xl relative overflow-hidden space-y-2.5">
                             <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-400"></div>
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs sm:text-sm font-bold text-white">Параметры подбираемого провода</span>
@@ -710,23 +696,9 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-12 gap-1.5 items-center">
-                                <div class="col-span-4 pill-control px-3 py-1 flex items-center justify-center gap-1">
-                                    <span class="text-[10px] text-slate-400 shrink-0">L:</span>
-                                    <input id="vli-sel-length" type="number" step="5" min="1" value="200" oninput="runVliSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-slate-400 shrink-0">м</span>
-                                </div>
-                                <div class="col-span-5 pill-control px-3 py-1 flex items-center justify-center gap-1">
-                                    <span class="text-[10px] text-slate-400 shrink-0">P:</span>
-                                    <input id="vli-sel-power" type="number" step="1" min="0.1" value="50" oninput="runVliSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-amber-300 font-bold shrink-0">кВт</span>
-                                </div>
-                                <div class="col-span-3 pill-control px-2.5 py-1 flex items-center justify-center gap-1">
-                                    <input id="vli-sel-cosphi" type="number" step="0.01" min="0.5" max="1" value="0.9" oninput="runVliSelection()"
-                                        class="w-full bg-transparent text-right font-mono text-[11px] font-bold text-white outline-none">
-                                    <span class="text-[10px] text-slate-400 shrink-0">&phi;</span>
-                                </div>
+                                <div class="col-span-4 field-value-wrap justify-start"><span class="field-unit">L:</span><div class="field-value-box"><input id="vli-sel-length" type="number" step="5" min="1" value="200" oninput="runVliSelection()"></div><span class="field-unit">м</span></div>
+                                <div class="col-span-5 field-value-wrap justify-start"><span class="field-unit">P:</span><div class="field-value-box"><input id="vli-sel-power" type="number" step="1" min="0.1" value="50" oninput="runVliSelection()"></div><span class="field-unit">кВт</span></div>
+                                <div class="col-span-3 field-value-wrap"><div class="field-value-box"><input id="vli-sel-cosphi" type="number" step="0.01" min="0.5" max="1" value="0.9" oninput="runVliSelection()"></div><span class="field-unit">&phi;</span></div>
                             </div>
                         </div>
                     </div>
