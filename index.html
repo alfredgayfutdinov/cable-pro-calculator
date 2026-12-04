@@ -841,7 +841,7 @@
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
+<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
                                     <div class="min-w-0">
                                         <div id="hv-load-label" class="text-[11px] font-semibold text-slate-200 whitespace-nowrap">Передаваемая мощность</div>
                                         <div id="hv-load-hint" class="text-[9px] text-slate-500 whitespace-nowrap">P — активная мощность нагрузки</div>
@@ -857,18 +857,7 @@
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
-                                    <div class="min-w-0">
-                                        <div class="text-[11px] font-semibold text-slate-200">Коэффициент мощности</div>
-                                        <div class="text-[9px] text-slate-500">cos φ</div>
-                                    </div>
-                                    <div class="flex w-32 min-w-[8rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-400/35 bg-amber-400/[0.07] px-2.5 py-1.5">
-                                        <input id="hv-cosphi" type="number" step="0.01" min="0.3" max="1" value="0.93" oninput="runHvCalculation()"
-                                            title="cos φ" class="w-full min-w-0 bg-transparent text-right font-mono text-[11px] font-bold text-amber-100 outline-none">
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
+<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
                                     <div class="min-w-0">
                                         <div class="text-[11px] font-semibold text-slate-200">Ток трёхфазного КЗ</div>
                                         <div class="text-[9px] text-slate-500">Iкз⁽³⁾ — действующее значение</div>
@@ -880,7 +869,7 @@
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
+<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
                                     <div class="min-w-0">
                                         <div class="text-[11px] font-semibold text-slate-200">Время отключения КЗ</div>
                                         <div class="text-[9px] text-slate-500">tкз — расчётное время воздействия</div>
@@ -892,7 +881,57 @@
                                     </div>
                                 </div>
 
-                                <div id="hv-screen-temp-wrap" class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
+<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
+                                    <div class="min-w-0">
+                                        <div class="text-[11px] font-semibold text-slate-200">Коэффициент мощности</div>
+                                        <div class="text-[9px] text-slate-500">cos φ</div>
+                                    </div>
+                                    <div class="flex w-32 min-w-[8rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-400/35 bg-amber-400/[0.07] px-2.5 py-1.5">
+                                        <input id="hv-cosphi" type="number" step="0.01" min="0.3" max="1" value="0.93" oninput="runHvCalculation()"
+                                            title="cos φ" class="w-full min-w-0 bg-transparent text-right font-mono text-[11px] font-bold text-amber-100 outline-none">
+                                    </div>
+                                </div>
+
+<div id="hv-left-eco-inputs" class="space-y-1.5">
+    <div class="flex items-center justify-between gap-2 px-1 pt-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Экономические исходные данные</span>
+        <span id="hv-eco-tau-badge" class="text-[10px] font-mono text-[#00f2fe]">τ = 2890 ч/год</span>
+    </div>
+    <div class="space-y-1.5 rounded-2xl border border-white/10 bg-white/[0.015] p-2.5">
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-semibold text-slate-200">Тариф электроэнергии</div>
+                                    <div class="text-[9px] text-slate-500">T — стоимость 1 кВт·ч</div>
+                                </div>
+                                <div class="flex w-32 min-w-[8rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-400/35 bg-amber-400/[0.07] px-2.5 py-1.5">
+                                    <input id="hv-eco-tariff" type="number" step="0.5" value="9.0" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-[11px] font-bold text-amber-100 outline-none">
+                                    <span class="shrink-0 whitespace-nowrap text-[10px] text-amber-300/80">₽/кВт·ч</span>
+                                </div>
+                            </div>
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-semibold text-slate-200">Стоимость цикла транспозиции</div>
+                                    <div class="text-[9px] text-slate-500">Затраты на один цикл для одной цепи</div>
+                                </div>
+                                <div class="flex w-32 min-w-[8rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-400/35 bg-amber-400/[0.07] px-2.5 py-1.5">
+                                    <input id="hv-eco-cost" type="number" step="0.1" value="2.5" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-[11px] font-bold text-amber-100 outline-none">
+                                    <span class="shrink-0 whitespace-nowrap text-[10px] text-amber-300/80">млн ₽</span>
+                                </div>
+                            </div>
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-semibold text-slate-200">Часы использования максимума</div>
+                                    <div class="text-[9px] text-slate-500">Tmax — в течение года</div>
+                                </div>
+                                <div class="flex w-32 min-w-[8rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-400/35 bg-amber-400/[0.07] px-2.5 py-1.5">
+                                    <input id="hv-eco-tmax" type="number" step="250" min="500" max="8760" value="4500" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-[11px] font-bold text-amber-100 outline-none">
+                                    <span class="shrink-0 whitespace-nowrap text-[10px] text-amber-300/80">ч/год</span>
+                                </div>
+                            </div>
+    </div>
+</div>
+
+<div id="hv-screen-temp-wrap" class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
                                     <div class="min-w-0">
                                         <div class="text-[11px] font-semibold text-slate-200">Конечная температура экрана при КЗ</div>
                                         <div class="text-[9px] text-slate-500">θэ — допустимая температура, принимаемая в проверке</div>
@@ -937,46 +976,6 @@
                                     </div>
                                 </div>
                             </div>
-
-                    <!-- Экономические исходные данные — рядом с электрическими параметрами -->
-                    <div id="hv-left-eco-inputs" class="space-y-1.5">
-                        <div class="flex items-center justify-between gap-2 px-1 pt-1">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Экономические исходные данные</span>
-                            <span id="hv-eco-tau-badge" class="text-[10px] font-mono text-[#00f2fe]">τ = 2890 ч/год</span>
-                        </div>
-                        <div class="space-y-1.5 rounded-2xl border border-white/10 bg-white/[0.015] p-2.5">
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] font-semibold text-slate-200">Тариф электроэнергии</div>
-                                    <div class="text-[9px] text-slate-500">T — стоимость 1 кВт·ч</div>
-                                </div>
-                                <div class="flex w-32 min-w-[8rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-400/35 bg-amber-400/[0.07] px-2.5 py-1.5">
-                                    <input id="hv-eco-tariff" type="number" step="0.5" value="9.0" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-[11px] font-bold text-amber-100 outline-none">
-                                    <span class="shrink-0 whitespace-nowrap text-[10px] text-amber-300/80">₽/кВт·ч</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] font-semibold text-slate-200">Часы использования максимума</div>
-                                    <div class="text-[9px] text-slate-500">Tmax — в течение года</div>
-                                </div>
-                                <div class="flex w-32 min-w-[8rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-400/35 bg-amber-400/[0.07] px-2.5 py-1.5">
-                                    <input id="hv-eco-tmax" type="number" step="250" min="500" max="8760" value="4500" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-[11px] font-bold text-amber-100 outline-none">
-                                    <span class="shrink-0 whitespace-nowrap text-[10px] text-amber-300/80">ч/год</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2">
-                                <div class="min-w-0">
-                                    <div class="text-[11px] font-semibold text-slate-200">Стоимость цикла транспозиции</div>
-                                    <div class="text-[9px] text-slate-500">Затраты на один цикл для одной цепи</div>
-                                </div>
-                                <div class="flex w-32 min-w-[8rem] shrink-0 items-center justify-between gap-2 rounded-lg border border-amber-400/35 bg-amber-400/[0.07] px-2.5 py-1.5">
-                                    <input id="hv-eco-cost" type="number" step="0.1" value="2.5" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-[11px] font-bold text-amber-100 outline-none">
-                                    <span class="shrink-0 whitespace-nowrap text-[10px] text-amber-300/80">млн ₽</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
 
                             <!-- Коэффициенты K1..K4: вертикальный список с отдельной строкой для каждого параметра -->
                             <div class="text-[10px] text-slate-400 leading-relaxed">Поправочные коэффициенты. Каждый параметр вынесен в отдельную строку: описание слева, выбранное значение справа. Смешанная прокладка рассчитывается отдельно для земли и воздуха; принимается меньшее значение.</div>
