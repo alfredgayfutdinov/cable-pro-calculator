@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="КабельПро">
-    <title>КабельПро PRO v1.7.2 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
+    <title>КабельПро PRO v1.7.6 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M34.5 14L17 36h15l-2.5 14L47 28H32l2.5-14z' fill='none' stroke='%23090814' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
@@ -892,7 +892,7 @@
                             </div>
 
                             <!-- Коэффициенты K1..K4 по ПУЭ табл. 1.3.3–1.3.26 (земля, опорная +15°C) -->
-                            <div class="text-[9px] text-slate-400 leading-relaxed">K₁ — температура грунта относительно +15 °C; K₂ — тепловое сопротивление грунта; K₃ — групповая прокладка (авто); K₄ — поправка на прокладку в трубе длиной более 10 м. Для АПвПг типовое значение 0,90 установлено по умолчанию; для ААБл-10 оставлено 1,00 до отдельного подтверждения.</div>
+                            <div class="text-[9px] text-slate-400 leading-relaxed">K₁ — температура грунта относительно +15 °C; K₂ — тепловое сопротивление грунта; K₃ — групповая прокладка (авто); K₄ — поправка на прокладку в трубе длиной более 10 м. Для АПвПг и ААБл-10 по умолчанию принято K₄ = 0,90; значение можно изменить вручную в зависимости от фактической схемы прокладки.</div>
                             <div class="grid grid-cols-4 gap-1.5 pt-0.5">
                                 <div class="pill-control px-2 py-1 flex items-center justify-between relative">
                                     <span class="text-[9px] text-slate-400">K₁:</span>
@@ -933,7 +933,7 @@
                                 </div>
                                 <div class="pill-control px-2 py-1 flex items-center justify-between relative">
                                     <span class="text-[9px] text-slate-400">K₄:</span>
-                                    <select id="hv-k4" onchange="runHvCalculation()" title="Коэффициент прокладки в трубе длиной более 10 м" class="bg-transparent text-white font-mono text-[10px] font-bold outline-none appearance-none cursor-pointer pr-2">
+                                    <select id="hv-k4" onchange="state.hv.k4UserSet=true;runHvCalculation()" title="Коэффициент прокладки в трубе длиной более 10 м" class="bg-transparent text-white font-mono text-[10px] font-bold outline-none appearance-none cursor-pointer pr-2">
 <option value="1.00" class="bg-[#0b0a17]">1.00 (без трубной поправки)</option>
 <option value="0.94" class="bg-[#0b0a17]">0.94 (отдельные трубы; справочно)</option>
 <option value="0.90" class="bg-[#0b0a17]">0.90 (общая труба, типовое)</option>
@@ -944,9 +944,9 @@
                         </div>
                     </div>
 
-                    <div class="glass-panel rounded-xl p-3 space-y-2 text-xs text-slate-300">
-                      <div class="font-bold text-amber-400">v1.7.5 • промежуточная сборка / аудит КЛ 6–10 кВ</div>
-                      <div>База: грунт 0,7 м, 1,2 К·м/Вт; двустороннее заземление. Для иной глубины нужен тепловой расчёт. Геометрия экрана оценочная.</div>
+                    <div id="hv-screen-extra-panel" class="glass-panel rounded-xl p-3 space-y-2 text-xs text-slate-300">
+                      <div class="font-bold text-amber-400">v1.7.6 • промежуточная сборка / ААБл-10 без экрана</div>
+                      <div>База: грунт 0,7 м, 1,2 К·м/Вт. Для ААБл-10 экранные расчёты и схемы заземления экранов не применяются; K₄ по умолчанию 0,90 с ручной корректировкой. Для АПвПг расчёт экрана сохраняется. Для иной глубины нужен тепловой расчёт.</div>
                       <label class="block">Расстояние между КЛ, мм <select id="hv-v17-gap" onchange="runHvCalculation()" class="pill-control px-2"><option>100</option><option>200</option><option>300</option></select></label>
                       <label class="block"><input type="checkbox" id="hv-v17-n1" checked onchange="runHvCalculation()"> Проверять N−1</label>
                       <label class="block"><input type="checkbox" id="hv-v17-overload" onchange="runHvCalculation()"> Временная перегрузка 1,17 (только при обосновании длительности)</label>
@@ -998,7 +998,6 @@
                     </div>
                 </div>
             </section>
-
             <!-- МОДУЛЬ 3: СПРАВОЧНЫЕ ДАННЫЕ -->
             <section id="view-ref" class="space-y-4 hidden lg:max-w-[980px] lg:mx-auto">
                 <!-- Переключатель разделов справочника -->
@@ -1680,7 +1679,7 @@
             document.getElementById('module-bottom-nav').innerHTML = `<div class="grid grid-cols-2 gap-2">
                 <button onclick="switchHvSubTab('cable')" class="flex items-center justify-center gap-2 py-3.5 rounded-2xl text-xs transition ${isCable ? 'bg-gradient-to-r from-[#00f2fe]/15 to-[#8b5cf6]/25 text-white border border-[#00f2fe]/40 font-bold shadow-[0_0_15px_rgba(0,242,254,0.12)]' : 'bg-white/5 text-slate-400 border border-white/5 hover:text-white font-semibold'}">
                     <svg class="w-4 h-4 ${isCable ? 'text-[#00f2fe]' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    <span>Кабель и Экран</span>
+                    <span>${state.hv.ins === 'XLPE' ? 'Кабель и экран' : 'Кабель'}</span>
                 </button>
                 <button onclick="switchHvSubTab('grounding')" class="flex items-center justify-center gap-2 py-3.5 rounded-2xl text-xs transition ${!isCable ? 'bg-gradient-to-r from-[#00f2fe]/15 to-[#8b5cf6]/25 text-white border border-[#00f2fe]/40 font-bold shadow-[0_0_15px_rgba(0,242,254,0.12)]' : 'bg-white/5 text-slate-400 border border-white/5 hover:text-white font-semibold'}">
                     <svg class="w-4 h-4 ${!isCable ? 'text-emerald-400' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
@@ -1695,7 +1694,7 @@
             const deskTabs = document.getElementById('desktop-header-tabs');
             if (deskTabs) {
                 deskTabs.innerHTML = `<div class="hidden lg:grid grid-cols-2 gap-1.5 bg-[#07060e]/90 p-1 rounded-xl border border-[#8b5cf6]/35">
-                    <button onclick="switchHvSubTab('cable')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${isCable ? 'bg-[#00f2fe]/20 text-[#00f2fe] border border-[#00f2fe]/40' : 'text-slate-400 hover:text-white'}">Кабель и Экран</button>
+                    <button onclick="switchHvSubTab('cable')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${isCable ? 'bg-[#00f2fe]/20 text-[#00f2fe] border border-[#00f2fe]/40' : 'text-slate-400 hover:text-white'}">${state.hv.ins === 'XLPE' ? 'Кабель и экран' : 'Кабель'}</button>
                     <button onclick="switchHvSubTab('grounding')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${!isCable ? 'bg-[#a855f7]/25 text-[#d8b4fe] border border-[#a855f7]/45' : 'text-slate-400 hover:text-white'}">Заземление и ₽</button>
                 </div>`;
             }
@@ -1998,7 +1997,6 @@
             document.getElementById('vli-subtab-drop').classList.toggle('hidden', !isDrop);
             document.getElementById('vli-subtab-select').classList.toggle('hidden', isDrop);
             document.getElementById('vli-floating-dock').classList.toggle('hidden', !isDrop);
-
             const act = 'bg-gradient-to-r from-amber-400/15 to-[#8b5cf6]/25 text-white border border-amber-400/40 font-bold shadow-[0_0_15px_rgba(251,191,36,0.12)]';
             const idle = 'bg-white/5 text-slate-400 border border-white/5 hover:text-white font-semibold';
             const ico = (on, d) => `<svg class="w-4 h-4 ${on ? 'text-amber-300' : 'text-slate-400'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
@@ -2237,6 +2235,7 @@
 
         // === МОДУЛЬ 6 / 10 кВ ===
         function initHvControls() {
+            if (state.hv.ins !== 'XLPE' && !state.hv.k4UserSet) state.hv.k4 = 0.90;
             document.getElementById('hv-insulation').value = state.hv.ins;
             document.getElementById('hv-voltage-select').value = String(state.hv.voltageKv || 10);
             document.getElementById('hv-laying-select').value = state.hv.lay;
@@ -2273,7 +2272,7 @@
             });
         }
 
-        function onHvCableTypeChange() { state.hv.ins = document.getElementById('hv-insulation').value; if(state.hv.ins==='XLPE') { state.hv.mat='Al'; state.hv.k4=0.90; } else { state.hv.k4=1.00; } state.hv.groundingCore=null; state.hv.selectedCore = null; saveState(); updateHvUI(); runHvCalculation(); }
+        function onHvCableTypeChange() { state.hv.ins = document.getElementById('hv-insulation').value; state.hv.k4=0.90; state.hv.k4UserSet=false; if(state.hv.ins==='XLPE') { state.hv.mat='Al'; } if(state.hv.ins!=='XLPE') { state.hv.groundingScreen=null; state.hv.selectedScreen=null; state.hv.screenFaultAuto=true; state.hv.screenTimeAuto=true; } state.hv.groundingCore=null; state.hv.selectedCore = null; saveState(); updateHvUI(); runHvCalculation(); }
         function onHvVoltageChange() { state.hv.voltageKv = +document.getElementById('hv-voltage-select').value || 10; state.hv.selectedCore = null; saveState(); updateHvUI(); runHvCalculation(); }
         function toggleHvMaterial() { if(state.hv.ins === "XLPE") return; state.hv.mat = (state.hv.mat === 'Cu') ? 'Al' : 'Cu'; state.hv.selectedCore = null; saveState(); updateHvUI(); runHvCalculation(); }
         function setHvLaying(l) { state.hv.lay = l; state.hv.selectedCore = null; saveState(); updateHvUI(); runHvCalculation(); }
@@ -2378,10 +2377,16 @@
             if (flatRow) flatRow.classList.toggle('hidden', !(isXlpe && state.hv.lay === 'flat'));
 
             const scrTempWrap = document.getElementById('hv-screen-temp-wrap');
-            if (scrTempWrap) scrTempWrap.style.opacity = isXlpe ? '1' : '0.4';
+            if (scrTempWrap) scrTempWrap.classList.toggle('hidden', !isXlpe);
+            const screenExtraPanel = document.getElementById('hv-screen-extra-panel');
+            if (screenExtraPanel) screenExtraPanel.classList.toggle('hidden', !isXlpe);
 
             const neutralRow = document.getElementById('hv-neutral-row');
             if (neutralRow) neutralRow.classList.toggle('hidden', !isXlpe);
+            const screenFaultInput = document.getElementById('hv-v17-fault');
+            const screenTimeInput = document.getElementById('hv-v17-time');
+            if (screenFaultInput) screenFaultInput.disabled = !isXlpe;
+            if (screenTimeInput) screenTimeInput.disabled = !isXlpe;
 
             const isResistor = state.hv.neutralMode === 'resistor';
             const nSelCol = document.getElementById('hv-neutral-select-col');
@@ -2401,6 +2406,11 @@
             if(isXlpe) state.hv.mat="Al"; matBtn.disabled=isXlpe;
             if (state.hv.mat === 'Al') { matBtn.textContent = 'Алюм. (Al)'; matBtn.className = 'w-full py-1 px-2 rounded-full text-[11px] font-extrabold transition bg-[#00f2fe]/25 text-[#00f2fe] text-center'; }
             else { matBtn.textContent = 'Медь (Cu)'; matBtn.className = 'w-full py-1 px-2 rounded-full text-[11px] font-extrabold transition bg-amber-500/30 text-amber-300 text-center'; }
+
+            const k4Select = document.getElementById('hv-k4');
+            if (k4Select) k4Select.value = String(Number(state.hv.k4 || 0.90).toFixed(2));
+
+            document.querySelectorAll('#hv-subtab-btn-cable, #hv-tab-btn-cable').forEach(el => { el.textContent = isXlpe ? 'Кабель и экран' : 'Кабель'; });
 
             const unitBtn = document.getElementById('hv-mode-unit-btn');
             if (unitBtn) unitBtn.textContent = state.hv.mode === 'P' ? 'кВт' : 'А';
@@ -2682,78 +2692,80 @@
                 ? `I<sub>p</sub> = ${h.val} А (задано током)`
                 : `I<sub>p</sub> = P / (√3 · U<sub>ном</sub> · cos φ) = ${h.val} / (1.732 · ${uKv} · ${h.cos}) = <b>${core.cur.toFixed(2)} А</b>`;
 
-            const isResistorNeutral = h.neutralMode === 'resistor';
-            const iScreenFaultKa = h.screenFaultAuto ? (isResistorNeutral ? h.iozz / 1000 : core.ikz2) : h.screenFault;
-            const faultLabelHtml = !h.screenFaultAuto ? "I<sub>экр.зад</sub>" : isResistorNeutral ? 'I<sub>озз</sub>' : 'I<sub>кз</sub><sup>(2)</sup>';
+            const hasScreen = h.ins === 'XLPE';
+            const isResistorNeutral = hasScreen && h.neutralMode === 'resistor';
+            const iScreenFaultKa = hasScreen ? (h.screenFaultAuto ? (isResistorNeutral ? h.iozz / 1000 : core.ikz2) : h.screenFault) : 0;
+            const faultLabelHtml = !hasScreen ? '' : (!h.screenFaultAuto ? "I<sub>экр.зад</sub>" : isResistorNeutral ? 'I<sub>озз</sub>' : 'I<sub>кз</sub><sup>(2)</sup>');
 
             const kTime = core.kTime;
-            const screenTime = h.screenTimeAuto ? h.t : h.screenTime;
+            const screenTime = hasScreen ? (h.screenTimeAuto ? h.t : h.screenTime) : 1;
             const screenFaultInput = document.getElementById('hv-v17-fault');
             const screenTimeInput = document.getElementById('hv-v17-time');
-            if (screenFaultInput && h.screenFaultAuto) screenFaultInput.value = iScreenFaultKa.toFixed(2);
-            if (screenTimeInput && h.screenTimeAuto) screenTimeInput.value = screenTime.toFixed(2);
-            const lnTerm = Math.log((h.screenTemp + 234.5) / (70 + 234.5));
-            const sScreenCalc = iScreenFaultKa*Math.sqrt(screenTime)/Math.min(.191,h.screenTemp===350?Infinity:.226*Math.sqrt(lnTerm));
+            if (hasScreen && screenFaultInput && h.screenFaultAuto) screenFaultInput.value = iScreenFaultKa.toFixed(2);
+            if (hasScreen && screenTimeInput && h.screenTimeAuto) screenTimeInput.value = screenTime.toFixed(2);
+            const lnTerm = hasScreen ? Math.log((h.screenTemp + 234.5) / (70 + 234.5)) : 0;
+            const sScreenCalc = hasScreen ? iScreenFaultKa*Math.sqrt(screenTime)/Math.min(.191,h.screenTemp===350?Infinity:.226*Math.sqrt(lnTerm)) : 0;
 
-            const allScreens = SCREEN_SECS.map(s => {
+            const allScreens = hasScreen ? SCREEN_SECS.map(s => {
                 const i1s = calcScreenIkz1s(s, h.screenTemp);
                 const iPerm = i1s / Math.sqrt(screenTime);
                 return { sec: s, i1s, iPerm, ok: iPerm >= iScreenFaultKa };
-            });
-            const recScr = allScreens.find(x => x.ok && x.sec >= (HKA[core.sec]?.screen || 16)) || null;
-            const autoScr = (h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[allScreens.length - 1];
-            const scr = (h.groundingScreen && allScreens.find(x => x.sec === h.groundingScreen)) || autoScr;
+            }) : [];
+            const noScreen = {sec:0,i1s:0,iPerm:0,ok:true};
+            const recScr = hasScreen ? (allScreens.find(x => x.ok && x.sec >= (HKA[core.sec]?.screen || 16)) || null) : null;
+            const autoScr = hasScreen ? ((h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[allScreens.length - 1]) : noScreen;
+            const scr = hasScreen ? ((h.groundingScreen && allScreens.find(x => x.sec === h.groundingScreen)) || autoScr) : noScreen;
 
-            const geom = getCableGeometry(core.sec, scr.sec);
-            const sSpacing = h.lay === 'triangle' ? geom.dOut : Math.max(geom.dOut, h.flatS);
-            const lgRatio = Math.log10((2 * sSpacing) / geom.dScr);
+            const geom = hasScreen ? getCableGeometry(core.sec, scr.sec) : {dOut:0,dScr:0};
+            const sSpacing = hasScreen ? (h.lay === 'triangle' ? geom.dOut : Math.max(geom.dOut, h.flatS)) : 0;
+            const lgRatio = hasScreen ? Math.log10((2 * sSpacing) / geom.dScr) : 0;
             const lg2 = Math.log10(2);
             const iOneCable = core.cur / h.par;
             const iDopOneCable = core.iDopFact / h.par;
             const ikz3OneCableKa = h.ikz; // консервативный полный ток
             const lenKm = h.len / 1000;
 
-            const xm = h.lay === 'triangle'
+            const xm = !hasScreen ? 0 : (h.lay === 'triangle'
                 ? 0.144 * lgRatio
-                : 0.144 * Math.sqrt(Math.pow(lgRatio, 2) + Math.pow(lg2, 2) - lgRatio * lg2);
+                : 0.144 * Math.sqrt(Math.pow(lgRatio, 2) + Math.pow(lg2, 2) - lgRatio * lg2));
 
             const xmFormulaHtml = h.lay === 'triangle'
                 ? `X<sub>m</sub> = 0.144 · lg(2 · S / d<sub>э</sub>) = 0.144 · lg(2 · ${sSpacing} / ${geom.dScr}) = 0.144 · ${lgRatio.toFixed(4)} = <b>${xm.toFixed(4)} Ом/км</b>`
                 : `X<sub>m</sub> = 0.144 · √(lg²(2S/d<sub>э</sub>) + lg²2 − lg(2S/d<sub>э</sub>)·lg2) = 0.144 · √(${lgRatio.toFixed(4)}² + ${lg2.toFixed(4)}² − ${lgRatio.toFixed(4)}·${lg2.toFixed(4)}) = <b>${xm.toFixed(4)} Ом/км</b>`;
 
-            const uInduced = iOneCable * lenKm * xm;
-            const uInducedAtIdop = iDopOneCable * lenKm * xm;
-            const uKzInducedKv = ikz3OneCableKa * lenKm * xm;
+            const uInduced = hasScreen ? iOneCable * lenKm * xm : 0;
+            const uInducedAtIdop = hasScreen ? iDopOneCable * lenKm * xm : 0;
+            const uKzInducedKv = hasScreen ? ikz3OneCableKa * lenKm * xm : 0;
 
-            const rScreenOhmKm = HKA_SCREEN_R[scr.sec]*(234.5+70)/254.5; // допущение R20
+            const rScreenOhmKm = hasScreen ? HKA_SCREEN_R[scr.sec]*(234.5+70)/254.5 : 0; // допущение R20
             const rCoreOhmKm = core.rTheta;
-            const iScreenRatio = 1 / Math.sqrt(1 + Math.pow(rScreenOhmKm / xm, 2));
-            const dpLossRatio = (rScreenOhmKm / rCoreOhmKm) / (1 + Math.pow(rScreenOhmKm / xm, 2));
-            // Каталожный ток уже для двустороннего заземления. Без подтверждения исходного экрана не повышаем ток.
-            const baseScreen=HKA[core.sec]?.screen || 25;
-            const rb=HKA_SCREEN_R[baseScreen]*(234.5+70)/254.5;
-            const lambdaBase=(rb/rCoreOhmKm)/(1+(rb/xm)**2);
-            const kiFactor = Math.min(1,Math.sqrt((1+lambdaBase)/(1+dpLossRatio)));
+            const iScreenRatio = hasScreen ? 1 / Math.sqrt(1 + Math.pow(rScreenOhmKm / xm, 2)) : 0;
+            const dpLossRatio = hasScreen ? (rScreenOhmKm / rCoreOhmKm) / (1 + Math.pow(rScreenOhmKm / xm, 2)) : 0;
+            // Для кабеля без экрана поправки и потери в экране не рассчитываются.
+            const baseScreen=hasScreen ? (HKA[core.sec]?.screen || 25) : 0;
+            const rb=hasScreen ? HKA_SCREEN_R[baseScreen]*(234.5+70)/254.5 : 0;
+            const lambdaBase=hasScreen ? (rb/rCoreOhmKm)/(1+(rb/xm)**2) : 0;
+            const kiFactor = hasScreen ? Math.min(1,Math.sqrt((1+lambdaBase)/(1+dpLossRatio))) : 1;
             const iDopSolidBonding = core.iDopFact * kiFactor;
             const okSolidBonding = iDopSolidBonding >= core.cur && (h.par < 2 || h.checkN1 === false || core.iDopEmerg * kiFactor >= core.cur);
 
-            const pass50V = Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0) <= 50.0;
-            const pass5kV = uKzInducedKv <= 5.0;
+            const pass50V = !hasScreen || Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0) <= 50.0;
+            const pass5kV = !hasScreen || uKzInducedKv <= 5.0;
             const passSingleEnded = pass50V && pass5kV;
             const margin50VPct = Math.max(0, (1 - uInduced / 50.0) * 100);
             const used50VPct = (uInduced / 50.0) * 100;
 
-            const minCyclesBy50V = Math.max(1, Math.ceil(Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0) / (50 * 3)));
-            const minCyclesBy5kV = Math.max(1, Math.ceil(uKzInducedKv / (5.0 * 3)));
+            const minCyclesBy50V = hasScreen ? Math.max(1, Math.ceil(Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0) / (50 * 3))) : 1;
+            const minCyclesBy5kV = hasScreen ? Math.max(1, Math.ceil(uKzInducedKv / (5.0 * 3))) : 1;
             const minCyclesByDrum = Math.max(1, Math.ceil(h.len / (3*(h.drum || 1200))));
             const autoCycles = Math.max(minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum);
 
-            const isManualTransp = h.transpMode === 'manual';
+            const isManualTransp = hasScreen && h.transpMode === 'manual';
             const transpError = isManualTransp ? validateHvTransp(h) : (autoCycles > 1000 ? 'Слишком много циклов: требуется отдельный расчёт.' : '');
             // Invalid manual data is never accepted; a finite preview keeps the interface usable.
-            const secs = isManualTransp && !transpError
+            const secs = !hasScreen ? [h.len] : (isManualTransp && !transpError
                 ? h.transpSecs.map(Number)
-                : Array.from({ length: Math.min(autoCycles, 1000) * 3 }, () => h.len / (Math.min(autoCycles, 1000) * 3));
+                : Array.from({ length: Math.min(autoCycles, 1000) * 3 }, () => h.len / (Math.min(autoCycles, 1000) * 3)));
 
             const nSections = secs.length;
             const nCycles = Math.max(1, Math.round(nSections / 3));
@@ -2773,21 +2785,21 @@
             const lUnbalM = isManualTransp ? worstRatio*sumTotal : 0;
             const unbalPct = sumTotal > 0 ? (lUnbalM / sumTotal) * 100 : 0;
 
-            const iScreenTranspRatio = isManualTransp && sumTotal > 0 ? iScreenRatio * (lUnbalM / sumTotal) : 0;
-            const dpTranspRatio = isManualTransp ? (rScreenOhmKm / rCoreOhmKm) * Math.pow(iScreenTranspRatio, 2) : 0;
-            const kiTranspFactor = Math.min(1,Math.sqrt((1+lambdaBase)/(1+dpTranspRatio)));
+            const iScreenTranspRatio = hasScreen && isManualTransp && sumTotal > 0 ? iScreenRatio * (lUnbalM / sumTotal) : 0;
+            const dpTranspRatio = hasScreen && isManualTransp ? (rScreenOhmKm / rCoreOhmKm) * Math.pow(iScreenTranspRatio, 2) : 0;
+            const kiTranspFactor = hasScreen ? Math.min(1,Math.sqrt((1+lambdaBase)/(1+dpTranspRatio))) : 1;
             const iDopTransp = core.iDopFact * kiTranspFactor;
 
-            const passNode50V = Math.max(iOneCable,iDopOneCable,h.par>1&&h.checkN1!==false?core.cur/(h.par-1):0)*maxSecLenM/1000*xm <= 50.0;
-            const passNode5kV = uKzNodeKv <= 5.0;
+            const passNode50V = !hasScreen || Math.max(iOneCable,iDopOneCable,h.par>1&&h.checkN1!==false?core.cur/(h.par-1):0)*maxSecLenM/1000*xm <= 50.0;
+            const passNode5kV = !hasScreen || uKzNodeKv <= 5.0;
             const passTranspNodes = !transpError && passNode50V && passNode5kV && maxSecLenM <= (h.drum || 1200);
             const passTranspAll = passTranspNodes && (iDopTransp >= core.cur) && (h.par < 2 || h.checkN1 === false || core.iDopEmerg * kiTranspFactor >= core.cur);
 
             const tauCalc = Math.pow(0.124 + h.tmax / 10000, 2) * 8760;
             const transpCostOneChain = nCycles * h.transpCost;
             const pCoreOneChainWatts = 3 * Math.pow(iOneCable, 2) * (rCoreOhmKm * lenKm);
-            const pScreenSolidWatts = pCoreOneChainWatts * dpLossRatio;
-            const pScreenTranspWatts = pCoreOneChainWatts * dpTranspRatio;
+            const pScreenSolidWatts = hasScreen ? pCoreOneChainWatts * dpLossRatio : 0;
+            const pScreenTranspWatts = hasScreen ? pCoreOneChainWatts * dpTranspRatio : 0;
 
             const pSavedWatts = Math.max(0, pScreenSolidWatts - pScreenTranspWatts);
             const wSavedYearKwh = (pSavedWatts / 1000) * tauCalc;
@@ -2833,17 +2845,16 @@
 
         function getHvInputAuditWarnings() {
             const warnings = [];
+            const isXlpe = state.hv.ins === 'XLPE';
             const specs = [
                 ['hv-length','Длина КЛ',1,100000,'м'],
                 ['hv-load-val','Нагрузка',0.1,1000000,'кВт или А'],
                 ['hv-cosphi','cos φ',0.3,1,''],
                 ['hv-ikz','Трёхфазный ток КЗ',0.1,100,'кА'],
                 ['hv-tkz-time','Время отключения КЗ',0.05,10,'с'],
-                ['hv-iozz-val','Ток ОЗЗ через резистор',1,10000,'А'],
+                ...(isXlpe ? [['hv-iozz-val','Ток ОЗЗ через резистор',1,10000,'А']] : []),
                 ['hv-flat-spacing','Шаг фаз при плоской прокладке',40,500,'мм'],
-                ['hv-v17-drum','Строительная длина',1,10000,'м'],
-                ['hv-v17-fault','Ток КЗ экрана',0.1,100,'кА'],
-                ['hv-v17-time','Время КЗ экрана',0.05,10,'с'],
+                ...(isXlpe ? [['hv-v17-drum','Строительная длина',1,10000,'м'],['hv-v17-fault','Ток КЗ экрана',0.1,100,'кА'],['hv-v17-time','Время КЗ экрана',0.05,10,'с']] : []),
                 ['hv-maxdrop','Допустимое падение напряжения',0.5,15,'%'],
                 ['hv-eco-tmax','Tмакс',100,8760,'ч/год']
             ];
@@ -2905,7 +2916,7 @@
             h.k1 = +document.getElementById('hv-k1').value || 1;
             h.k2 = +document.getElementById('hv-k2').value || 1.00;
             h.k3 = HKA_GROUP[h.groupGap][h.par-1]; const k3el=document.getElementById('hv-k3'); k3el.innerHTML=`<option value="${h.k3.toFixed(2)}">${h.k3.toFixed(2)} (авто)</option>`;
-            h.k4 = +document.getElementById('hv-k4').value || 1;
+            h.k4 = Number(document.getElementById('hv-k4').value); if (!Number.isFinite(h.k4)) h.k4 = 0.90;
             h.ikz = Math.max(0.1, +document.getElementById('hv-ikz').value || 15.24);
             h.t = Math.max(0.05, +document.getElementById('hv-tkz-time').value || 1.5);
             h.screenTemp = +document.getElementById('hv-screen-temp').value || 350;
@@ -2984,8 +2995,7 @@
                     <div class="grid grid-cols-3 gap-1.5 text-center">
                         <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Ток Ip</span><strong class="text-xs font-mono text-white">${activeCore.cur.toFixed(1)} А</strong></div>
                         <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">I<sub>доп.ф</sub> (Загр.)</span><strong class="text-xs font-mono ${activeCore.okI ? 'text-[#00f2fe]' : 'text-rose-400'}">${activeCore.iDopFact.toFixed(1)} А (${Math.round(activeCore.loadPct)}%)</strong></div>
-                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Потеря &Delta;U (θ=${activeCore.thetaWork.toFixed(1)}°)</span><strong class="text-xs font-mono ${activeCore.dPct < 3 ? 'text-emerald-400' : (activeCore.okU ? 'text-amber-400' : 'text-rose-400')}">${activeCore.dPct.toFixed(2)}% (${activeCore.dV.toFixed(0)}В)</strong></div>
-                    </div>
+                        <div class="pill-control py-1.5 px-2"><span class="text-[9px] text-slate-400 block">Потеря &Delta;U (θ=${activeCore.thetaWork.toFixed(1)}°)</span><strong class="text-xs font-mono ${activeCore.dPct < 3 ? 'text-emerald-400' : (activeCore.okU ? 'text-amber-400' : 'text-rose-400')}">${activeCore.dPct.toFixed(2)}% (${activeCore.dV.toFixed(0)}В)</strong></div>                    </div>
 
                     <div class="pill-control py-1.5 px-3 flex items-center justify-between gap-2 text-[11px] font-mono ${activeCore.okCoreKz ? 'text-emerald-300 border-emerald-500/35' : 'text-rose-300 border-rose-500/45'}">
                         <span>Термостойкость жилы: I<sub>кз.доп</sub>(t=${h.t}с) vs I<sub>кз</sub>(3ф):</span>
@@ -3648,7 +3658,7 @@
 </head>
 <body>
     <h1>Расчёт кабельной линии напряжением ${uKv} кВ</h1>
-    <p style="text-align: right; font-size: 10.5pt;">Версия v1.7.2. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
+    <p style="text-align: right; font-size: 10.5pt;">Версия v1.7.6. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
 
     <h2>1. Исходные данные</h2>
     <h3>1.1. Электрические параметры</h3>
@@ -3984,8 +3994,7 @@
             const isHv = ins === 'XLPE' || ins === 'PAPER';
             const listSecs = isHv ? hvSecsFor({ins}) : LV_SECS;
             document.getElementById('ref-amp-second').innerHTML = isHv ? 'I<sub>плоск</sub>, А' : 'I<sub>воздух</sub>, А';
-            const lvIns = ins === 'LV_XLPE' ? 'XLPE' : ins;
-            document.getElementById('ref-table-body').innerHTML = listSecs.map(s => {
+            const lvIns = ins === 'LV_XLPE' ? 'XLPE' : ins;            document.getElementById('ref-table-body').innerHTML = listSecs.map(s => {
                 const rx = R_X_DB[s], c = ins==='XLPE' ? HKA[s] : null, i=HV_SECS.indexOf(s);
                 const copperGround=[225,275,326,370,413,466,537,604,677,759,848,933], copperFlat=[250,310,336,380,416,466,531,590,633,697,762,825], copperKz=[7.15,10,13.6,17.2,21.5,26.5,34.3,42.9,57.2,71.5,90.1,114.4], copperR=[.387,.268,.193,.153,.124,.0991,.0754,.0601,.047,.0366,.028,.0221];
                 const amp = c ? (mat==='Al'?[c.ground,c.flat]:[copperGround[i],copperFlat[i]]) : isHv ? (AMP_DB[ins][mat][s] || ['—','—']) : [LV_AMP_DB[lvIns][mat][LV_SECS.indexOf(s)] ?? '—',LV_AIR_DB[lvIns][mat][LV_SECS.indexOf(s)] ?? '—'];
