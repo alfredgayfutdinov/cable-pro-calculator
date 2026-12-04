@@ -8,7 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="КабельПро">
-    <title>КабельПро PRO v1.8.1 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
+    <title>КабельПро PRO v1.8.2 / by ARG — Расчёт КЛ 0,4 / 6 / 10 кВ и ВЛИ 0,4 кВ</title>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f2fe'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M34.5 14L17 36h15l-2.5 14L47 28H32l2.5-14z' fill='none' stroke='%23090814' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
@@ -880,6 +880,7 @@
                                         class="bg-transparent text-white font-mono text-[10px] font-bold outline-none appearance-none cursor-pointer pr-3 text-right">
                                         <option value="isolated" selected class="bg-[#0b0a17] text-white">Изолир. / ДГР (Iкз⁽²⁾)</option>
                                         <option value="resistor" class="bg-[#0b0a17] text-white">Через резистор (Iозз)</option>
+<option value="unknown" class="bg-[#0b0a17] text-white">Неизвестна</option>
                                     </select>
                                     <span class="pointer-events-none absolute right-2.5 text-[7px] text-slate-400">▼</span>
                                 </div>
@@ -952,13 +953,13 @@
                     </div>
 
                     <div id="hv-screen-extra-panel" class="glass-panel rounded-xl p-3 space-y-2 text-xs text-slate-300">
-                      <div class="font-bold text-amber-400">v1.8.1 • промежуточная сборка / ААБл-10 без экрана</div>
+                      <div class="font-bold text-amber-400">v1.8.2 • промежуточная сборка / ААБл-10 без экрана</div>
                       <div>База: грунт 0,7 м, 1,2 К·м/Вт. Для ААБл-10 экранные расчёты и схемы заземления экранов не применяются; K₄ по умолчанию 0,90 с ручной корректировкой. Для АПвПг расчёт экрана сохраняется. Для иной глубины нужен тепловой расчёт.</div>
                       <label class="block">Расстояние между КЛ, мм <select id="hv-v17-gap" onchange="runHvCalculation()" class="pill-control px-2"><option>100</option><option>200</option><option>300</option></select></label>
                       <label class="block"><input type="checkbox" id="hv-v17-n1" checked onchange="runHvCalculation()"> Проверять N−1</label>
                       <label class="block"><input type="checkbox" id="hv-v17-overload" onchange="runHvCalculation()"> Временная перегрузка 1,17 (только при обосновании длительности)</label>
                       <label class="block">Строительная длина, м <input id="hv-v17-drum" type="number" min="1" value="1200" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
-                      <label class="block">Ток КЗ экрана, кА (авто; можно задать вручную) <input id="hv-v17-fault" type="number" min="0.1" step="0.1" value="13.2" oninput="state.hv.screenFaultAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
+                      <label class="block"><span id="hv-screen-fault-label">Ток КЗ экрана, кА (авто; можно задать вручную)</span> <input id="hv-v17-fault" type="number" min="0.1" step="0.1" value="13.2" oninput="state.hv.screenFaultAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block">Время КЗ экрана, с (авто; можно задать вручную) <input id="hv-v17-time" type="number" min="0.05" step="0.1" value="1.5" oninput="state.hv.screenTimeAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <div>Расчёт экранов оценочный; окончательное проектное решение требует подтверждения. Геометрия экрана, если не введены паспортные параметры, является расчётной оценкой, а не данными изготовителя.</div>
                     </div>
@@ -1977,7 +1978,7 @@
                     <div class="overflow-hidden rounded-xl border border-[#8b5cf6]/25 bg-[#0b0a17]/70">
                         <table class="w-full text-left text-xs">
                             <thead><tr class="text-slate-400 text-[10px] border-b border-[#8b5cf6]/20 bg-[#07060e]/90"><th class="py-2 px-2.5">Сечение</th><th class="py-2 px-2">Iдоп' (Загр.)</th><th class="py-2 px-2">&Delta;U</th><th class="py-2 px-2 text-right">Статус</th></tr></thead>
-                            <tbody>${visibleRows.map(x => `<tr class="border-b border-[#8b5cf6]/15 ${x.sec === rec.sec ? 'bg-emerald-500/15 text-white font-bold' : 'text-slate-300'}"><td class="py-2 px-2.5 font-mono">${parPrefix}${x.sec} мм² ${x.sec === rec.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono ${x.loadPct <= 100 ? '' : 'text-rose-400 font-bold'}">${lvFmt(x.totIdop,2)} А (${Math.round(x.loadPct)}%)</td><td class="py-2 px-2 font-mono ${x.dPct <= lim ? '' : 'text-rose-400 font-bold'}">${lvFmt(x.dPct,2)}%</td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}</tbody>
+                            <tbody>${visibleRows.map(x => `<tr class="border-b border-[#8b5cf6]/15 ${x.sec === rec.sec ? 'bg-emerald-500/15 text-white font-bold' : 'text-slate-300'}"><td class="py-2 px-2.5 font-mono">${parPrefix}${x.sec} мм² ${x.sec === rec.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono ${x.loadPct <= 100 ? '' : 'text-rose-400 font-bold'}">${lvFmt(x.totIdop,2)} А (${Math.round(x.loadPct)}%)</td><td class="py-2 px-2 font-mono ${x.dPct <= lim ? '' : 'text-rose-400 font-bold'}">${lvFmt(x.dPct,2)}%</td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok === null ? 'Нет данных' : x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}</tbody>
                         </table>
                     </div>
                 </div>`;
@@ -2233,7 +2234,7 @@
                     <div class="overflow-hidden rounded-xl border border-[#8b5cf6]/25 bg-[#0b0a17]/70">
                         <table class="w-full text-left text-xs">
                             <thead><tr class="text-slate-400 text-[10px] border-b border-[#8b5cf6]/20 bg-[#07060e]/90"><th class="py-2 px-2.5">Сечение</th><th class="py-2 px-2">Iдоп' (Загр.)</th><th class="py-2 px-2">&Delta;U</th><th class="py-2 px-2 text-right">Статус</th></tr></thead>
-                            <tbody>${slice.map(x => `<tr class="border-b border-[#8b5cf6]/15 ${x.sec === rec.sec ? 'bg-emerald-500/15 text-white font-bold' : 'text-slate-300'}"><td class="py-2 px-2.5 font-mono">${x.sec} мм² ${x.sec === rec.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono ${x.totIdop >= cur ? '' : 'text-rose-400 font-bold'}">${x.totIdop} А (${Math.round(x.loadPct)}%)</td><td class="py-2 px-2 font-mono ${x.dPct <= lim ? '' : 'text-rose-400 font-bold'}">${x.dPct.toFixed(2)}%</td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}</tbody>
+                            <tbody>${slice.map(x => `<tr class="border-b border-[#8b5cf6]/15 ${x.sec === rec.sec ? 'bg-emerald-500/15 text-white font-bold' : 'text-slate-300'}"><td class="py-2 px-2.5 font-mono">${x.sec} мм² ${x.sec === rec.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono ${x.totIdop >= cur ? '' : 'text-rose-400 font-bold'}">${x.totIdop} А (${Math.round(x.loadPct)}%)</td><td class="py-2 px-2 font-mono ${x.dPct <= lim ? '' : 'text-rose-400 font-bold'}">${x.dPct.toFixed(2)}%</td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok === null ? 'Нет данных' : x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}</tbody>
                         </table>
                     </div>
                 </div>`;
@@ -2420,6 +2421,9 @@
             if (screenTimeInput) screenTimeInput.disabled = !isXlpe;
 
             const isResistor = state.hv.neutralMode === 'resistor';
+            const isNeutralUnknown = state.hv.neutralMode === 'unknown';
+            const faultLabel = document.getElementById('hv-screen-fault-label');
+            if (faultLabel) faultLabel.textContent = isNeutralUnknown ? 'Расчётный ток через экран, кА (если известен)' : isResistor ? 'Ток ОЗЗ, кА (авто; можно задать вручную)' : 'Ток КЗ экрана, кА (авто; можно задать вручную)';
             const nSelCol = document.getElementById('hv-neutral-select-col');
             const iozzCol = document.getElementById('hv-iozz-col');
             if (nSelCol && iozzCol) {
@@ -2427,6 +2431,8 @@
                     ? 'col-span-7 pill-control px-2.5 py-1 flex items-center justify-between relative'
                     : 'col-span-12 pill-control px-2.5 py-1 flex items-center justify-between relative';
                 iozzCol.classList.toggle('hidden', !isResistor);
+                const screenFaultInput = document.getElementById('hv-v17-fault');
+                if (screenFaultInput) screenFaultInput.placeholder = isNeutralUnknown ? 'Введите ток экрана' : '';
             }
 
             document.getElementById('hv-cable-mark-badge').textContent = isXlpe
@@ -2734,7 +2740,7 @@
             const allCores = hvSecsFor(h).map(s => evalHv(s, h));
             const uKv = h.voltageKv || 10;
             const recCore = allCores.find(x => x.okAll) || null;
-            const autoCore = (h.selectedCore && allCores.find(x => x.sec === h.selectedCore)) || recCore || allCores[allCores.length - 1];
+            const autoCore = (h.selectedCore && allCores.find(x => x.sec === h.selectedCore)) || recCore || allCores[0];
             const core = (h.groundingCore && allCores.find(x => x.sec === h.groundingCore)) || autoCore;
 
             const sinPhi = Math.sqrt(Math.max(0, 1 - h.cos * h.cos));
@@ -2744,26 +2750,29 @@
 
             const hasScreen = h.ins === 'XLPE';
             const isResistorNeutral = hasScreen && h.neutralMode === 'resistor';
-            const iScreenFaultKa = hasScreen ? (h.screenFaultAuto ? (isResistorNeutral ? h.iozz / 1000 : core.ikz2) : h.screenFault) : 0;
-            const faultLabelHtml = !hasScreen ? '' : (!h.screenFaultAuto ? "I<sub>экр.зад</sub>" : isResistorNeutral ? 'I<sub>озз</sub>' : 'I<sub>кз</sub><sup>(2)</sup>');
+            const isNeutralUnknown = hasScreen && h.neutralMode === 'unknown';
+            const iScreenFaultKa = !hasScreen ? 0 : (!h.screenFaultAuto ? h.screenFault : isNeutralUnknown ? null : (isResistorNeutral ? h.iozz / 1000 : core.ikz2));
+            const screenFaultKnown = !hasScreen || (Number.isFinite(iScreenFaultKa) && iScreenFaultKa > 0);
+            const faultLabelHtml = !hasScreen ? '' : (!h.screenFaultAuto ? "I<sub>экр.зад</sub>" : isResistorNeutral ? 'I<sub>озз</sub>' : isNeutralUnknown ? 'I<sub>экр</sub>' : 'I<sub>кз</sub><sup>(2)</sup>');
 
             const kTime = core.kTime;
             const screenTime = hasScreen ? (h.screenTimeAuto ? h.t : h.screenTime) : 1;
             const screenFaultInput = document.getElementById('hv-v17-fault');
             const screenTimeInput = document.getElementById('hv-v17-time');
-            if (hasScreen && screenFaultInput && h.screenFaultAuto) screenFaultInput.value = iScreenFaultKa.toFixed(2);
+            if (hasScreen && screenFaultInput && h.screenFaultAuto && screenFaultKnown) screenFaultInput.value = iScreenFaultKa.toFixed(2);
+            if (hasScreen && screenFaultInput && h.screenFaultAuto && isNeutralUnknown) screenFaultInput.value = '';
             if (hasScreen && screenTimeInput && h.screenTimeAuto) screenTimeInput.value = screenTime.toFixed(2);
             const lnTerm = hasScreen ? Math.log((h.screenTemp + 234.5) / (70 + 234.5)) : 0;
-            const sScreenCalc = hasScreen ? iScreenFaultKa*Math.sqrt(screenTime)/Math.min(.191,h.screenTemp===350?Infinity:.226*Math.sqrt(lnTerm)) : 0;
+            const sScreenCalc = hasScreen && screenFaultKnown ? iScreenFaultKa*Math.sqrt(screenTime)/Math.min(.191,h.screenTemp===350?Infinity:.226*Math.sqrt(lnTerm)) : null;
 
             const allScreens = hasScreen ? SCREEN_SECS.map(s => {
                 const i1s = calcScreenIkz1s(s, h.screenTemp);
                 const iPerm = i1s / Math.sqrt(screenTime);
-                return { sec: s, i1s, iPerm, ok: iPerm >= iScreenFaultKa };
+                return { sec: s, i1s, iPerm, ok: screenFaultKnown ? iPerm >= iScreenFaultKa : null };
             }) : [];
             const noScreen = {sec:0,i1s:0,iPerm:0,ok:true};
-            const recScr = hasScreen ? (allScreens.find(x => x.ok && x.sec >= (HKA[core.sec]?.screen || 16)) || null) : null;
-            const autoScr = hasScreen ? ((h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[allScreens.length - 1]) : noScreen;
+            const recScr = hasScreen && screenFaultKnown ? (allScreens.find(x => x.ok && x.sec >= (HKA[core.sec]?.screen || 16)) || null) : null;
+            const autoScr = hasScreen ? ((h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[0]) : noScreen;
             const scr = hasScreen ? ((h.groundingScreen && allScreens.find(x => x.sec === h.groundingScreen)) || autoScr) : noScreen;
 
             const geom = hasScreen ? getCableGeometry(core.sec, scr.sec) : {dOut:0,dScr:0};
@@ -2859,15 +2868,16 @@
 
             const needTransp = isManualTransp || !passSingleEnded;
 
-            const baseOk = core.okAll && (h.ins !== 'XLPE' || scr.ok);
-            const failures = [!core.okI && 'нагрев жилы', !core.okEmerg && 'послеаварийный режим', !core.okU && 'потеря напряжения', !core.okCoreKz && 'термическая стойкость жилы', h.ins === 'XLPE' && !scr.ok && 'термическая стойкость экрана'].filter(Boolean);
+            const screenCheckKnown = h.ins !== 'XLPE' || screenFaultKnown;
+            const baseOk = core.okAll && (h.ins !== 'XLPE' || (screenCheckKnown && scr.ok === true));
+            const failures = [!core.okI && 'нагрев жилы', !core.okEmerg && 'послеаварийный режим', !core.okU && 'потеря напряжения', !core.okCoreKz && 'термическая стойкость жилы', h.ins === 'XLPE' && screenCheckKnown && scr.ok !== true && 'термическая стойкость экрана'].filter(Boolean);
             // v1.7.1: numerical eligibility is separate from engineering uncertainty.
             const maxNormalV = Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0);
             const maxNodeV = maxNormalV * maxSecLenM / h.len;
             const n1 = h.par>1 && h.checkN1!==false;
             const names = {solid:'Двухстороннее глухое заземление',single:'Одностороннее заземление с ОПН',transp:'Транспозиция экранов с ОПН',paper:'Трёхжильный кабель',none:'Нет допустимой схемы'};
             const check = (name,actual,limit,unit,ok,digits=2) => ({name,actual,limit,unit,ok,digits});
-            const commonChecks = [check('Потеря напряжения',core.dPct,h.limit,'%',core.okU,3),check('Термическая стойкость жилы',h.ikz,core.iCorePerm,'кА',core.okCoreKz,3),...(h.ins==='XLPE'?[check('Термическая стойкость экрана',iScreenFaultKa,scr.iPerm,'кА',scr.ok,3)]:[])];
+            const commonChecks = [check('Потеря напряжения',core.dPct,h.limit,'%',core.okU,3),check('Термическая стойкость жилы',h.ikz,core.iCorePerm,'кА',core.okCoreKz,3),...(h.ins==='XLPE' && screenFaultKnown?[check('Термическая стойкость экрана',iScreenFaultKa,scr.iPerm,'кА',scr.ok===true,3)]:[])];
             const schemeChecks = (factor,extra=[]) => [check('Рабочий ток',core.cur,core.iDopFact*factor,'А',core.cur<=core.iDopFact*factor,1),...(n1?[check('Послеаварийный режим N−1',core.cur,core.iDopEmerg*factor,'А',core.cur<=core.iDopEmerg*factor,1)]:[]),...commonChecks,...extra];
             const options = [
                 {id:'solid',checks:schemeChecks(kiFactor)},
@@ -2881,16 +2891,17 @@
             const schemeOk = h.ins!=='XLPE'||!!selected;
             const finalOk = baseOk && schemeOk;
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
+            if(h.ins==='XLPE' && !screenFaultKnown) warnings.push('Режим нейтрали указан как неизвестный; ток через экран не задан. Термическая стойкость экрана не проверена, автоматическая рекомендация сечения экрана не выдаётся.');
             if(h.ins==='XLPE' && scr.sec!==HKA[core.sec]?.screen) warnings.push('Увеличенный или нестандартный экран '+scr.sec+' мм²: уточнить геометрию и допустимый ток по данным изготовителя (базовый экран '+(HKA[core.sec]?.screen||'—')+' мм²).');
             if(h.ins==='XLPE' && h.lay!=='triangle') warnings.push('Уточнить пофазный расчёт при плоской прокладке.');
             if(h.ins==='XLPE' && h.par>1) warnings.push('Уточнить взаимное влияние параллельных цепей.');
             if(chosenScheme==='transp' && isManualTransp) warnings.push('Неидеальная транспозиция рассчитана приближённо.');
             if(chosenScheme==='single'||chosenScheme==='transp') warnings.push('Необходим отдельный выбор ОПН и проверка изоляции экранов и муфт.');
-            const resultStatus = !finalOk?'fail':warnings.length?'warning':'ok';
+            const resultStatus = (h.ins==='XLPE' && !screenFaultKnown) ? 'warning' : !finalOk?'fail':warnings.length?'warning':'ok';
             const reason = chosenScheme==='solid'?'Предпочтение простейшей схеме: расчётный ток проходит; дополнительные устройства транспозиции не требуются по выполненным проверкам. Полное экономическое сравнение не выполнено.':chosenScheme==='single'?'Двухсторонняя схема не проходит выполненные проверки; односторонняя проходит.':chosenScheme==='transp'?'Две более простые схемы не проходят; транспозиция проходит выполненные проверки.':'';
             const failedDetails = options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
-            const recommendation = !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
-            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, isResistorNeutral, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
+            const recommendation = (h.ins==='XLPE' && !screenFaultKnown) ? 'Подбор жилы выполнен отдельно. Подтвердить термическую стойкость экрана нельзя: задайте расчётный ток, протекающий через экран, либо уточните режим нейтрали и исходные данные. ' + warnings.join(' ') : !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
+            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
         }
 
         function getHvInputAuditWarnings() {
@@ -2994,7 +3005,7 @@
             const HV_ROWS_BEFORE = 3, HV_ROWS_AFTER = 2, HV_ROWS_TOTAL = 6;
             const hvWindow = (arr, idx) => arr.slice(Math.max(0, Math.min(arr.length-HV_ROWS_TOTAL,idx-HV_ROWS_BEFORE)), Math.max(0, Math.min(arr.length-HV_ROWS_TOTAL,idx-HV_ROWS_BEFORE))+HV_ROWS_TOTAL);
             const coreSlice = hvWindow(allCores, recCoreIdx !== -1 ? recCoreIdx : allCores.length-1-HV_ROWS_AFTER);
-            const scrSlice = hvWindow(allScreens, recScrIdx !== -1 ? recScrIdx : allScreens.length-1-HV_ROWS_AFTER);
+            const scrSlice = hvWindow(allScreens, recScrIdx !== -1 ? recScrIdx : 0);
             const parPrefix = h.par > 1 ? `${h.par} × ` : '';
             const faultLabelShort = !h.screenFaultAuto ? 'Iэкр.зад' : isResistorNeutral ? 'Iозз' : 'I⁽²⁾кз';
 
@@ -3039,7 +3050,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <span class="text-[10px] uppercase tracking-wider font-bold text-[#00f2fe] block">Расчётное сечение жилы (${h.voltageKv} кВ)</span>
-                            ${recCore ? `<div class="text-2xl font-extrabold font-mono text-white mt-0.5">${parPrefix}${recCore.sec} мм² <span class="text-sm font-sans font-semibold text-slate-400">(${h.mat === 'Cu' ? 'Медь' : 'Алюминий'})</span></div>` : `<div class="text-sm font-bold text-rose-400 mt-1">Недостаточно максимального сечения — увеличьте (n)</div>`}
+                            ${recCore ? `<div class="text-2xl font-extrabold font-mono text-white mt-0.5">${parPrefix}${recCore.sec} мм² <span class="text-sm font-sans font-semibold text-slate-400">(${h.mat === 'Cu' ? 'Медь' : 'Алюминий'})</span></div>` : `<div class="text-sm font-bold text-rose-400 mt-1">Нет подходящего сечения в доступном ряду — проверьте исходные данные и при необходимости увеличьте число параллельных цепей</div>`}
                         </div>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${activeCore.okAll ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border-rose-400/40'}">${activeCore.okAll ? 'Проходит' : 'Не проходит'}</span>
                     </div>
@@ -3074,20 +3085,20 @@
                     <div class="absolute left-0 top-0 bottom-0 w-1.5 ${activeScr.ok ? 'bg-emerald-400' : 'bg-rose-500'}"></div>
                     <div class="flex items-start justify-between gap-2">
                         <div>
-                            <span class="text-[10px] uppercase tracking-wider font-bold text-[#a855f7] block">Медный экран (θ<sub>к</sub>=${h.screenTemp}°C, ${faultLabelShort}=${Number(iScreenFaultKa).toFixed(3)} кА)</span>
-                            ${recScr ? `<div class="text-2xl font-extrabold font-mono text-white mt-0.5">${recScr.sec} мм² <span class="text-xs font-sans font-normal text-slate-400">(расч. ${sScreenCalc.toFixed(2)} мм²)</span></div>` : `<div class="text-sm font-bold text-rose-400 mt-1">Требуется экран &gt; 240 мм²</div>`}
+                            <span class="text-[10px] uppercase tracking-wider font-bold text-[#a855f7] block">Медный экран (θ<sub>к</sub>=${h.screenTemp}°C, ${screenFaultKnown ? `${faultLabelShort}=${Number(iScreenFaultKa).toFixed(3)} кА` : 'ток через экран не задан'})</span>
+                            ${recScr ? `<div class="text-2xl font-extrabold font-mono text-white mt-0.5">${recScr.sec} мм² <span class="text-xs font-sans font-normal text-slate-400">(расч. ${sScreenCalc.toFixed(2)} мм²)</span></div>` : !screenFaultKnown ? `<div class="text-sm font-bold text-amber-300 mt-1">Задайте расчётный ток экрана для автоматического подбора</div>` : `<div class="text-sm font-bold text-rose-400 mt-1">Ни одно доступное сечение не проходит проверку</div>`}
                         </div>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${activeScr.ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border-rose-400/40'}">${activeScr.ok ? 'Подходит' : 'Мало'}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap ${activeScr.ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border-rose-400/40'}">${activeScr.ok === null ? 'Нет данных' : activeScr.ok ? 'Подходит' : 'Мало'}</span>
                     </div>
                     <div class="pill-control py-1.5 px-3 flex items-center justify-between gap-2 text-[11px] font-mono ${activeScr.ok ? 'text-emerald-300 border-emerald-500/35' : 'text-rose-300 border-rose-500/45'}">
                         <span>Экран ${activeScr.sec} мм²: I<sub>доп</sub>(t=${h.t}с) vs ${faultLabelShort}:</span>
-                        <strong class="whitespace-nowrap">${activeScr.iPerm.toFixed(2)} кА ${activeScr.ok ? '≥' : '<'} ${Number(iScreenFaultKa).toFixed(3)} кА</strong>
+                        <strong class="whitespace-nowrap">${screenFaultKnown ? `${activeScr.iPerm.toFixed(2)} кА ${activeScr.ok ? '≥' : '<'} ${Number(iScreenFaultKa).toFixed(3)} кА` : 'Термическая проверка не выполнена: ток экрана не задан'}</strong>
                     </div>
                     <div class="overflow-hidden rounded-xl border border-[#8b5cf6]/25 bg-[#0b0a17]/70">
                         <table class="w-full text-left text-xs">
-                            <thead><tr class="bg-[#07060e]/90 text-slate-400 text-[10px] border-b border-[#8b5cf6]/20"><th class="py-2 px-2.5 font-bold">S<sub>экр</sub></th><th class="py-2 px-2 font-bold">I<sub>кз.1с</sub></th><th class="py-2 px-2 font-bold">I<sub>доп</sub>(t=${h.t}с) vs ${faultLabelShort}=${Number(iScreenFaultKa).toFixed(3)} кА</th><th class="py-2 px-2 text-right font-bold">Статус</th></tr></thead>
+                            <thead><tr class="bg-[#07060e]/90 text-slate-400 text-[10px] border-b border-[#8b5cf6]/20"><th class="py-2 px-2.5 font-bold">S<sub>экр</sub></th><th class="py-2 px-2 font-bold">I<sub>кз.1с</sub></th><th class="py-2 px-2 font-bold">I<sub>доп</sub>(t=${screenTime}с) vs ${screenFaultKnown ? `${screenFaultKnown ? `${faultLabelShort}=${Number(iScreenFaultKa).toFixed(3)} кА` : 'ток через экран не задан'}` : 'ток не задан'}</th><th class="py-2 px-2 text-right font-bold">Статус</th></tr></thead>
                             <tbody>
-                                ${scrSlice.map(x => `<tr onclick="pickHvScreen(${x.sec})" class="cursor-pointer border-b border-[#8b5cf6]/15 transition ${recScr && x.sec === recScr.sec ? 'bg-emerald-500/15 text-white font-bold' : (x.sec === activeScr.sec ? 'bg-[#8b5cf6]/20 text-white' : 'text-slate-300')}"><td class="py-2 px-2.5 font-mono">${x.sec} мм² ${recScr && x.sec === recScr.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono text-slate-400">${x.i1s.toFixed(1)} кА</td><td class="py-2 px-2 font-mono ${x.ok ? 'text-[#00f2fe]' : 'text-rose-400 font-bold'}"><span class="whitespace-nowrap">${x.iPerm.toFixed(2)} ${x.ok ? '≥' : '<'} ${Number(iScreenFaultKa).toFixed(3)} кА</span></td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}
+                                ${scrSlice.map(x => `<tr onclick="pickHvScreen(${x.sec})" class="cursor-pointer border-b border-[#8b5cf6]/15 transition ${recScr && x.sec === recScr.sec ? 'bg-emerald-500/15 text-white font-bold' : (x.sec === activeScr.sec ? 'bg-[#8b5cf6]/20 text-white' : 'text-slate-300')}"><td class="py-2 px-2.5 font-mono">${x.sec} мм² ${recScr && x.sec === recScr.sec ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 font-extrabold">РЕК.</span>' : ''}</td><td class="py-2 px-2 font-mono text-slate-400">${x.i1s.toFixed(1)} кА</td><td class="py-2 px-2 font-mono ${x.ok ? 'text-[#00f2fe]' : 'text-rose-400 font-bold'}"><span class="whitespace-nowrap">${screenFaultKnown ? `${x.iPerm.toFixed(2)} ${x.ok ? '≥' : '<'} ${Number(iScreenFaultKa).toFixed(3)} кА` : '—'}</span></td><td class="py-2 px-2 text-right font-semibold ${x.ok ? 'text-emerald-400' : 'text-rose-400'}">${x.ok === null ? 'Нет данных' : x.ok ? 'Подходит' : 'Мало'}</td></tr>`).join('')}
                             </tbody>
                         </table>
                     </div>
@@ -3249,10 +3260,10 @@
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-200 block">Проверка экрана на ток КЗ (${!h.screenFaultAuto?'Заданный ток':isResistorNeutral ? 'Резистор' : 'Двойное ОЗЗ'})</span>
                             <span class="text-[10px] text-slate-400">Экран ${gndScr.sec} мм² (θ<sub>к</sub>=${h.screenTemp}°C) • t = ${(h.screenTimeAuto ? h.t : h.screenTime)} с • K = ${(1/Math.sqrt(h.screenTimeAuto ? h.t : h.screenTime)).toFixed(3)}</span>
                         </div>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${gndScr.ok ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'}">${gndScr.ok ? 'Выполняется' : 'Не выполняется'}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${gndScr.ok ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-300 border border-rose-400/40'}">${gndScr.ok === null ? 'Не проверено' : gndScr.ok ? 'Выполняется' : 'Не выполняется'}</span>
                     </div>
                     <div class="pill-control py-1 px-3 text-[11px] font-mono text-center ${gndScr.ok ? 'text-emerald-300' : 'text-rose-300'}">
-                        I<sub>доп.экр</sub> (${gndScr.iPerm.toFixed(3)} кА) ${gndScr.ok ? '≥' : '<'} ${faultLabelShort} (${iScreenFaultKa.toFixed(3)} кА)
+                        I<sub>доп.экр</sub> (${gndScr.iPerm.toFixed(3)} кА) ${screenFaultKnown ? `${gndScr.ok ? '≥' : '<'} ${faultLabelShort} (${iScreenFaultKa.toFixed(3)} кА)` : '— ток через экран не задан'}
                     </div>
                 </div>
 
@@ -3548,7 +3559,7 @@
             const nearby = (list, selected) => { const i = list.findIndex(x => x.sec === selected.sec); const first = Math.max(0, Math.min(i - 2, list.length - 4)); return list.slice(first, first + 4); };
             const markSection = (x, selected, rec) => `<b>${x.sec}</b>${x.sec === selected.sec ? ' <span class="report-note">(принято)</span>' : ''}${rec && x.sec === rec.sec ? ' <span class="report-note">(мин.)</span>' : ''}`;
             const coreTable = reportTable(['S, мм²', 'Iдоп, А', ...(h.par >= 2 ? ['Iав, А'] : []), 'ΔU, %', 'Iдоп.КЗ, кА', 'Итог'], nearby(allCores, core).map(x => [markSection(x,core,recCore), `${fmt(x.iDopFact,1)}<br>${status(x.okI,'Да','Нет')}`, ...(h.par >= 2 ? [`${fmt(x.iDopEmerg,1)}<br>${status(x.okEmerg,'Да','Нет')}`] : []), `${fmt(x.dPct)}<br>${status(x.okU,'Да','Нет')}`, `${fmt(x.iCorePerm,3)}<br>${status(x.okCoreKz,'Да','Нет')}`, status(x.okAll,'Проходит','Не проходит')]), 'selection-table');
-            const screenTable = reportTable(['Sэ, мм²','Iэкр.1с, кА','Iдоп.экр, кА','Итог'], nearby(allScreens,scr).map(x => [markSection(x,scr,recScr),fmt(x.i1s,3),fmt(x.iPerm,3),status(x.ok,'Проходит','Не проходит')]), 'selection-table');
+            const screenTable = reportTable(['Sэ, мм²','Iэкр.1с, кА','Iдоп.экр, кА','Итог'], nearby(allScreens,scr).map(x => [markSection(x,scr,recScr),fmt(x.i1s,3),fmt(x.iPerm,3),screenFaultKnown ? status(x.ok,'Проходит','Не проходит') : 'Не проверено']), 'selection-table');
             const compareTable = reportTable(['Показатель','Двухстороннее','Одностороннее','Транспозиция'], [
                 ['Uнав.макс, В (порог 50 В)', '—', `${fmt(maxNormalV,1)}<br>${status(pass50V,'Да','Нет')}`, `${fmt(maxNodeV,1)}<br>${status(passNode50V,'Да','Нет')}`],
                 ['UКЗ, кВ (порог 5 кВ)', '—', `${fmt(uKzInducedKv)}<br>${status(pass5kV,'Да','Нет')}`, `${fmt(uKzNodeKv)}<br>${status(passNode5kV,'Да','Нет')}`],
@@ -3617,7 +3628,7 @@
                 ['Потеря напряжения', `${fmt(core.dPct,3)} / ${fmt(h.limit,2)} %`, status(core.okU)],
                 ['Термическая стойкость жилы', `${fmt(h.ikz,3)} / ${fmt(core.iCorePerm,3)} кА`, status(core.okCoreKz)],
                 ...(isXlpe ? [
-                    ['Термическая стойкость экрана', `${fmt(iScreenFaultKa,3)} / ${fmt(scr.iPerm,3)} кА`, status(scr.ok)],
+                    ['Термическая стойкость экрана', screenFaultKnown ? `${fmt(iScreenFaultKa,3)} / ${fmt(scr.iPerm,3)} кА` : 'Ток через экран не задан', screenFaultKnown ? status(scr.ok) : 'Не проверено'],
                     ...((chosenScheme==='single'||summaryTransp)?[['Наведённое напряжение'+(summaryTransp?' в узле':''), `${fmt(summaryTransp?maxNodeV:maxNormalV,2)} / 50 В`, status(summaryTransp?passNode50V:pass50V)],['Напряжение при КЗ'+(summaryTransp?' в узле':''), `${fmt(summaryTransp?uKzNodeKv:uKzInducedKv,3)} / 5 кВ`, status(summaryTransp?passNode5kV:pass5kV)]]:[])
                 ] : [])
             ];
@@ -3709,7 +3720,7 @@
 </head>
 <body>
     <h1>Расчёт кабельной линии напряжением ${uKv} кВ</h1>
-    <p style="text-align: right; font-size: 10.5pt;">Версия v1.8.1. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
+    <p style="text-align: right; font-size: 10.5pt;">Версия v1.8.2. Предварительный инженерный расчёт. Каталоги ХКА (табл. 1, 3, 7–11); геометрия и экранные режимы оценочные. Нормативная база: ПУЭ 7 изд., ГОСТ 34834-2022, ГОСТ 22483-2021, ГОСТ Р МЭК 60949-2014, методика М.В. Дмитриева</p>
 
     <h2>1. Исходные данные</h2>
     <h3>1.1. Электрические параметры</h3>
@@ -3737,12 +3748,12 @@
     ])}
     <h3>1.3. Аварийные режимы</h3>
     ${inputTable([
-        ['Режим нейтрали','—',isResistorNeutral ? 'Резистивное заземление' : 'Изолированная / компенсированная'],
+        ['Режим нейтрали','—',isResistorNeutral ? 'Резистивное заземление' : isNeutralUnknown ? 'Неизвестен' : 'Изолированная / компенсированная'],
         ['Ток трёхфазного КЗ (принят для проверки жилы)','Iкз(3)',`${fmt(h.ikz,3)} кА`],
         ['Время отключения КЗ','tкз',`${fmt(h.t,3)} с`],
         ...(isXlpe && isResistorNeutral ? [['Ток однофазного замыкания','Iозз',`${Number(h.iozz).toFixed(3)} А`]] : []),
         ...(h.par >= 2 ? [['Коэффициент аварийной перегрузки (принят в модели)','Kав',fmt(core.kEmerg)]] : []),
-        ...(isXlpe ? [['Расчётная температура экрана при КЗ','θк',`${h.screenTemp} °C (каталожный режим 350 °C; при 250 °C дополнительно оценка от 70 °C)`],['Ток КЗ экрана','Iэкр',`${fmt(iScreenFaultKa,3)} кА (${!h.screenFaultAuto?'задано':'оценка'})`],['Время КЗ экрана','tэкр',`${(h.screenTimeAuto ? h.t : h.screenTime)} с`],['Режим транспозиции','—',isManualTransp ? 'Ручной' : 'Автоматический'],['Число циклов / участков','—',`${nCycles} / ${nSections}`]] : [])
+        ...(isXlpe ? [['Расчётная температура экрана при КЗ','θк',`${h.screenTemp} °C (каталожный режим 350 °C; при 250 °C дополнительно оценка от 70 °C)`],['Ток КЗ экрана','Iэкр',screenFaultKnown ? `${fmt(iScreenFaultKa,3)} кА (${!h.screenFaultAuto?'задано':'оценка'})` : 'Не задан — проверка не выполнена'],['Время КЗ экрана','tэкр',`${(h.screenTimeAuto ? h.t : h.screenTime)} с`],['Режим транспозиции','—',isManualTransp ? 'Ручной' : 'Автоматический'],['Число циклов / участков','—',`${nCycles} / ${nSections}`]] : [])
     ])}
     ${isXlpe ? `<h3>1.4. Экономические параметры</h3>${inputTable([
         ['Число часов использования максимума нагрузки','Tmax',`${h.tmax} ч/год`],
@@ -3774,17 +3785,17 @@
     ${isXlpe ? `
     <h2>3. Выбор и проверка сечения медного экрана кабеля</h2>
     <h3>3.1. Обоснование выбора сечения экрана</h3>
-    <p>Показаны ближайшие варианты из доступного ряда. ${recScr ? `Минимальное сечение по термической стойкости: <b>${recScr.sec} мм²</b>.` : '<b class="report-fail">Ни одно доступное сечение экрана не проходит проверку.</b>'} Проверяемое сечение: <b>${scr.sec} мм²</b>. Расчётный ток экрана: ${fmt(iScreenFaultKa,3)} кА.</p>
+    <p>Показаны ближайшие варианты из доступного ряда. ${recScr ? `Минимальное сечение по термической стойкости: <b>${recScr.sec} мм²</b>.` : '<b class="report-fail">Ни одно доступное сечение экрана не проходит проверку.</b>'} Проверяемое сечение: <b>${scr.sec} мм²</b>. Расчётный ток экрана: ${screenFaultKnown ? fmt(iScreenFaultKa,3)+' кА' : 'не задан; проверка не выполнена'}.</p>
     ${screenTable}
     <h3>3.2. Подробный расчёт</h3>
     <p class="formula">1) Расчётный ток замыкания на землю в экране:<br>
-    ${!h.screenFaultAuto ? `Заданный ток экрана: ${iScreenFaultKa.toFixed(3)} кА.` : isResistorNeutral
+    ${!screenFaultKnown ? 'Режим нейтрали неизвестен, расчётный ток через экран не задан. Термическая проверка и автоматический подбор сечения экрана не выполняются.' : !h.screenFaultAuto ? `Заданный ток экрана: ${iScreenFaultKa.toFixed(3)} кА.` : isResistorNeutral
         ? `При резистивном заземлении нейтрали расчётным является ток однофазного замыкания:<br>${faultLabelHtml} = I<sub>озз</sub> / 1000 = ${Number(h.iozz).toFixed(3)} / 1000 = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`
         : `При изолированной / компенсированной нейтрали расчётным является ток двойного замыкания на землю (методика М.В. Дмитриева):<br>I<sub>кз</sub><sup>(2)</sup> = (√3 / 2) · I<sub>кз</sub><sup>(3)</sup> = 0.866 · ${Number(h.ikz).toFixed(3)} = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`}</p>
-    <p class="formula">2) Минимальное расчётное сечение экрана (ХКА, табл. 11; при 250 °C дополнительно ограничено адиабатической оценкой):<br>S<sub>экр.расч</sub> = I<sub>экр</sub> · √t / k = <b>${sScreenCalc.toFixed(2)} мм²</b>. Время экрана: ${(h.screenTimeAuto ? h.t : h.screenTime)} с; окончательный подбор по табличным токам.</p>
+    ${screenFaultKnown ? `<p class="formula">2) Минимальное расчётное сечение экрана (ХКА, табл. 11; при 250 °C дополнительно ограничено адиабатической оценкой):<br>S<sub>экр.расч</sub> = I<sub>экр</sub> · √t / k = <b>${sScreenCalc.toFixed(2)} мм²</b>. Время экрана: ${(h.screenTimeAuto ? h.t : h.screenTime)} с; окончательный подбор по табличным токам.</p>` : ''}
     <p>Принимаем к расчёту медный экран <b>S<sub>экр</sub> = ${scr.sec} мм²</b>${h.groundingScreen ? ' <i>(задано вручную в проекте)</i>' : ''} (односекундный ток КЗ экрана по ХКА / ограничению при 250 °C I<sub>экр.1с</sub> = ${scr.i1s.toFixed(2)} кА).</p>
     <p class="formula">3) Проверка термической стойкости выбранного экрана:<br>
-    I<sub>доп.экр</sub> = I<sub>экр.1с</sub> · K<sub>t</sub> = ${scr.i1s.toFixed(2)} · ${(1/Math.sqrt(h.screenTimeAuto ? h.t : h.screenTime)).toFixed(3)} = <b>${scr.iPerm.toFixed(3)} кА</b> ${scr.ok ? '≥' : '<'} ${faultLabelHtml} = ${iScreenFaultKa.toFixed(3)} кА — <b style="color:${scr.ok ? '#13653B' : '#B42318'}">${scr.ok ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>
+    ${screenFaultKnown ? `<p class="formula">3) Проверка термической стойкости выбранного экрана:<br>I<sub>доп.экр</sub> = I<sub>экр.1с</sub> · K<sub>t</sub> = ${scr.i1s.toFixed(2)} · ${(1/Math.sqrt(h.screenTimeAuto ? h.t : h.screenTime)).toFixed(3)} = <b>${scr.iPerm.toFixed(3)} кА</b> ${scr.ok ? '≥' : '<'} ${faultLabelHtml} = ${iScreenFaultKa.toFixed(3)} кА — <b style="color:${scr.ok ? '#13653B' : '#B42318'}">${scr.ok ? 'условие выполняется' : 'НЕ ВЫПОЛНЯЕТСЯ'}</b>.</p>` : '<p class="formula">3) Термическая стойкость экрана не проверена: расчётный ток через экран не задан.</p>'}
 
     <h2>4. Выбор схемы заземления экранов (оценочная модель на основе методики М.В. Дмитриева)</h2>
     <p class="formula">1) Геометрические параметры кабеля (${core.sec}/${scr.sec} мм²):<br>Наружный диаметр:<br>d<sub>нар</sub> = ${fmt(geom.dOut,2)} мм.<br>Средний диаметр экрана (оценка):<br>d<sub>э</sub> = ${fmt(geom.dScr,2)} мм.<br>Расстояние между осями фаз:<br>S = ${fmt(sSpacing,2)} мм.</p>
