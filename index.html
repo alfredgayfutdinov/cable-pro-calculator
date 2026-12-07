@@ -437,7 +437,85 @@
             #app-content table { font-size:11px; }
             #app-content button { touch-action:manipulation; }
         }
-    </style>
+    
+        /* ===== DARK VIOLET CONTRAST PASS: readable text on accent surfaces ===== */
+        :root {
+            --dv-accent:#705B84;
+            --dv-accent-2:#C8B8D7;
+            --dv-accent-text:#F7F3FA;
+            --dv-control-muted:#D7D0DF;
+            --dv-border:#55505F;
+        }
+        html.dark .neon-btn,
+        html.dark [class~="bg-[#00f2fe]"],
+        html.dark [class^="bg-[#00f2fe]/"],
+        html.dark [class*=" bg-[#00f2fe]/"],
+        html.dark [class~="bg-[#8b5cf6]"],
+        html.dark [class^="bg-[#8b5cf6]/"],
+        html.dark [class*=" bg-[#8b5cf6]/"] {
+            color:var(--dv-accent-text) !important;
+        }
+        html.dark #hv-insulation,
+        html.dark #hv-voltage-select,
+        html.dark #hv-insulation + span,
+        html.dark #hv-voltage-select + span,
+        html.dark #hv-mat-pill-btn,
+        html.dark #hv-calc-ip-badge,
+        html.dark #hv-laying-pill-wrap select {
+            color:var(--dv-accent-text) !important;
+        }
+        html.dark #hv-insulation option,
+        html.dark #hv-voltage-select option,
+        html.dark #hv-laying-pill-wrap option,
+        html.dark select option {
+            background:#302E3B !important;
+            color:#F1EDF5 !important;
+        }
+        html.dark #hv-mat-pill-btn {
+            background:#705B84 !important;
+            border:1px solid #8E79A2 !important;
+            text-shadow:none !important;
+        }
+        html.dark #hv-calc-ip-badge {
+            background:#51445F !important;
+            border-color:#766486 !important;
+        }
+        html.dark #view-hv [class~="text-[#00f2fe]"],
+        html.dark #view-hv [class~="text-[#a855f7]"],
+        html.dark #view-hv [class~="text-[#c084fc]"],
+        html.dark #view-hv [class~="text-[#d8b4fe]"] {
+            color:#C8B8D7 !important;
+        }
+        html.dark #view-hv .relative.flex.items-center:has(> #hv-insulation),
+        html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) {
+            background:#51445F !important;
+            border-color:#766486 !important;
+        }
+        html.dark #view-hv .relative.flex.items-center:has(> #hv-insulation) > span,
+        html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span {
+            color:#F7F3FA !important;
+        }
+        html.dark #view-hv button,
+        html.dark #view-lv button,
+        html.dark #view-vli button {
+            text-shadow:none !important;
+        }
+        html.dark #view-hv .pill-control,
+        html.dark #view-lv .pill-control,
+        html.dark #view-vli .pill-control {
+            color:#E8E5ED !important;
+        }
+        html.dark #view-hv label,
+        html.dark #view-lv label,
+        html.dark #view-vli label {
+            color:#D7D0DF;
+        }
+        html.dark #view-hv .glass-panel,
+        html.dark #view-lv .glass-panel,
+        html.dark #view-vli .glass-panel {
+            color:#E8E5ED;
+        }
+</style>
 </head>
 <body class="w-full h-[100dvh] flex justify-center items-start lg:items-center lg:py-4 lg:px-6 bg-[#07060e] lg:bg-[#040308] text-slate-100 select-none overflow-hidden">
 
