@@ -1563,11 +1563,16 @@
         function getCableGeometry(coreSec, screenSec, overrides={}) {
             const c=HKA[coreSec], cat=HKA_GROUNDING_GEOM_10KV[coreSec];
             if(!c || !cat) return {dOut:0,dScr:0,estimated:true,source:'Нет строки в справочнике ХКА'};
-            const sheathMm = cat.dOut <= 40 ? 2.5 : cat.dOut <= 50 ? 2.7 : 2.9;
             const layers = HKA_GROUNDING_LAYER_10KV;
             const baseDOut = cat.dOut;
-            // По определению Дмитриева: dэ = d - 2·Δоб, где Δоб — толщина наружной оболочки.
-            // Толщину металлического экрана повторно не вычитаем.
+            // ХКА задаёт толщину оболочки по диаметру кабеля под оболочкой.
+            // Определяем её итерационно, а не по готовому наружному диаметру.
+            let sheathMm = 2.5;
+            for(let n=0;n<4;n++){
+                const underSheathD = baseDOut-2*sheathMm;
+                sheathMm = underSheathD<=40 ? 2.5 : underSheathD<=50 ? 2.7 : underSheathD<=60 ? 2.9 : 3.5;
+            }
+            // По Дмитриеву: dэ = d - 2·Δоб; металлический экран повторно не вычитается.
             const baseDScr = baseDOut - 2*sheathMm;
             // При увеличении сечения экрана учитываем изменение радиального габарита
             // условного пучка проволок; оценка применяется только к геометрии, не к R экрана.
@@ -1661,6 +1666,7 @@
             const uSingleEnd3phFault=uSymPer1000==null?null:uSymPer1000*(Math.max(0,+h.ikz||0))*(h.len/1000);
             if(!curve) warnings.push('Сечение экрана отсутствует на рис. 3 Дмитриева (диапазон 25–240 мм²); ток экрана не рассчитан.');
             warnings.push('Кривые рис. 3 и 4 оцифрованы вручную; значения ориентировочные, требуется сверка по оригиналу/авторским расчётным данным.');
+            warnings.push('Для оценки потерь используется заданный рабочий ток как приближение среднегодового тока Iж; для проектной оценки требуется среднегодовой график нагрузки.');
             return {
                 method:'Дмитриев М.В., Энергоэксперт №6, 2016, формулы (1)–(6), рис. 3–4',
                 geometry:{sMm:s,dEMm:dE,sOverDE:ratio},
