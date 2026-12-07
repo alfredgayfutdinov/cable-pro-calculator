@@ -515,6 +515,50 @@
         html.dark #view-vli .glass-panel {
             color:#E8E5ED;
         }
+
+        /* ===== TYPOGRAPHY & DIAGRAM SCALE REFINEMENT ===== */
+        @media (min-width:1024px) {
+            /* Читаемая типографика для широких экранов */
+            #app-content { font-size:14px; line-height:1.45; }
+            #app-content [class*="text-[9px]"] { font-size:11px !important; line-height:1.35 !important; }
+            #app-content [class*="text-[10px]"] { font-size:12px !important; line-height:1.4 !important; }
+            #app-content [class*="text-[11px]"] { font-size:13px !important; line-height:1.4 !important; }
+            #app-content [class~="text-xs"] { font-size:13px !important; line-height:1.45 !important; }
+            #app-content [class~="text-sm"] { font-size:14px !important; }
+            #app-content label,#app-content .field-caption { font-size:13px; }
+            #app-content input,#app-content select,#app-content textarea { font-size:14px !important; }
+            #app-content .param-row-title { font-size:14px !important; line-height:1.4 !important; }
+            #app-content .field-unit { font-size:12px !important; }
+            /* Схемы заземления не должны растягиваться на всю ширину колонки */
+            #view-hv svg.view-grounding-scheme {
+                display:block;
+                width:min(100%, 820px) !important;
+                max-height:270px !important;
+                height:auto !important;
+                margin:0 auto !important;
+            }
+            #view-hv .grounding-scheme-visual {
+                padding:8px 12px !important;
+            }
+            #view-hv .grounding-scheme-visual > div:first-child {
+                font-size:12px !important;
+                gap:12px;
+            }
+        }
+        @media (min-width:1440px) {
+            #app-content [class*="text-[9px]"] { font-size:11.5px !important; }
+            #app-content [class*="text-[10px]"] { font-size:12.5px !important; }
+            #app-content [class*="text-[11px]"] { font-size:13.5px !important; }
+            #app-content [class~="text-xs"] { font-size:13.5px !important; }
+            #view-hv svg.view-grounding-scheme { width:min(100%, 860px) !important; max-height:282px !important; }
+        }
+        @media (max-width:1023px) {
+            #app-content [class*="text-[9px]"] { font-size:10px !important; }
+            #app-content [class*="text-[10px]"] { font-size:11px !important; }
+            #app-content [class*="text-[11px]"] { font-size:12px !important; }
+            #app-content [class~="text-xs"] { font-size:12px !important; }
+            #view-hv svg.view-grounding-scheme { width:min(100%, 680px) !important; max-height:230px !important; margin:0 auto !important; }
+        }
 </style>
 </head>
 <body class="w-full h-[100dvh] flex justify-center items-start lg:items-center lg:py-4 lg:px-6 bg-[#07060e] lg:bg-[#040308] text-slate-100 select-none overflow-hidden">
@@ -3129,12 +3173,12 @@
             }
 
             return `
-            <div class="bg-[#07060e]/90 border border-[#8b5cf6]/30 rounded-xl p-2 space-y-1 mt-1.5">
+            <div class="grounding-scheme-visual bg-[#07060e]/90 border border-[#8b5cf6]/30 rounded-xl p-2 space-y-1 mt-1.5">
                 <div class="flex items-center justify-between px-1">
                     <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">${headerLeft}</span>
                     <span class="text-[9px] font-mono text-[#a855f7]">${headerRight}</span>
                 </div>
-                <svg viewBox="0 0 440 146" class="w-full h-auto block select-none">
+                <svg viewBox="0 0 440 146" class="view-grounding-scheme w-full h-auto block select-none">
                     ${svgInner}
                 </svg>
             </div>`;
