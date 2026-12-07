@@ -977,15 +977,26 @@
                                         <span class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-[7px] text-slate-400">▼</span>
                                     </div>
                                 </div>
-                                <div id="hv-iozz-col" class="hidden grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
+                                <div id="hv-iozz-col" class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5">
                                     <div class="min-w-0">
-                                        <div class="text-xs font-semibold text-slate-100">Ток однофазного замыкания на землю</div>
-                                        <div class="text-[10px] text-slate-400">Iозз — ток через резистор</div>
+                                        <div class="text-xs font-semibold text-slate-100">Полный ток однофазного замыкания на землю</div>
+                                        <div class="text-[10px] text-slate-400">Iозз — необязательные данные, если известны</div>
                                     </div>
                                     <div class="flex items-center gap-2">
-                                        <input id="hv-iozz-val" type="number" step="50" min="10" value="300" oninput="runHvCalculation()"
+                                        <input id="hv-iozz-val" type="number" step="10" min="1" placeholder="Неизвестен" value="" oninput="runHvCalculation()"
                                             class="w-24 bg-transparent text-right font-mono text-[11px] font-bold text-[#a855f7] outline-none">
                                         <span class="text-[10px] text-slate-400">А</span>
+                                    </div>
+                                </div>
+                                <div id="hv-iozz-screen-col" class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-semibold text-slate-100">Расчётный ток через экран при ОЗЗ</div>
+                                        <div class="text-[10px] text-slate-400">Iэкр.ОЗЗ — вводить отдельно, если рассчитан</div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <input id="hv-iozz-screen-val" type="number" step="0.1" min="0.01" placeholder="Неизвестен" value="" oninput="runHvCalculation()"
+                                            class="w-24 bg-transparent text-right font-mono text-[11px] font-bold text-[#a855f7] outline-none">
+                                        <span class="text-[10px] text-slate-400">кА</span>
                                     </div>
                                 </div>
                             </div>
@@ -1082,7 +1093,7 @@
                       <label class="block"><input type="checkbox" id="hv-v17-n1" checked onchange="runHvCalculation()"> Проверять N−1</label>
                       <label class="block"><input type="checkbox" id="hv-v17-overload" onchange="runHvCalculation()"> Временная перегрузка 1,17 (только при обосновании длительности)</label>
                       <label class="block">Строительная длина, м <input id="hv-v17-drum" type="number" min="1" value="1200" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
-                      <label class="block"><span id="hv-screen-fault-label">Ток КЗ экрана, кА (авто; можно задать вручную)</span> <input id="hv-v17-fault" type="number" min="0.1" step="0.1" value="13.2" oninput="state.hv.screenFaultAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
+                      <label class="block"><span id="hv-screen-fault-label">Расчётный ток через экран при внешнем 3-фазном КЗ, кА</span> <input id="hv-v17-fault" type="number" min="0.01" step="0.1" placeholder="Не задан" value="" oninput="state.hv.screenFaultAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block">Время КЗ экрана, с (авто; можно задать вручную) <input id="hv-v17-time" type="number" min="0.05" step="0.1" value="1.5" oninput="state.hv.screenTimeAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <div class="mt-2 rounded-xl border border-slate-700/70 bg-slate-900/40 p-3 space-y-2">
                         <div class="text-xs font-bold text-slate-200">Геометрия кабелей — ХКА, АПвПг-10</div>
@@ -1747,12 +1758,12 @@
             ],
             hv: {
                 ins: 'XLPE', voltageKv: 10, mat: 'Al', lay: 'triangle', flatS: 100, par: 1,
-                k1: 1.0, k1Air: 1.0, k2: 1.0, k3: 1.0, k4: 0.9, checkN1:true, allowOverload:false, groupGap:100, drum:1200, screenFault:13.2, screenTime:1.5, screenFaultAuto:true, screenTimeAuto:true,
+                k1: 1.0, k1Air: 1.0, k2: 1.0, k3: 1.0, k4: 0.9, checkN1:true, allowOverload:false, groupGap:100, drum:1200, screenFault:null, screenFaultEarth:null, screenTime:1.5, screenFaultAuto:false, screenTimeAuto:true,
                 mode: 'P', val: 5000, len: 2400, cos: 0.93,
                 ikz: 15.24, t: 1.5, limit: 5.0,
                 screenTemp: 350,
                 neutralMode: 'isolated',
-                iozz: 300,
+                iozz: null,
                 tariff: 9.0, tmax: 4500, horizon: 10, transpCost: 2.5,
                 transpMode: 'auto',
                 transpSecs: [800, 800, 800],
@@ -2460,13 +2471,13 @@
             document.getElementById('hv-tkz-time').value = state.hv.t;
             document.getElementById('hv-screen-temp').value = String(state.hv.screenTemp || 350);
             document.getElementById('hv-neutral-mode').value = state.hv.neutralMode || 'isolated';
-            document.getElementById('hv-iozz-val').value = state.hv.iozz || 300;
+            document.getElementById('hv-iozz-val').value = state.hv.iozz ?? ''; document.getElementById('hv-iozz-screen-val').value = state.hv.screenFaultEarth ?? '';
             
             document.getElementById('hv-eco-tariff').value = state.hv.tariff;
             document.getElementById('hv-eco-tmax').value = state.hv.tmax || 4500;
             document.getElementById('hv-eco-cost').value = state.hv.transpCost;
 
-            for(const [id,key] of [['hv-v17-gap','groupGap'],['hv-v17-drum','drum'],['hv-v17-fault','screenFault'],['hv-v17-time','screenTime']]) document.getElementById(id).value=state.hv[key];
+            for(const [id,key] of [['hv-v17-gap','groupGap'],['hv-v17-drum','drum'],['hv-v17-time','screenTime']]) document.getElementById(id).value=state.hv[key]; document.getElementById('hv-v17-fault').value=state.hv.screenFault ?? '';
             document.getElementById('hv-v17-n1').checked=state.hv.checkN1!==false;
             document.getElementById('hv-v17-overload').checked=!!state.hv.allowOverload;
             updateHvUI();
@@ -2635,7 +2646,7 @@
             const iozzCol = document.getElementById('hv-iozz-col');
             if (nSelCol && iozzCol) {
                 nSelCol.className = 'grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-3 py-2';
-                iozzCol.classList.toggle('hidden', !isResistor);
+                iozzCol.classList.toggle('hidden', false); const iozzScreenCol=document.getElementById('hv-iozz-screen-col'); if(iozzScreenCol) iozzScreenCol.classList.toggle('hidden', false);
                 const screenFaultInput = document.getElementById('hv-v17-fault');
                 if (screenFaultInput) screenFaultInput.placeholder = isNeutralUnknown ? 'Введите ток экрана' : '';
             }
@@ -3154,9 +3165,9 @@
                 ['hv-cosphi','cos φ',0.3,1,''],
                 ['hv-ikz','Трёхфазный ток КЗ',0.1,100,'кА'],
                 ['hv-tkz-time','Время отключения КЗ',0.05,10,'с'],
-                ...(isXlpe ? [['hv-iozz-val','Ток ОЗЗ через резистор',1,10000,'А']] : []),
+                ...(isXlpe ? [['hv-iozz-val','Ток ОЗЗ',1,10000,'А'],['hv-iozz-screen-val','Ток через экран при ОЗЗ',0.01,100,'кА']] : []),
                 ['hv-flat-spacing','Шаг фаз при плоской прокладке',40,500,'мм'],
-                ...(isXlpe ? [['hv-v17-drum','Строительная длина',1,10000,'м'],['hv-v17-fault','Ток КЗ экрана',0.1,100,'кА'],['hv-v17-time','Время КЗ экрана',0.05,10,'с']] : []),
+                ...(isXlpe ? [['hv-v17-drum','Строительная длина',1,10000,'м'],['hv-v17-fault','Ток через экран при внешнем трёхфазном КЗ',0.01,100,'кА'],['hv-v17-time','Время КЗ экрана',0.05,10,'с']] : []),
                 ['hv-maxdrop','Допустимое падение напряжения',0.5,15,'%'],
                 ['hv-eco-tmax','Tмакс',100,8760,'ч/год']
             ];
@@ -3165,7 +3176,7 @@
                 if (!el) continue;
                 const raw = String(el.value ?? '').trim();
                 if (raw === '') {
-                    const fallbackValues = {'hv-length':'100 м','hv-load-val':'100 (кВт или А)','hv-cosphi':'0,93','hv-ikz':'15,24 кА','hv-tkz-time':'1,5 с','hv-iozz-val':'300 А','hv-flat-spacing':'100 мм','hv-v17-drum':'1200 м','hv-v17-fault':'13,2 кА (начальное расчётное значение)','hv-v17-time':'1,5 с (начальное значение)','hv-maxdrop':'5 %','hv-eco-tmax':'4500 ч/год'};
+                    const fallbackValues = {'hv-length':'100 м','hv-load-val':'100 (кВт или А)','hv-cosphi':'0,93','hv-ikz':'15,24 кА','hv-tkz-time':'1,5 с','hv-iozz-val':'не задан (ОЗЗ не проверяется)' , 'hv-iozz-screen-val':'не задан (ток через экран при ОЗЗ не проверяется)','hv-flat-spacing':'100 мм','hv-v17-drum':'1200 м','hv-v17-fault':'не задан (термическая проверка экрана при внешнем 3-фазном КЗ не выполнена)','hv-v17-time':'1,5 с (начальное значение)','hv-maxdrop':'5 %','hv-eco-tmax':'4500 ч/год'};
                     warnings.push(`${label}: поле пустое; вместо него используется резервное значение программы ${fallbackValues[id] || ''}. Уточните исходные данные.`);
                     el.classList.add('border','border-amber-400');
                     continue;
@@ -3213,7 +3224,7 @@
             h.allowOverload=document.getElementById('hv-v17-overload').checked;
             h.groupGap=+document.getElementById('hv-v17-gap').value;
             h.drum=Math.max(1,+document.getElementById('hv-v17-drum').value||1200);
-            h.screenFault=Math.max(0.1,+document.getElementById('hv-v17-fault').value||13.2);
+            h.screenFault=String(document.getElementById('hv-v17-fault').value).trim()===''?null:Number(document.getElementById('hv-v17-fault').value); h.screenFaultEarth=String(document.getElementById('hv-iozz-screen-val').value).trim()===''?null:Number(document.getElementById('hv-iozz-screen-val').value);
             h.screenTime=Math.max(0.05,+document.getElementById('hv-v17-time').value||1.5);
             h.k1 = +document.getElementById('hv-k1').value || 1;
             h.k1Air = +document.getElementById('hv-k1-air').value || 1;
@@ -3224,7 +3235,7 @@
             h.t = Math.max(0.05, +document.getElementById('hv-tkz-time').value || 1.5);
             h.screenTemp = +document.getElementById('hv-screen-temp').value || 350;
             h.neutralMode = document.getElementById('hv-neutral-mode').value || 'isolated';
-            h.iozz = Math.max(1, +document.getElementById('hv-iozz-val').value || 300);
+            h.iozz=String(document.getElementById('hv-iozz-val').value).trim()===''?null:Number(document.getElementById('hv-iozz-val').value);
             
             h.tariff = Math.max(0, Number(document.getElementById('hv-eco-tariff').value));
             h.tmax = Math.min(8760, Math.max(100, +document.getElementById('hv-eco-tmax').value || 4500));
