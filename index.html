@@ -3186,8 +3186,23 @@
                 {id:'single',checks:schemeChecks(1,[check('Макс. напряжение экрана',maxNormalV,50,'В',pass50V,1),check('Напряжение при внешнем КЗ',uKzInducedKv,5,'кВ',pass5kV,3)])},
                 {id:'transp',checks:schemeChecks(kiTranspFactor,[check('Макс. напряжение в узле',maxNodeV,50,'В',passNode50V,1),check('Напряжение в узле при внешнем КЗ',uKzNodeKv,5,'кВ',passNode5kV,3)]),invalid:transpError}
             ];
-            options.forEach(o=>{o.ok=baseOk && !o.invalid && o.checks.every(c=>c.ok);o.name=names[o.id];});
-            // Экономический выбор среди технически допустимых схем.
+            // Техническая допустимость определяется независимо от экономической оценки.
+            const thermalDataComplete = !hasScreen || (iScreenFault3phKa!==null && iScreenFaultEarthKa!==null && iozzKnown);
+            const geometryConfirmed = !hasScreen || (!!groundingGeometry?.manual?.dOut && !!groundingGeometry?.manual?.dScr && !!groundingGeometry?.manual?.centerSpacing);
+            const commonTechnicalGaps = [];
+            if (hasScreen && !thermalDataComplete) commonTechnicalGaps.push('не заданы токи через экран при внешнем трёхфазном КЗ и/или ОЗЗ');
+            if (hasScreen && !geometryConfirmed) commonTechnicalGaps.push('геометрические параметры кабеля/раскладки требуют подтверждения');
+            if (hasScreen && h.lay!=='triangle') commonTechnicalGaps.push('пофазная модель плоской прокладки требует уточнения');
+            if (hasScreen && h.par>1) commonTechnicalGaps.push('не подтверждено взаимное влияние параллельных цепей');
+            options.forEach(o=>{
+                o.ok=baseOk && !o.invalid && o.checks.every(c=>c.ok);
+                o.name=names[o.id];
+                o.technicalReasons=[...commonTechnicalGaps];
+                if ((o.id==='single'||o.id==='transp') && !h.opnVerified) o.technicalReasons.push('не выполнен отдельный выбор ОПН и проверка изоляции экранов/муфт');
+                if (o.id==='transp' && nCycles>1) o.technicalReasons.push('требует подтверждения схема соединения промежуточных узлов транспозиции');
+                o.technicalStatus=!o.ok?'fail':o.technicalReasons.length?'preliminary':'confirmed';
+            });
+            // Экономика считается для справки по всем вариантам, но не определяет их технический статус.
             // Расчётный ток используется как приближение среднегодового тока при отсутствии графика нагрузки.
             const economicHorizon = Math.max(1, Number(h.horizon) || 10);
             const annualScreenCost = watts => Math.max(0, watts / 1000 * tauCalc * h.tariff * h.par);
@@ -3199,7 +3214,7 @@
                 paybackYears:v.id==='solid'?0:(annualScreenCost(pScreenSolidWatts)-v.annualLossRub)>0
                     ?v.capitalRub/(annualScreenCost(pScreenSolidWatts)-v.annualLossRub):Infinity}));
             options.forEach(o=>{o.economics=economicOptions.find(e=>e.id===o.id);});
-            const selected = h.ins==='XLPE' ? options.filter(o=>o.ok).sort((a,b)=>a.economics.lifecycleCostRub-b.economics.lifecycleCostRub)[0] || null : null;
+            const selected = h.ins==='XLPE' ? options.filter(o=>o.technicalStatus!=='fail').sort((a,b)=>a.economics.lifecycleCostRub-b.economics.lifecycleCostRub)[0] || null : null;
             const chosenScheme = h.ins!=='XLPE'?'paper':selected?.id||'none';
             const schemeOk = h.ins!=='XLPE'||!!selected;
             const finalOk = baseOk && schemeOk;
@@ -3213,12 +3228,18 @@
             if(chosenScheme==='transp' && nCycles>1) warnings.push('Расчёт нескольких циклов выполнен по суммарным длинам фазовых позиций при повторении последовательности транспозиции A→B→C в каждом цикле; отдельное заземление экранов в промежуточных узлах и иная схема соединения циклов требуют отдельной модели.');
             if(chosenScheme==='single'||chosenScheme==='transp') warnings.push('Необходим отдельный выбор ОПН и проверка изоляции экранов и муфт.');
             if(h.ins==='XLPE') warnings.push('Экономический выбор: расчётный рабочий ток принят как приближение среднегодового тока нагрузки; при наличии графика нагрузки следует уточнить годовые потери.');
-            const resultStatus = (h.ins==='XLPE' && (!screenFaultKnown || !screenThermalComplete || !iozzKnown)) ? 'warning' : !finalOk?'fail':warnings.length?'warning':'ok';
+            const resultStatus = h.ins==='XLPE' ? (!selected?'fail':selected.technicalStatus==='preliminary'?'warning':selected.technicalStatus==='fail'?'fail':'ok') : !finalOk?'fail':warnings.length?'warning':'ok';
             const selectedEconomics = economicOptions.find(v=>v.id===chosenScheme);
             const reason = chosenScheme==='solid'?'Двухстороннее заземление имеет минимальные приведённые затраты за принятый срок оценки.':chosenScheme==='single'?'Одностороннее заземление с ОПН имеет минимальные приведённые затраты среди технически допустимых вариантов.':chosenScheme==='transp'?'Транспозиция имеет минимальные приведённые затраты среди технически допустимых вариантов.':'';
             const economicConclusion = selectedEconomics ? ' Приведённые затраты выбранной схемы за '+economicHorizon+' лет: '+selectedEconomics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽.' : '';
             const failedDetails = options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
-            const recommendation = (h.ins==='XLPE' && !screenFaultKnown) ? 'Подбор жилы и предварительное сравнение схем выполнены. Подтвердить термическую стойкость и сечение экрана нельзя: задайте ток, фактически протекающий через экран при внешнем трёхфазном КЗ; при известном ОЗЗ дополнительно задайте ток через экран при ОЗЗ. ' + warnings.join(' ') : !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+economicConclusion+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
+            const selectedTechnicalStatus = selected?.technicalStatus || 'fail';
+            const selectedTechnicalLabel = selectedTechnicalStatus==='confirmed'?'подтверждена':selectedTechnicalStatus==='preliminary'?'предварительная':'не проходит проверку';
+            const recommendation = h.ins==='XLPE'
+                ? (selected
+                    ? 'Экономически предпочтительный вариант: '+names[chosenScheme]+'. Технический статус: '+selectedTechnicalLabel+'. '+(selectedTechnicalStatus==='preliminary'?'Техническое подтверждение не завершено: '+selected.technicalReasons.join('; ')+'. ':'')+reason+economicConclusion+' Экономическая выгода не является подтверждением технической допустимости.'
+                    : 'Ни одна схема не прошла обязательные технические проверки. Экономическое ранжирование не может служить основанием для выбора. '+failedDetails)
+                : (!finalOk?'Не пройдены проверки: '+failures.join(', '):'Трёхжильный кабель проходит выполненные проверки жилы.');
             return { economicOptions, economicHorizon, allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, screenThermalComplete, screenSelectionSource, catalogScreenSec, catalogScreenOk, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
         }
 
@@ -3364,7 +3385,9 @@
             const schemeBadgeCls = resultStatus==='fail'?'bg-rose-500/20 text-rose-300 border-rose-400/40':resultStatus==='warning'?'bg-amber-500/15 text-amber-300 border-amber-400/35':'bg-emerald-500/15 text-emerald-300 border-emerald-400/35';
             const schemeTitle = names[chosenScheme];
             const renderCheck = c => `<div class="flex justify-between gap-2 text-[11px]"><span class="text-slate-300">${c.name}</span><strong class="${c.ok?'text-emerald-400':'text-rose-400'} text-right">${c.actual.toFixed(c.digits)} ${c.ok?'≤':'>'} ${c.limit.toFixed(c.digits)} ${c.unit} ${c.ok?'✓':'✕'}</strong></div>`;
-            const schemeRecHtml = `<div class="space-y-2"><div class="text-[11px] text-slate-300">${finalOk?reason:'Расчётные проверки не пройдены: см. конкретные превышения ниже.'}</div>${(selected?.checks||options[0].checks).map(renderCheck).join('')}${h.par===1||h.checkN1===false?'<div class="text-[10px] text-slate-400">N−1: не применяется.</div>':''}${warnings.length?`<div class="text-[11px] text-amber-300 border border-amber-400/35 rounded-xl p-2.5">${warnings.map(w=>'<div>• '+w+'</div>').join('')}</div>`:''}<div class="space-y-1">${options.map(o=>`<div class="border rounded-xl p-2 ${o.ok?'border-emerald-500/30':'border-rose-500/30'}"><div class="flex justify-between gap-2 text-[11px]"><strong>${o.name}</strong><span class="${o.ok?'text-emerald-400':'text-rose-400'}">${o.id===chosenScheme?'Предпочтительный вариант':o.ok?'Проверки пройдены':'Не проходит'}</span></div>${o.invalid?'<div class="text-rose-300 text-[10px]">'+o.invalid+'</div>':''}${o.checks.filter(c=>!c.ok).map(renderCheck).join('')}${o.id==='transp'&&o.ok?'<div class="text-[10px] text-slate-400">Условная окупаемость: '+paybackStr+'</div>':''}</div>`).join('')}</div></div>`;
+            const technicalLabel = status => status==='confirmed'?'Подтверждена':status==='preliminary'?'Предварительная':'Не проходит проверку';
+            const technicalClass = status => status==='confirmed'?'text-emerald-400':status==='preliminary'?'text-amber-300':'text-rose-400';
+            const schemeRecHtml = `<div class="space-y-2"><div class="text-[11px] text-slate-300">${selected?'Экономически предпочтительный вариант: '+reason:'Нет схем, прошедших обязательные проверки.'}</div>${(selected?.checks||options[0].checks).map(renderCheck).join('')}${h.par===1||h.checkN1===false?'<div class="text-[10px] text-slate-400">N−1: не применяется.</div>':''}${warnings.length?`<div class="text-[11px] text-amber-300 border border-amber-400/35 rounded-xl p-2.5">${warnings.map(w=>'<div>• '+w+'</div>').join('')}</div>`:''}<div class="space-y-1">${options.map(o=>`<div class="border rounded-xl p-2 ${o.technicalStatus==='confirmed'?'border-emerald-500/30':o.technicalStatus==='preliminary'?'border-amber-500/30':'border-rose-500/30'}"><div class="flex justify-between gap-2 text-[11px]"><strong>${o.name}</strong><span class="${technicalClass(o.technicalStatus)}">${technicalLabel(o.technicalStatus)}</span></div><div class="text-[10px] text-slate-300 mt-1">Приведённые затраты: ${o.economics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})} ₽ ${o.id===chosenScheme?'· экономически предпочтительный':''}</div>${o.technicalReasons.length?'<div class="text-amber-300 text-[10px] mt-1">'+o.technicalReasons.map(x=>'• '+x).join('<br>')+'</div>':''}${o.invalid?'<div class="text-rose-300 text-[10px]">'+o.invalid+'</div>':''}${o.checks.filter(c=>!c.ok).map(renderCheck).join('')}${o.id==='transp'&&o.ok?'<div class="text-[10px] text-slate-400">Условная окупаемость: '+paybackStr+'</div>':''}</div>`).join('')}</div><div class="text-[10px] text-slate-400">Экономическое ранжирование не подтверждает техническую допустимость схемы.</div></div>`;
 
             const getCoreFailReason = (x) => {
                 if (!x.okI) return 'Ток > Iдоп';
