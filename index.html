@@ -3194,6 +3194,7 @@
             if (hasScreen && !geometryConfirmed) commonTechnicalGaps.push('геометрические параметры кабеля/раскладки требуют подтверждения');
             if (hasScreen && h.lay!=='triangle') commonTechnicalGaps.push('пофазная модель плоской прокладки требует уточнения');
             if (hasScreen && h.par>1) commonTechnicalGaps.push('не подтверждено взаимное влияние параллельных цепей');
+            if (hasScreen && scr.sec!==catalogScreenSec) commonTechnicalGaps.push('сечение экрана отличается от каталожного и требует подтверждения изготовителем');
             options.forEach(o=>{
                 o.ok=baseOk && !o.invalid && o.checks.every(c=>c.ok);
                 o.name=names[o.id];
