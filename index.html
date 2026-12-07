@@ -3006,9 +3006,25 @@
                 return { sec: s, i1s, iPerm, ok: screenFaultKnown ? iPerm >= iScreenFaultKa : null };
             }) : [];
             const noScreen = {sec:0,i1s:0,iPerm:0,ok:true};
-            const recScr = hasScreen && screenFaultKnown ? (allScreens.find(x => x.ok && x.sec >= (HKA[core.sec]?.screen || 16)) || null) : null;
-            const autoScr = hasScreen ? ((h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[0]) : noScreen;
-            const scr = hasScreen ? ((h.groundingScreen && allScreens.find(x => x.sec === h.groundingScreen)) || autoScr) : noScreen;
+            // Этап 1: исходный экран — каталожный для выбранной жилы.
+            // Этап 2: если известны фактические токи через экран, увеличиваем сечение
+            // до минимального каталожного, проходящего термическую проверку.
+            const catalogScreenSec = hasScreen ? (HKA[core.sec]?.screen || 25) : 0;
+            const catalogScreen = hasScreen ? (allScreens.find(x => x.sec === catalogScreenSec) || allScreens[0]) : noScreen;
+            const recScr = hasScreen && screenFaultKnown
+                ? (allScreens.find(x => x.ok && x.sec >= catalogScreenSec) || null)
+                : catalogScreen;
+            const autoScr = hasScreen
+                ? ((h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[allScreens.length-1] || catalogScreen)
+                : noScreen;
+            const scr = hasScreen
+                ? ((h.groundingScreen && allScreens.find(x => x.sec === h.groundingScreen)) || autoScr)
+                : noScreen;
+            const screenSelectionSource = !hasScreen ? 'не применяется'
+                : h.groundingScreen ? 'зафиксировано для расчёта схемы'
+                : h.selectedScreen ? 'ручной выбор'
+                : screenFaultKnown ? (recScr ? 'автоматически по термической стойкости' : 'максимальное доступное — проверка не пройдена')
+                : 'каталожное сечение; токи через экран не заданы';
 
             const groundingGeometry = hasScreen ? calcHvGroundingGeometry(h, core, scr.sec) : null;
             const geom = hasScreen ? groundingGeometry.geom : {dOut:0,dScr:0};
@@ -3126,8 +3142,13 @@
             const screenCheckKnown = h.ins !== 'XLPE' || screenFaultKnown;
             const dmitrievGrounding = hasScreen ? calcDmitriev2016Grounding(h, core, scr, groundingGeometry, iOneCable) : null;
             const geometryOk = h.ins !== 'XLPE' || !!groundingGeometry?.valid;
-            const baseOk = core.okAll && (h.ins !== 'XLPE' || (screenCheckKnown && scr.ok === true && geometryOk));
-            const failures = [!core.okI && 'нагрев жилы', !core.okEmerg && 'послеаварийный режим', !core.okU && 'потеря напряжения', !core.okCoreKz && 'термическая стойкость жилы', h.ins === 'XLPE' && screenCheckKnown && scr.ok !== true && 'термическая стойкость экрана', h.ins === 'XLPE' && !geometryOk && 'геометрия кабелей (пересечение)'].filter(Boolean);
+            const catalogScreenOk = !hasScreen || scr.sec >= catalogScreenSec;
+            // Неизвестный аварийный ток не делает расчёт схемы невозможным:
+            // сравнение схем выполняется на каталожном экране, но итог остаётся условным.
+            // Если ток известен и экран не проходит, базовая допустимость блокируется.
+            const screenThermalOkOrUnknown = !hasScreen || !screenFaultKnown || scr.ok === true;
+            const baseOk = core.okAll && (h.ins !== 'XLPE' || (screenThermalOkOrUnknown && geometryOk && catalogScreenOk));
+            const failures = [!core.okI && 'нагрев жилы', !core.okEmerg && 'послеаварийный режим', !core.okU && 'потеря напряжения', !core.okCoreKz && 'термическая стойкость жилы', h.ins === 'XLPE' && screenCheckKnown && scr.ok !== true && 'термическая стойкость экрана', h.ins === 'XLPE' && !geometryOk && 'геометрия кабелей (пересечение)', h.ins === 'XLPE' && !catalogScreenOk && 'сечение экрана ниже каталожного для выбранной жилы'].filter(Boolean);
             // v1.7.1: numerical eligibility is separate from engineering uncertainty.
             const maxNormalV = Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0);
             const maxNodeV = maxOperatingNodeV;
@@ -3150,7 +3171,7 @@
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
             if(h.ins==='XLPE' && !screenFaultKnown) warnings.push('Не заданы расчётные токи через экран при внешнем трёхфазном КЗ и/или ОЗЗ. Ток жилы и полный ток ОЗЗ не подставляются вместо тока экрана; термическая стойкость экрана и автоматический подбор его сечения не подтверждены.');
             if(h.ins==='XLPE' && !screenThermalComplete) warnings.push(!iScreenFault3phKa ? 'Не задан ток, фактически протекающий через экран при внешнем трёхфазном КЗ.' : !iozzKnown ? 'Ток ОЗЗ не задан. Проверка термической стойкости экрана при ОЗЗ пропущена; выбор схемы предварительный.' : 'Ток ОЗЗ задан, но ток, фактически протекающий через экран при ОЗЗ, не задан. Проверка термической стойкости экрана при ОЗЗ пропущена.');
-            if(h.ins==='XLPE' && scr.sec!==HKA[core.sec]?.screen) warnings.push('Увеличенный или нестандартный экран '+scr.sec+' мм²: уточнить геометрию и допустимый ток по данным изготовителя (базовый экран '+(HKA[core.sec]?.screen||'—')+' мм²).');
+            if(h.ins==='XLPE' && scr.sec!==catalogScreenSec) warnings.push((scr.sec<catalogScreenSec?'Сечение экрана ниже':'Увеличенное относительно')+' каталожного значения: выбрано '+scr.sec+' мм², базовое каталожное сечение для жилы '+core.sec+' мм² — '+catalogScreenSec+' мм². Требуется подтверждение конструкции по документации изготовителя.');
             if(h.ins==='XLPE' && groundingGeometry && !groundingGeometry.valid) warnings.push(...groundingGeometry.warnings);
             if(h.ins==='XLPE' && h.lay!=='triangle') warnings.push('Уточнить пофазный расчёт при плоской прокладке.');
             if(h.ins==='XLPE' && h.par>1) warnings.push('Уточнить взаимное влияние параллельных цепей.');
@@ -3160,7 +3181,7 @@
             const reason = chosenScheme==='solid'?'Предпочтение простейшей схеме: расчётный ток проходит; дополнительные устройства транспозиции не требуются по выполненным проверкам. Полное экономическое сравнение не выполнено.':chosenScheme==='single'?'Двухсторонняя схема не проходит выполненные проверки; односторонняя проходит.':chosenScheme==='transp'?'Две более простые схемы не проходят; транспозиция проходит выполненные проверки.':'';
             const failedDetails = options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
             const recommendation = (h.ins==='XLPE' && !screenFaultKnown) ? 'Подбор жилы и предварительное сравнение схем выполнены. Подтвердить термическую стойкость и сечение экрана нельзя: задайте ток, фактически протекающий через экран при внешнем трёхфазном КЗ; при известном ОЗЗ дополнительно задайте ток через экран при ОЗЗ. ' + warnings.join(' ') : !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
-            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, screenThermalComplete, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
+            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, screenThermalComplete, screenSelectionSource, catalogScreenSec, catalogScreenOk, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
         }
 
         function getHvInputAuditWarnings() {
@@ -3267,7 +3288,7 @@
             const { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, dmitrievGrounding, isResistorNeutral, screenFaultKnown, screenThermalComplete, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = model;
             const screenTime = h.ins === 'XLPE' ? (h.screenTimeAuto ? h.t : h.screenTime) : 1;
             const activeCore = autoCore, activeScr = autoScr, gndCore = core, gndScr = scr;
-            const recCoreIdx = allCores.findIndex(x => x.okAll), recScrIdx = allScreens.findIndex(x => x.ok);
+            const recCoreIdx = allCores.findIndex(x => x.okAll), recScrIdx = hasScreen ? (screenFaultKnown ? allScreens.findIndex(x => x.ok && x.sec >= catalogScreenSec) : allScreens.findIndex(x => x.sec === catalogScreenSec)) : -1;
             const tauBadge = document.getElementById('hv-eco-tau-badge');
             if (tauBadge) tauBadge.textContent = `τ = ${tauCalc.toFixed(0)} ч/год`;
             document.getElementById('hv-k-total-badge').textContent = `K:${activeCore.kTotal.toFixed(3)}`;
@@ -3898,7 +3919,7 @@
                 ['Потеря напряжения', `${fmt(core.dPct,3)} / ${fmt(h.limit,2)} %`, status(core.okU)],
                 ['Термическая стойкость жилы', `${fmt(h.ikz,3)} / ${fmt(core.iCorePerm,3)} кА`, status(core.okCoreKz)],
                 ...(isXlpe ? [
-                    ['Термическая стойкость экрана (по заданным токам)', screenFaultKnown ? `${fmt(iScreenFaultKa,3)} / ${fmt(scr.iPerm,3)} кА` : 'Ток через экран не задан', screenFaultKnown ? status(scr.ok) : 'Не проверено'],['Полнота проверки аварийных режимов экрана',screenThermalComplete?'3-фазное КЗ и ОЗЗ проверены':(!iozzKnown?'ОЗЗ не задано':'Не все токи через экран заданы'),screenThermalComplete?'Проверено':'Условно'],
+                    ['Каталожное сечение экрана', `${catalogScreenSec} мм²`, scr.sec>=catalogScreenSec?'Не ниже каталожного':'Ниже каталожного — не допускается'],['Выбранное сечение экрана',`${scr.sec} мм² (${screenSelectionSource})`,status(catalogScreenOk)],['Термическая стойкость экрана (по заданным токам)', screenFaultKnown ? `${fmt(iScreenFaultKa,3)} / ${fmt(scr.iPerm,3)} кА` : 'Ток через экран не задан', screenFaultKnown ? status(scr.ok) : 'Не проверено'],['Полнота проверки аварийных режимов экрана',screenThermalComplete?'3-фазное КЗ и ОЗЗ проверены':(!iozzKnown?'ОЗЗ не задано':'Не все токи через экран заданы'),screenThermalComplete?'Проверено':'Условно'],
                     ...((chosenScheme==='single'||summaryTransp)?[['Наведённое напряжение'+(summaryTransp?' в узле':''), `${fmt(summaryTransp?maxNodeV:maxNormalV,2)} / 50 В`, status(summaryTransp?passNode50V:pass50V)],['Напряжение при КЗ'+(summaryTransp?' в узле':''), `${fmt(summaryTransp?uKzNodeKv:uKzInducedKv,3)} / 5 кВ`, status(summaryTransp?passNode5kV:pass5kV)]]:[])
                 ] : [])
             ];
