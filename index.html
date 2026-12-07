@@ -3045,8 +3045,8 @@
             const nSections = secs.length;
             const nCycles = Math.max(1, Math.round(nSections / 3));
             const maxSecLenM = Math.max(...secs);
-            const uNodeV = iOneCable * (maxSecLenM / 1000) * xm;
-            const uKzNodeKv = ikz3OneCableKa * (maxSecLenM / 1000) * xm;
+            let uNodeV = 0;
+            let uKzNodeKv = 0;
 
             let sumL1 = 0, sumL2 = 0, sumL3 = 0;
             secs.forEach((L, idx) => {
@@ -3055,19 +3055,38 @@
                 else sumL3 += L;
             });
             const sumTotal = sumL1 + sumL2 + sumL3;
-            const cycleUnbalance = Array.from({length:nCycles},(_,i)=>{const [a,b,c]=secs.slice(i*3,i*3+3); const l=a+b+c; const e=Math.hypot(a-b,b-c,c-a)/Math.sqrt(2); return {l,e,ratio:e/l};});
-            const worstRatio=Math.max(0,...cycleUnbalance.map(c=>c.ratio));
-            const lUnbalM = isManualTransp ? worstRatio*sumTotal : 0;
-            const unbalPct = sumTotal > 0 ? (lUnbalM / sumTotal) * 100 : 0;
-
-            const iScreenTranspRatio = hasScreen && isManualTransp && sumTotal > 0 ? iScreenRatio * (lUnbalM / sumTotal) : 0;
-            const dpTranspRatio = hasScreen && isManualTransp ? (rScreenOhmKm / rCoreOhmKm) * Math.pow(iScreenTranspRatio, 2) : 0;
+            // Дмитриев, гл. 7: комплексный коэффициент транспозиции (7.2).
+            const phaseCoeff = [{re:1,im:0},{re:-0.5,im:-Math.sqrt(3)/2},{re:-0.5,im:Math.sqrt(3)/2}];
+            const ktRe = sumTotal>0 ? (sumL1-0.5*sumL2-0.5*sumL3)/sumTotal : 0;
+            const ktIm = sumTotal>0 ? (Math.sqrt(3)/2*(sumL3-sumL2))/sumTotal : 0;
+            const ktMagnitude = Math.hypot(ktRe,ktIm);
+            const lUnbalM = ktMagnitude*sumTotal;
+            const unbalPct = ktMagnitude*100;
+            const iScreenTranspRatio = hasScreen ? iScreenRatio*ktMagnitude : 0;
+            const dpTranspRatio = hasScreen ? dpLossRatio*ktMagnitude*ktMagnitude : 0;
             const kiTranspFactor = hasScreen ? Math.min(1,Math.sqrt((1+lambdaBase)/(1+dpTranspRatio))) : 1;
             const iDopTransp = core.iDopFact * kiTranspFactor;
 
-            const passNode50V = !hasScreen || Math.max(iOneCable,iDopOneCable,h.par>1&&h.checkN1!==false?core.cur/(h.par-1):0)*maxSecLenM/1000*xm <= 50.0;
-            const passNode5kV = !hasScreen || uKzNodeKv <= 5.0;
-            const passTranspNodes = !transpError && passNode50V && passNode5kV && maxSecLenM <= (h.drum || 1200);
+            // Напряжение в узлах — накопленная сумма комплексных падений на участках, (7.5)–(7.6).
+            let cumRe=0, cumIm=0, maxNodeFactor=0;
+            const transpNodeVoltages=[];
+            secs.forEach((L,idx)=>{
+                const c=phaseCoeff[idx%3];
+                cumRe+=(c.re-ktRe)*L;
+                cumIm+=(c.im-ktIm)*L;
+                if(idx<secs.length-1){
+                    const nodeFactor=Math.hypot(cumRe,cumIm)/Math.max(sumTotal,1e-12);
+                    maxNodeFactor=Math.max(maxNodeFactor,nodeFactor);
+                    transpNodeVoltages.push({node:idx+1,afterSectionM:secs.slice(0,idx+1).reduce((a,v)=>a+v,0),factor:nodeFactor});
+                }
+            });
+            uNodeV=hasScreen?iOneCable*xm*lenKm*maxNodeFactor:0;
+            uKzNodeKv=hasScreen?ikz3OneCableKa*xm*lenKm*maxNodeFactor:0;
+            const maxOperatingNodeV=Math.max(iOneCable,iDopOneCable,h.par>1&&h.checkN1!==false?core.cur/(h.par-1):0)*xm*lenKm*maxNodeFactor;
+            const maxFaultNodeKv=ikz3OneCableKa*xm*lenKm*maxNodeFactor;
+            const passNode50V=!hasScreen||maxOperatingNodeV<=50.0;
+            const passNode5kV=!hasScreen||maxFaultNodeKv<=5.0;
+            const passTranspNodes=!transpError&&passNode50V&&passNode5kV&&maxSecLenM<=(h.drum||1200);
             const passTranspAll = passTranspNodes && (iDopTransp >= core.cur) && (h.par < 2 || h.checkN1 === false || core.iDopEmerg * kiTranspFactor >= core.cur);
 
             const tauCalc = Math.pow(0.124 + h.tmax / 10000, 2) * 8760;
@@ -3120,7 +3139,7 @@
             const reason = chosenScheme==='solid'?'Предпочтение простейшей схеме: расчётный ток проходит; дополнительные устройства транспозиции не требуются по выполненным проверкам. Полное экономическое сравнение не выполнено.':chosenScheme==='single'?'Двухсторонняя схема не проходит выполненные проверки; односторонняя проходит.':chosenScheme==='transp'?'Две более простые схемы не проходят; транспозиция проходит выполненные проверки.':'';
             const failedDetails = options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
             const recommendation = (h.ins==='XLPE' && !screenFaultKnown) ? 'Подбор жилы выполнен отдельно. Подтвердить термическую стойкость экрана нельзя: задайте расчётный ток, протекающий через экран, либо уточните режим нейтрали и исходные данные. ' + warnings.join(' ') : !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
-            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
+            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
         }
 
         function getHvInputAuditWarnings() {
@@ -4055,7 +4074,7 @@
     <p class="formula">6) Расчёт параметров транспозиции экранов (${isManualTransp ? 'неидеальная транспозиция, ручной ввод участков' : 'идеальная транспозиция, равные участки'}):<br>
     Число циклов транспозиции (на 1 цепь): <b>${nCycles}</b> (количество участков: ${nSections}; длины приведены в ведомости ниже).<br>
     Максимальное напряжение в узле транспозиции (на участке L<sub>max</sub> = ${maxSecLenM.toFixed(2)} м):<br>
-    U<sub>узла</sub> = I<sub>1</sub> · L<sub>max</sub> · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(3)} = <b>${uNodeV.toFixed(1)} В</b> <br>Проверка по максимальному току предусмотренных режимов: ${fmt(maxNodeV,1)} В ${passNode50V ? '≤' : '>'} 50 В — ${status(passNode50V)}.<br>
+    U<sub>узла,max</sub> по накопленным комплексным падениям = <b>${uNodeV.toFixed(1)} В</b>. Проверка по расчётным режимам: ${fmt(maxOperatingNodeV,1)} В ${passNode50V ? '≤' : '>'} 50 В — ${status(passNode50V)}.<br>
     U<sub>кз.узла</sub> = I<sub>кз1</sub><sup>(3)</sup> · L<sub>max</sub> · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(3)} = <b>${uKzNodeKv.toFixed(2)} кВ</b> <br>Проверка: ${fmt(uKzNodeKv)} кВ ${passNode5kV ? '≤' : '>'} 5,0 кВ — ${status(passNode5kV)}.</p>
     ${isManualTransp ? `
     <p class="formula">7) Оценка небаланса по наиболее неблагоприятному отдельному циклу:<br>max[√(a²+b²+c²−ab−bc−ac)/(a+b+c)] = <b>${unbalPct.toFixed(2)}%</b>.<br>Оценочный относительный остаточный ток = ${ (iScreenTranspRatio*100).toFixed(2)}%. Полный комплексный расчёт ещё не выполнен.<br>
