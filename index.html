@@ -929,10 +929,17 @@
                             </div>
         <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
                                 <div class="min-w-0">
-                                    <div class="text-xs font-semibold text-slate-100">Стоимость цикла транспозиции</div>
+                                    <div class="text-xs font-semibold text-slate-100">Стоимость одностороннего заземления с ОПН</div>
+                                    <div class="text-[10px] text-slate-400">Полный комплект для одной кабельной линии</div>
+                                </div>
+                                <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-eco-single-cost" type="number" min="0" step="1000" value="50000" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">₽</span></div>
+                            </div>
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-slate-100">Стоимость полного цикла транспозиции</div>
                                     <div class="text-[10px] text-slate-400">Затраты на один цикл для одной цепи</div>
                                 </div>
-                                <div class="flex items-center justify-end gap-2 translate-x-8"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-eco-cost" type="number" step="0.1" value="2.5" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">млн ₽</span></div>
+                                <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-eco-cost" type="number" step="0.1" value="1.8" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">млн ₽</span></div>
                             </div>
         <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
                                 <div class="min-w-0">
@@ -1764,7 +1771,7 @@
                 screenTemp: 350,
                 neutralMode: 'isolated',
                 iozz: null,
-                tariff: 9.0, tmax: 4500, horizon: 10, transpCost: 2.5,
+                tariff: 9.0, tmax: 4500, horizon: 10, singleEndCost: 50000, transpCost: 1.8,
                 transpMode: 'auto',
                 transpSecs: [800, 800, 800],
                 selectedCore: null, selectedScreen: null,
@@ -1813,6 +1820,8 @@
                     if (!state.hv.voltageKv) state.hv.voltageKv = 10;
                     // Миграция старых сохранённых состояний: экранные параметры больше не используют ноль как признак «авто».
                     if (!s.hv || typeof s.hv.screenFaultAuto !== 'boolean') state.hv.screenFaultAuto = !(Number(s.hv && s.hv.screenFault) > 0);
+                    if (!Number.isFinite(Number(s.hv && s.hv.singleEndCost))) state.hv.singleEndCost = 50000;
+                    // Не перезаписываем сохранённую пользователем стоимость транспозиции; 1,8 млн ₽ — только для новых состояний.
                     if (!s.hv || typeof s.hv.screenTimeAuto !== 'boolean') state.hv.screenTimeAuto = !(Number(s.hv && s.hv.screenTime) > 0);
                     if (!(Number(state.hv.screenFault) > 0)) state.hv.screenFault = 13.2;
                     if (!(Number(state.hv.screenTime) > 0)) state.hv.screenTime = Number(state.hv.t) > 0 ? Number(state.hv.t) : 1.5;
@@ -2475,7 +2484,8 @@
             
             document.getElementById('hv-eco-tariff').value = state.hv.tariff;
             document.getElementById('hv-eco-tmax').value = state.hv.tmax || 4500;
-            document.getElementById('hv-eco-cost').value = state.hv.transpCost;
+            document.getElementById('hv-eco-single-cost').value = state.hv.singleEndCost ?? 50000;
+            document.getElementById('hv-eco-cost').value = state.hv.transpCost ?? 1.8;
 
             for(const [id,key] of [['hv-v17-gap','groupGap'],['hv-v17-drum','drum'],['hv-v17-time','screenTime']]) document.getElementById(id).value=state.hv[key]; document.getElementById('hv-v17-fault').value=state.hv.screenFaultAuto ? '' : (state.hv.screenFault ?? ''); document.getElementById('hv-iozz-screen-val').value=state.hv.screenFaultEarth ?? '';
             document.getElementById('hv-v17-n1').checked=state.hv.checkN1!==false;
@@ -3164,8 +3174,19 @@
                 {id:'transp',checks:schemeChecks(kiTranspFactor,[check('Макс. напряжение в узле',maxNodeV,50,'В',passNode50V,1),check('Напряжение в узле при внешнем КЗ',uKzNodeKv,5,'кВ',passNode5kV,3)]),invalid:transpError}
             ];
             options.forEach(o=>{o.ok=baseOk && !o.invalid && o.checks.every(c=>c.ok);o.name=names[o.id];});
-            // Preference for simplicity, not a claim of minimum lifecycle cost.
-            const selected = h.ins==='XLPE' ? options.find(o=>o.ok) : null;
+            // Экономический выбор среди технически допустимых схем.
+            // Расчётный ток используется как приближение среднегодового тока при отсутствии графика нагрузки.
+            const economicHorizon = Math.max(1, Number(h.horizon) || 10);
+            const annualScreenCost = watts => Math.max(0, watts / 1000 * tauCalc * h.tariff * h.par);
+            const economicOptions = [
+                {id:'solid',capitalRub:0,annualLossRub:annualScreenCost(pScreenSolidWatts)},
+                {id:'single',capitalRub:h.singleEndCost,annualLossRub:0},
+                {id:'transp',capitalRub:nCycles*h.transpCost*1e6*h.par,annualLossRub:annualScreenCost(pScreenTranspWatts)}
+            ].map(v=>({...v,lifecycleCostRub:v.capitalRub+v.annualLossRub*economicHorizon,
+                paybackYears:v.id==='solid'?0:(annualScreenCost(pScreenSolidWatts)-v.annualLossRub)>0
+                    ?v.capitalRub/(annualScreenCost(pScreenSolidWatts)-v.annualLossRub):Infinity}));
+            options.forEach(o=>{o.economics=economicOptions.find(e=>e.id===o.id);});
+            const selected = h.ins==='XLPE' ? options.filter(o=>o.ok).sort((a,b)=>a.economics.lifecycleCostRub-b.economics.lifecycleCostRub)[0] || null : null;
             const chosenScheme = h.ins!=='XLPE'?'paper':selected?.id||'none';
             const schemeOk = h.ins!=='XLPE'||!!selected;
             const finalOk = baseOk && schemeOk;
@@ -3178,11 +3199,14 @@
             if(h.ins==='XLPE' && h.par>1) warnings.push('Уточнить взаимное влияние параллельных цепей.');
             if(chosenScheme==='transp' && nCycles>1) warnings.push('Расчёт нескольких циклов выполнен по суммарным длинам фазовых позиций при повторении последовательности транспозиции A→B→C в каждом цикле; отдельное заземление экранов в промежуточных узлах и иная схема соединения циклов требуют отдельной модели.');
             if(chosenScheme==='single'||chosenScheme==='transp') warnings.push('Необходим отдельный выбор ОПН и проверка изоляции экранов и муфт.');
+            if(h.ins==='XLPE') warnings.push('Экономический выбор: расчётный рабочий ток принят как приближение среднегодового тока нагрузки; при наличии графика нагрузки следует уточнить годовые потери.');
             const resultStatus = (h.ins==='XLPE' && (!screenFaultKnown || !screenThermalComplete || !iozzKnown)) ? 'warning' : !finalOk?'fail':warnings.length?'warning':'ok';
-            const reason = chosenScheme==='solid'?'Предпочтение простейшей схеме: расчётный ток проходит; дополнительные устройства транспозиции не требуются по выполненным проверкам. Полное экономическое сравнение не выполнено.':chosenScheme==='single'?'Двухсторонняя схема не проходит выполненные проверки; односторонняя проходит.':chosenScheme==='transp'?'Две более простые схемы не проходят; транспозиция проходит выполненные проверки.':'';
+            const selectedEconomics = economicOptions.find(v=>v.id===chosenScheme);
+            const reason = chosenScheme==='solid'?'Двухстороннее заземление имеет минимальные приведённые затраты за принятый срок оценки.':chosenScheme==='single'?'Одностороннее заземление с ОПН имеет минимальные приведённые затраты среди технически допустимых вариантов.':chosenScheme==='transp'?'Транспозиция имеет минимальные приведённые затраты среди технически допустимых вариантов.':'';
+            const economicConclusion = selectedEconomics ? ' Приведённые затраты выбранной схемы за '+economicHorizon+' лет: '+selectedEconomics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽.' : '';
             const failedDetails = options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
-            const recommendation = (h.ins==='XLPE' && !screenFaultKnown) ? 'Подбор жилы и предварительное сравнение схем выполнены. Подтвердить термическую стойкость и сечение экрана нельзя: задайте ток, фактически протекающий через экран при внешнем трёхфазном КЗ; при известном ОЗЗ дополнительно задайте ток через экран при ОЗЗ. ' + warnings.join(' ') : !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
-            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, screenThermalComplete, screenSelectionSource, catalogScreenSec, catalogScreenOk, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
+            const recommendation = (h.ins==='XLPE' && !screenFaultKnown) ? 'Подбор жилы и предварительное сравнение схем выполнены. Подтвердить термическую стойкость и сечение экрана нельзя: задайте ток, фактически протекающий через экран при внешнем трёхфазном КЗ; при известном ОЗЗ дополнительно задайте ток через экран при ОЗЗ. ' + warnings.join(' ') : !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+economicConclusion+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
+            return { economicOptions, economicHorizon, allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, screenThermalComplete, screenSelectionSource, catalogScreenSec, catalogScreenOk, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
         }
 
         function getHvInputAuditWarnings() {
@@ -3267,6 +3291,7 @@
             h.iozz=String(document.getElementById('hv-iozz-val').value).trim()===''?null:Number(document.getElementById('hv-iozz-val').value);
             
             h.tariff = Math.max(0, Number(document.getElementById('hv-eco-tariff').value));
+            h.singleEndCost = Math.max(0, Number(document.getElementById('hv-eco-single-cost').value));
             h.tmax = Math.min(8760, Math.max(100, +document.getElementById('hv-eco-tmax').value || 4500));
             h.transpCost = Math.max(0, Number(document.getElementById('hv-eco-cost').value));
             saveState();
@@ -3286,7 +3311,7 @@
             if (model.finalOk && model.warnings.length) model.resultStatus = 'warning';
             if (inputAuditWarnings.length) model.recommendation += ' Внимание: часть исходных данных не подтверждена или требует уточнения; см. предупреждения.';
             renderHvInputAudit(inputAuditWarnings);
-            const { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, dmitrievGrounding, isResistorNeutral, screenFaultKnown, screenThermalComplete, screenSelectionSource, catalogScreenSec, catalogScreenOk, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = model;
+            const { economicOptions, economicHorizon, allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, dmitrievGrounding, isResistorNeutral, screenFaultKnown, screenThermalComplete, screenSelectionSource, catalogScreenSec, catalogScreenOk, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = model;
             const screenTime = h.ins === 'XLPE' ? (h.screenTimeAuto ? h.t : h.screenTime) : 1;
             const activeCore = autoCore, activeScr = autoScr, gndCore = core, gndScr = scr;
             const recCoreIdx = allCores.findIndex(x => x.okAll), recScrIdx = h.ins === 'XLPE' ? (screenFaultKnown ? allScreens.findIndex(x => x.ok && x.sec >= catalogScreenSec) : allScreens.findIndex(x => x.sec === catalogScreenSec)) : -1;
@@ -3463,7 +3488,7 @@
                     </div>
                     
                     <div class="text-[11px] text-slate-300 leading-relaxed bg-[#0b0a17]/80 border border-[#8b5cf6]/25 rounded-xl p-2.5">
-                        Затраты на ${nCycles} цикл. транспозиции: <strong>${transpCostOneChain.toFixed(2)} млн ₽</strong> • Годовая экономия (относительно глухого 2-ст. заземления при τ=${tauCalc.toFixed(0)} ч): <strong>${moneySavedYearMln.toFixed(3)} млн ₽/год</strong> (${wSavedYearKwh.toFixed(0)} кВт·ч) &rarr; расчётная окупаемость: <strong class="text-[#00f2fe]">${paybackStr}</strong>.
+                        Стоимость комплекта ОПН: <strong>${h.singleEndCost.toLocaleString('ru-RU')} ₽</strong>; транспозиции: <strong>${(transpCostOneChain*h.par).toFixed(2)} млн ₽</strong> • Выбор по приведённым затратам за ${economicHorizon} лет. Годовая экономия (относительно глухого 2-ст. заземления при τ=${tauCalc.toFixed(0)} ч): <strong>${moneySavedYearMln.toFixed(3)} млн ₽/год</strong> (${wSavedYearKwh.toFixed(0)} кВт·ч) &rarr; расчётная окупаемость: <strong class="text-[#00f2fe]">${paybackStr}</strong>.
                     </div>
 
                     <!-- 3 ЧЁТКИХ ВЫВОДА СО СХЕМАМИ ПО ВСЕМ СПОСОБАМ ЗАЗЕМЛЕНИЯ -->
@@ -3613,7 +3638,7 @@
             reportModel.warnings.push(...reportInputWarnings);
             if (reportModel.finalOk && reportModel.warnings.length) reportModel.resultStatus = 'warning';
             if (reportInputWarnings.length) reportModel.recommendation += ' Внимание: часть исходных данных не подтверждена или требует уточнения; см. предупреждения.';
-            const { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, isResistorNeutral, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = reportModel;
+            const { economicOptions, economicHorizon, allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, isResistorNeutral, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = reportModel;
             const explicitChoiceText = `<b style="color:${resultStatus==='warning'?'#946200':finalOk?'#13653B':'#B42318'}">${recommendation}</b>`;
             if (h.ins === 'XLPE' && transpError) { showToast(transpError); return; }
 
@@ -3874,18 +3899,27 @@
                 {name:'Одностороннее', watts:0, color:'#D97706', ok:baseOk && passSingleEnded},
                 {name:'Транспозиция', watts:pScreenTranspWatts, color:'#15803D', ok:baseOk && passTranspAll}
             ].map(v => ({...v, kw:v.watts/1000, year:v.watts/1000*tauCalc, rub:v.watts/1000*tauCalc*h.tariff}));
-            const economicTable = factor => reportTable(['Показатель', ...ecoVariants.map(v=>v.name)], [
-                ['Потери в жилах, кВт', ...ecoVariants.map(()=>fmt(pCoreOneChainWatts/1000*factor))],
-                ['Потери в экранах, кВт', ...ecoVariants.map(v=>fmt(v.kw*factor))],
-                ['Суммарные учтённые потери, кВт', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000+v.kw)*factor))],
-                ['Годовые потери в экранах, кВт·ч', ...ecoVariants.map(v=>fmt(v.year*factor,0))],
-                ['Годовая стоимость потерь в экранах, ₽', ...ecoVariants.map(v=>fmt(v.rub*factor,0))],
-                ['Годовая стоимость учтённых потерь (жилы + экраны), ₽', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000*tauCalc*h.tariff+v.rub)*factor,0))],
-                ['Экономия в год относительно двухстороннего, ₽', ...ecoVariants.map(v=>fmt((ecoVariants[0].rub-v.rub)*factor,0))],
-                ['Расчётная стоимость транспозиции, млн ₽', 'Не задана','Не задана',fmt(transpCostOneChain*factor)],
-                ['Простой срок окупаемости, лет', 'База','Не определён',Number.isFinite(paybackYears)?fmt(paybackYears,1):'Не определён'],
-                ['Расчётные проверки', ...ecoVariants.map(v=>status(v.ok,'Проходит','Не проходит'))]
-            ], 'comparison-table');
+            const economicTable = chainCount => {
+                // Стоимость ОПН — на всю линию; для таблицы одной цепи распределяем её пропорционально.
+                // Транспозиция тарифицируется за цикл на одну цепь.
+                const singleCapital = h.singleEndCost * chainCount / Math.max(1, h.par);
+                const transpCapital = nCycles * h.transpCost * 1e6 * chainCount;
+                return reportTable(['Показатель', ...ecoVariants.map(v=>v.name)], [
+                    ['Потери в жилах, кВт', ...ecoVariants.map(()=>fmt(pCoreOneChainWatts/1000*chainCount))],
+                    ['Потери в экранах, кВт', ...ecoVariants.map(v=>fmt(v.kw*chainCount))],
+                    ['Суммарные учтённые потери, кВт', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000+v.kw)*chainCount))],
+                    ['Годовые потери в экранах, кВт·ч', ...ecoVariants.map(v=>fmt(v.year*chainCount,0))],
+                    ['Годовая стоимость потерь в экранах, ₽', ...ecoVariants.map(v=>fmt(v.rub*chainCount,0))],
+                    ['Годовая стоимость учтённых потерь (жилы + экраны), ₽', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000*tauCalc*h.tariff+v.rub)*chainCount,0))],
+                    ['Экономия в год относительно двухстороннего, ₽', ...ecoVariants.map(v=>fmt((ecoVariants[0].rub-v.rub)*chainCount,0))],
+                    ['Капитальные затраты, ₽', '0', fmt(singleCapital,0), fmt(transpCapital,0)],
+                    ['Приведённые затраты за '+economicHorizon+' лет, ₽', ...ecoVariants.map(v=>fmt((v.id==='solid'?0:v.id==='single'?singleCapital:transpCapital)+v.rub*chainCount*economicHorizon,0))],
+                    ['Простой срок окупаемости, лет', 'База',
+                        Number.isFinite(economicOptions.find(v=>v.id==='single').paybackYears)?fmt(economicOptions.find(v=>v.id==='single').paybackYears,1):'Не окупается',
+                        Number.isFinite(economicOptions.find(v=>v.id==='transp').paybackYears)?fmt(economicOptions.find(v=>v.id==='transp').paybackYears,1):'Не определён'],
+                    ['Расчётные проверки', ...ecoVariants.map(v=>status(v.ok,'Проходит','Не проходит'))]
+                ], 'comparison-table');
+            };
             // Fixed-size raster charts for Word; identical embedded PNGs in PDF.
             const economicChart = (title, unit, field, digits) => {
                 const c=document.createElement('canvas'); c.width=1200; c.height=380;
@@ -3905,7 +3939,7 @@
             };
             const economicsHtml = `<h3>5.1. Сравнение экономических показателей на одну цепь</h3>${economicTable(1)}
                 <h3>5.2. Показатели по всей кабельной линии (n = ${h.par})</h3>${economicTable(h.par)}
-                <p class="report-note">Годовые потери оценены по расчётному времени максимальных потерь τ. Учитываются потери в жилах и циркулирующие токи экранов; диэлектрические и прочие потери не включены. Масштабирование на n цепей предполагает одинаковые цепи и равномерное распределение нагрузки. Стоимость двухстороннего и одностороннего вариантов не задана. Окупаемость транспозиции условная: заданная стоимость трактуется как дополнительные затраты относительно двухстороннего варианта. Непрошедшие технические проверки варианты приведены только для сравнения; расчёт не является инвестиционным обоснованием выбора.</p>
+                <p class="report-note">Годовые потери оценены по расчётному времени максимальных потерь τ. При отсутствии среднегодового графика нагрузки расчётный рабочий ток принят как приближение среднегодового тока. Учитываются потери в жилах и циркулирующие токи экранов; диэлектрические и прочие потери не включены. Масштабирование на n цепей предполагает одинаковые цепи и равномерное распределение нагрузки. В экономическом сравнении приняты редактируемые капитальные затраты: комплект одностороннего заземления с ОПН — ${h.singleEndCost} ₽ на линию; один цикл транспозиции — ${h.transpCost} млн ₽ на цепь. Приведённые затраты сравниваются за ${economicHorizon} лет без дисконтирования. Непрошедшие технические проверки варианты приведены только для сравнения; расчёт не является инвестиционным обоснованием выбора.</p>
                 <h3>5.3. Диаграммы по всей линии</h3>
                 ${economicChart('Годовые потери электроэнергии в экранах','кВт·ч','year',0)}
                 ${economicChart('Годовая стоимость потерь в экранах','₽','rub',0)}`;
