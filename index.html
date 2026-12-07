@@ -1807,7 +1807,8 @@
                     // Миграция старых сохранённых состояний: экранные параметры больше не используют ноль как признак «авто».
                     if (!s.hv || typeof s.hv.screenFaultAuto !== 'boolean') state.hv.screenFaultAuto = !(Number(s.hv && s.hv.screenFault) > 0);
                     if (!Number.isFinite(Number(s.hv && s.hv.singleEndCost))) state.hv.singleEndCost = 50000;
-                    if (s.hv && Number(s.hv.transpCost) === 2.5) state.hv.transpCost = 1.8;
+                    // Сохранённая стоимость транспозиции является пользовательской настройкой.
+                    // Не перезаписываем её при загрузке: 1,8 млн ₽ задаётся только для новых состояний.
                     if (!s.hv || typeof s.hv.screenTimeAuto !== 'boolean') state.hv.screenTimeAuto = !(Number(s.hv && s.hv.screenTime) > 0);
                     if (!(Number(state.hv.screenFault) > 0)) state.hv.screenFault = 13.2;
                     if (!(Number(state.hv.screenTime) > 0)) state.hv.screenTime = Number(state.hv.t) > 0 ? Number(state.hv.t) : 1.5;
@@ -3856,20 +3857,27 @@
                 {id:'single',name:'Одностороннее', watts:0, color:'#D97706', ok:baseOk && passSingleEnded},
                 {id:'transp',name:'Транспозиция', watts:pScreenTranspWatts, color:'#15803D', ok:baseOk && passTranspAll}
             ].map(v => ({...v, kw:v.watts/1000, year:v.watts/1000*tauCalc, rub:v.watts/1000*tauCalc*h.tariff}));
-            const economicTable = factor => reportTable(['Показатель', ...ecoVariants.map(v=>v.name)], [
-                ['Потери в жилах, кВт', ...ecoVariants.map(()=>fmt(pCoreOneChainWatts/1000*factor))],
-                ['Потери в экранах, кВт', ...ecoVariants.map(v=>fmt(v.kw*factor))],
-                ['Суммарные учтённые потери, кВт', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000+v.kw)*factor))],
-                ['Годовые потери в экранах, кВт·ч', ...ecoVariants.map(v=>fmt(v.year*factor,0))],
-                ['Годовая стоимость потерь в экранах, ₽', ...ecoVariants.map(v=>fmt(v.rub*factor,0))],
-                ['Годовая стоимость учтённых потерь (жилы + экраны), ₽', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000*tauCalc*h.tariff+v.rub)*factor,0))],
-                ['Экономия в год относительно двухстороннего, ₽', ...ecoVariants.map(v=>fmt((ecoVariants[0].rub-v.rub)*factor,0))],
-                ['Капитальные затраты на линию, ₽', '0', fmt(h.singleEndCost,0), fmt(nCycles*h.transpCost*1e6*h.par,0)],
-                ['Годовая стоимость потерь в экранах, ₽', ...ecoVariants.map(v=>fmt(v.rub*factor,0))],
-                ['Приведённые затраты за '+economicHorizon+' лет, ₽', ...ecoVariants.map(v=>fmt((v.id==='solid'?0:v.id==='single'?h.singleEndCost:nCycles*h.transpCost*1e6*h.par)+v.rub*factor*economicHorizon,0))],
-                ['Простой срок окупаемости, лет', 'База', Number.isFinite(economicOptions.find(v=>v.id==='single').paybackYears)?fmt(economicOptions.find(v=>v.id==='single').paybackYears,1):'Не окупается', Number.isFinite(paybackYears)?fmt(paybackYears,1):'Не определён'],
-                ['Расчётные проверки', ...ecoVariants.map(v=>status(v.ok,'Проходит','Не проходит'))]
-            ], 'comparison-table');
+            const economicTable = chainCount => {
+                // Стоимость ОПН — на всю линию; для таблицы одной цепи распределяем её пропорционально.
+                // Транспозиция тарифицируется за цикл на одну цепь.
+                const singleCapital = h.singleEndCost * chainCount / Math.max(1, h.par);
+                const transpCapital = nCycles * h.transpCost * 1e6 * chainCount;
+                return reportTable(['Показатель', ...ecoVariants.map(v=>v.name)], [
+                    ['Потери в жилах, кВт', ...ecoVariants.map(()=>fmt(pCoreOneChainWatts/1000*chainCount))],
+                    ['Потери в экранах, кВт', ...ecoVariants.map(v=>fmt(v.kw*chainCount))],
+                    ['Суммарные учтённые потери, кВт', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000+v.kw)*chainCount))],
+                    ['Годовые потери в экранах, кВт·ч', ...ecoVariants.map(v=>fmt(v.year*chainCount,0))],
+                    ['Годовая стоимость потерь в экранах, ₽', ...ecoVariants.map(v=>fmt(v.rub*chainCount,0))],
+                    ['Годовая стоимость учтённых потерь (жилы + экраны), ₽', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000*tauCalc*h.tariff+v.rub)*chainCount,0))],
+                    ['Экономия в год относительно двухстороннего, ₽', ...ecoVariants.map(v=>fmt((ecoVariants[0].rub-v.rub)*chainCount,0))],
+                    ['Капитальные затраты, ₽', '0', fmt(singleCapital,0), fmt(transpCapital,0)],
+                    ['Приведённые затраты за '+economicHorizon+' лет, ₽', ...ecoVariants.map(v=>fmt((v.id==='solid'?0:v.id==='single'?singleCapital:transpCapital)+v.rub*chainCount*economicHorizon,0))],
+                    ['Простой срок окупаемости, лет', 'База',
+                        Number.isFinite(economicOptions.find(v=>v.id==='single').paybackYears)?fmt(economicOptions.find(v=>v.id==='single').paybackYears,1):'Не окупается',
+                        Number.isFinite(paybackYears)?fmt(paybackYears,1):'Не определён'],
+                    ['Расчётные проверки', ...ecoVariants.map(v=>status(v.ok,'Проходит','Не проходит'))]
+                ], 'comparison-table');
+            };
             // Fixed-size raster charts for Word; identical embedded PNGs in PDF.
             const economicChart = (title, unit, field, digits) => {
                 const c=document.createElement('canvas'); c.width=1200; c.height=380;
