@@ -1522,14 +1522,79 @@
             630: { dOut: 56, dScr: 47, rCore: 15.0 }
         };
 
-        function getCableGeometry(coreSec, screenSec) {
-            const c=HKA[coreSec];
-            if(!c) return XLPE_GEOM_DB[240];
-            // Средний диаметр экрана не опубликован; оценка, не паспорт.
-            const wire = Math.sqrt(4*c.screen/(Math.PI*24));
-            const dScr = c.d - 5 - wire;
-            const delta = Math.max(0, Math.sqrt(4*screenSec/(Math.PI*24))-wire)*2;
-            return {dOut:c.d+delta,dScr:dScr+delta/2,rCore:Math.sqrt(coreSec/Math.PI),estimated:true};
+        // Геометрические исходные данные ХКА для одножильных АПвПг-10.
+        // dOut — табличный наружный диаметр кабеля для базового сечения экрана.
+        // dScr — расчётный средний диаметр металлического экрана: наружный диаметр
+        // минус две номинальные толщины оболочки и номинальная толщина экрана.
+        // ХКА публикует dOut и толщины слоёв, но не отдельный dScr; поэтому dScr
+        // помечается как расчётный и доступен для ручной корректировки.
+        const HKA_GROUNDING_GEOM_10KV = {
+            50:{dOut:25.7,baseScreen:16},
+            70:{dOut:27.2,baseScreen:16},
+            95:{dOut:28.8,baseScreen:16},
+            120:{dOut:30.2,baseScreen:16},
+            150:{dOut:32.3,baseScreen:25},
+            185:{dOut:34.0,baseScreen:25},
+            240:{dOut:36.2,baseScreen:25},
+            300:{dOut:39.0,baseScreen:25},
+            400:{dOut:42.2,baseScreen:35},
+            500:{dOut:44.9,baseScreen:35},
+            630:{dOut:48.6,baseScreen:35},
+            800:{dOut:52.3,baseScreen:35}
+        };
+        const HKA_GROUNDING_LAYER_10KV = {insulationMm:2.6, conductorScreenMm:0.6, insulationScreenMm:0.6, metalScreenMm:0.6};
+
+        function getCableGeometry(coreSec, screenSec, overrides={}) {
+            const c=HKA[coreSec], cat=HKA_GROUNDING_GEOM_10KV[coreSec];
+            if(!c || !cat) return {dOut:0,dScr:0,estimated:true,source:'Нет строки в справочнике ХКА'};
+            const sheathMm = cat.dOut <= 40 ? 2.5 : cat.dOut <= 50 ? 2.7 : 2.9;
+            const layers = HKA_GROUNDING_LAYER_10KV;
+            const baseDOut = cat.dOut;
+            const baseDScr = baseDOut - 2*sheathMm - layers.metalScreenMm;
+            // При увеличении сечения экрана учитываем изменение радиального габарита
+            // условного пучка проволок; оценка применяется только к геометрии, не к R экрана.
+            const baseWire = Math.sqrt(4*cat.baseScreen/(Math.PI*24));
+            const actualWire = Math.sqrt(4*screenSec/(Math.PI*24));
+            const delta = Math.max(0,(actualWire-baseWire)*2);
+            const dOutCatalogAdjusted = baseDOut + delta;
+            const dScrCatalogAdjusted = baseDScr + delta/2;
+            const manual = overrides || {};
+            const dOut = Number.isFinite(+manual.dOut) && +manual.dOut>0 ? +manual.dOut : dOutCatalogAdjusted;
+            const dScr = Number.isFinite(+manual.dScr) && +manual.dScr>0 ? +manual.dScr : dScrCatalogAdjusted;
+            return {
+                dOut,dScr,baseDOut,baseDScr,sheathMm,screenThicknessMm:layers.metalScreenMm,
+                screenSection:screenSec,baseScreen:cat.baseScreen,
+                rCore:Math.sqrt(coreSec/Math.PI),
+                source:'ХКА, АПвПг-10; dэ расчётный по слоям конструкции',
+                dOutManual:Number.isFinite(+manual.dOut)&&+manual.dOut>0,
+                dScrManual:Number.isFinite(+manual.dScr)&&+manual.dScr>0,
+                estimated:true
+            };
+        }
+
+        function calcHvGroundingGeometry(h, core, screenSec) {
+            const saved = h.groundingGeometry || {};
+            const manual = saved.manual || {};
+            const geom = getCableGeometry(core.sec, screenSec, manual);
+            const centerSpacing = Number.isFinite(+saved.centerSpacingMm) && +saved.centerSpacingMm>0
+                ? +saved.centerSpacingMm : geom.dOut;
+            const radius = geom.dOut/2;
+            const halfHeight = centerSpacing*Math.sqrt(3)/2;
+            const points = [
+                {phase:'A',x:-centerSpacing/2,y:-halfHeight/3},
+                {phase:'B',x:centerSpacing/2,y:-halfHeight/3},
+                {phase:'C',x:0,y:2*halfHeight/3}
+            ];
+            const clearGap = centerSpacing-geom.dOut;
+            const valid = geom.dOut>0 && geom.dScr>0 && centerSpacing>=geom.dOut-1e-9;
+            return {
+                layout:'triangle',layoutName:'Сомкнутый треугольник',
+                source:geom.source,geom,centerSpacing,clearGap,points,
+                averagePhaseSpacing:centerSpacing,
+                valid,
+                warnings:valid?[]:['Заданный шаг между осями меньше наружного диаметра кабеля: кабели геометрически пересекаются.'],
+                manual:{dOut:geom.dOutManual,dScr:geom.dScrManual,centerSpacing:Number.isFinite(+saved.centerSpacingMm)&&+saved.centerSpacingMm>0}
+            };
         }
 
         const R_X_DB = {
@@ -2845,8 +2910,9 @@
             const autoScr = hasScreen ? ((h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[0]) : noScreen;
             const scr = hasScreen ? ((h.groundingScreen && allScreens.find(x => x.sec === h.groundingScreen)) || autoScr) : noScreen;
 
-            const geom = hasScreen ? getCableGeometry(core.sec, scr.sec) : {dOut:0,dScr:0};
-            const sSpacing = hasScreen ? (h.lay === 'triangle' ? geom.dOut : Math.max(geom.dOut, h.flatS)) : 0;
+            const groundingGeometry = hasScreen ? calcHvGroundingGeometry(h, core, scr.sec) : null;
+            const geom = hasScreen ? groundingGeometry.geom : {dOut:0,dScr:0};
+            const sSpacing = hasScreen ? groundingGeometry.averagePhaseSpacing : 0;
             const lgRatio = hasScreen ? Math.log10((2 * sSpacing) / geom.dScr) : 0;
             const lg2 = Math.log10(2);
             const iOneCable = core.cur / h.par;
@@ -2971,7 +3037,7 @@
             const reason = chosenScheme==='solid'?'Предпочтение простейшей схеме: расчётный ток проходит; дополнительные устройства транспозиции не требуются по выполненным проверкам. Полное экономическое сравнение не выполнено.':chosenScheme==='single'?'Двухсторонняя схема не проходит выполненные проверки; односторонняя проходит.':chosenScheme==='transp'?'Две более простые схемы не проходят; транспозиция проходит выполненные проверки.':'';
             const failedDetails = options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
             const recommendation = (h.ins==='XLPE' && !screenFaultKnown) ? 'Подбор жилы выполнен отдельно. Подтвердить термическую стойкость экрана нельзя: задайте расчётный ток, протекающий через экран, либо уточните режим нейтрали и исходные данные. ' + warnings.join(' ') : !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
-            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
+            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
         }
 
         function getHvInputAuditWarnings() {
