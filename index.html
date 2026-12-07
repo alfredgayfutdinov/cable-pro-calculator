@@ -3021,8 +3021,9 @@
             const needTransp = isManualTransp || !passSingleEnded;
 
             const screenCheckKnown = h.ins !== 'XLPE' || screenFaultKnown;
-            const baseOk = core.okAll && (h.ins !== 'XLPE' || (screenCheckKnown && scr.ok === true));
-            const failures = [!core.okI && 'нагрев жилы', !core.okEmerg && 'послеаварийный режим', !core.okU && 'потеря напряжения', !core.okCoreKz && 'термическая стойкость жилы', h.ins === 'XLPE' && screenCheckKnown && scr.ok !== true && 'термическая стойкость экрана'].filter(Boolean);
+            const geometryOk = h.ins !== 'XLPE' || !!groundingGeometry?.valid;
+            const baseOk = core.okAll && (h.ins !== 'XLPE' || (screenCheckKnown && scr.ok === true && geometryOk));
+            const failures = [!core.okI && 'нагрев жилы', !core.okEmerg && 'послеаварийный режим', !core.okU && 'потеря напряжения', !core.okCoreKz && 'термическая стойкость жилы', h.ins === 'XLPE' && screenCheckKnown && scr.ok !== true && 'термическая стойкость экрана', h.ins === 'XLPE' && !geometryOk && 'геометрия кабелей (пересечение)'].filter(Boolean);
             // v1.7.1: numerical eligibility is separate from engineering uncertainty.
             const maxNormalV = Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0);
             const maxNodeV = maxNormalV * maxSecLenM / h.len;
@@ -3045,6 +3046,7 @@
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
             if(h.ins==='XLPE' && !screenFaultKnown) warnings.push('Режим нейтрали указан как неизвестный; ток через экран не задан. Термическая стойкость экрана не проверена, автоматическая рекомендация сечения экрана не выдаётся.');
             if(h.ins==='XLPE' && scr.sec!==HKA[core.sec]?.screen) warnings.push('Увеличенный или нестандартный экран '+scr.sec+' мм²: уточнить геометрию и допустимый ток по данным изготовителя (базовый экран '+(HKA[core.sec]?.screen||'—')+' мм²).');
+            if(h.ins==='XLPE' && groundingGeometry && !groundingGeometry.valid) warnings.push(...groundingGeometry.warnings);
             if(h.ins==='XLPE' && h.lay!=='triangle') warnings.push('Уточнить пофазный расчёт при плоской прокладке.');
             if(h.ins==='XLPE' && h.par>1) warnings.push('Уточнить взаимное влияние параллельных цепей.');
             if(chosenScheme==='transp' && isManualTransp) warnings.push('Неидеальная транспозиция рассчитана приближённо.');
