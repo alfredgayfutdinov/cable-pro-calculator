@@ -16,8 +16,8 @@
 
     <script>
         (function () {
-            var m = 'auto';
-            try { m = localStorage.getItem('kabelpro_theme') || 'auto'; } catch (e) {}
+            var m = 'dark';
+            try { m = localStorage.getItem('kabelpro_theme') || 'dark'; } catch (e) {}
             var light = m === 'light' || (m === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
             var r = document.documentElement;
             r.classList.remove('dark', 'light'); r.classList.add(light ? 'light' : 'dark');
@@ -361,7 +361,205 @@
         /* Единая правая граница числовых полей: без сдвига за пределы карточки */
         #view-hv input[type="number"] { max-width: 100%; }
         #view-hv .hv-input-value { transform: none; }
-    </style>
+
+        /* ===== DARK VIOLET — MATTE EDITION / RESPONSIVE LAYOUT ===== */
+        :root {
+            --dv-bg:#191922;
+            --dv-sidebar:#20202B;
+            --dv-card:#272632;
+            --dv-sub:#302E3B;
+            --dv-input:#343240;
+            --dv-accent:#806A9C;
+            --dv-accent-2:#AA98BD;
+            --dv-border:#494452;
+            --dv-text:#E8E5ED;
+            --dv-muted:#AAA5B3;
+            --dv-focus:rgba(170,152,189,.28);
+        }
+        html.dark, html.dark body { background:var(--dv-bg) !important; color:var(--dv-text); }
+        html.dark #app-shell { background:var(--dv-bg) !important; border-color:var(--dv-border) !important; }
+        html.dark .glass-panel { background:var(--dv-card) !important; border:1px solid var(--dv-border) !important; box-shadow:0 2px 8px rgba(0,0,0,.16) !important; backdrop-filter:none !important; }
+        html.dark .glass-sub { background:var(--dv-sub) !important; border:1px solid rgba(170,152,189,.20) !important; }
+        html.dark .neon-btn { background:var(--dv-accent) !important; box-shadow:0 2px 5px rgba(0,0,0,.18) !important; }
+        html.dark .pill-control { background:var(--dv-input) !important; border-color:var(--dv-border) !important; }
+        html.dark .pill-control:focus-within { border-color:var(--dv-accent-2) !important; box-shadow:0 0 0 3px var(--dv-focus) !important; }
+        html.dark .custom-scroll::-webkit-scrollbar-thumb { background:rgba(170,152,189,.34) !important; }
+        html.dark [class~="bg-[#07060e]"],html.dark [class^="bg-[#07060e]/"],html.dark [class*=" bg-[#07060e]/"] { background-color:var(--dv-bg) !important; }
+        html.dark [class~="bg-[#090814]"],html.dark [class^="bg-[#090814]/"],html.dark [class*=" bg-[#090814]/"] { background-color:var(--dv-sidebar) !important; }
+        html.dark [class~="bg-[#0b0a17]"],html.dark [class^="bg-[#0b0a17]/"],html.dark [class*=" bg-[#0b0a17]/"] { background-color:var(--dv-sub) !important; }
+        html.dark [class~="bg-[#121024]"],html.dark [class^="bg-[#121024]/"],html.dark [class*=" bg-[#121024]/"] { background-color:var(--dv-card) !important; }
+        html.dark [class~="bg-[#00f2fe]"],html.dark [class^="bg-[#00f2fe]/"],html.dark [class*=" bg-[#00f2fe]/"] { background-color:var(--dv-accent) !important; }
+        html.dark [class~="bg-[#8b5cf6]"],html.dark [class^="bg-[#8b5cf6]/"],html.dark [class*=" bg-[#8b5cf6]/"] { background-color:rgba(128,106,156,.20) !important; }
+        html.dark [class~="text-[#00f2fe]"],html.dark [class~="text-[#a855f7]"],html.dark [class~="text-[#c084fc]"],html.dark [class~="text-[#d8b4fe]"] { color:var(--dv-accent-2) !important; }
+        html.dark [class^="border-[#00f2fe]"],html.dark [class*=" border-[#00f2fe]"],html.dark [class^="border-[#8b5cf6]"],html.dark [class*=" border-[#8b5cf6]"],html.dark [class^="border-[#a855f7]"],html.dark [class*=" border-[#a855f7]"] { border-color:var(--dv-border) !important; }
+        html.dark [class*="shadow-[0_0_"],html.dark [class*="shadow-violet-"] { box-shadow:none !important; }
+        html.dark [class*="blur-[90px]"],html.dark [class*="blur-[100px]"] { opacity:.12 !important; }
+        html.dark input,html.dark select,html.dark textarea { accent-color:var(--dv-accent); }
+        html.dark input:focus,html.dark select:focus,html.dark textarea:focus { outline-color:var(--dv-accent-2); }
+        html.dark button:focus-visible,html.dark a:focus-visible { outline:2px solid var(--dv-accent-2); outline-offset:2px; }
+        html.dark .theme-seg { background:var(--dv-sub); border-color:var(--dv-border); }
+        html.dark .theme-seg button { color:var(--dv-muted); }
+        html.dark[data-theme-mode="dark"] .theme-seg [data-theme-btn="dark"] { background:var(--dv-accent); color:#fff; }
+        html.dark .theme-icon-btn { background:var(--dv-sub); border-color:var(--dv-border); color:var(--dv-accent-2); }
+        html.dark [class*="from-[#00f2fe]"],html.dark [class*="to-[#8b5cf6]"],html.dark [class*="from-[#8b5cf6]"] { --tw-gradient-from:var(--dv-accent) !important; --tw-gradient-to:var(--dv-accent) !important; }
+        html.dark #view-lv .field-value-box,html.dark #view-vli .field-value-box { background:var(--dv-input) !important; border-color:var(--dv-border) !important; box-shadow:none !important; }
+        html.dark #view-lv .field-value-box input,html.dark #view-vli .field-value-box input { color:var(--dv-text) !important; }
+        html.dark #view-lv .field-unit,html.dark #view-vli .field-unit { color:var(--dv-accent-2) !important; }
+        html.dark #view-lv .param-row,html.dark #view-vli .param-row { background:var(--dv-card) !important; border-color:var(--dv-border) !important; box-shadow:none !important; }
+        html.dark #view-lv .param-row:hover,html.dark #view-vli .param-row:hover { border-color:var(--dv-accent) !important; }
+        html.dark #view-lv .field-caption,html.dark #view-vli .field-caption { color:#D2CCD9 !important; }
+        /* ПК: приложение занимает всё окно браузера, без искусственной рамки и max-width */
+        @media (min-width:1024px) {
+            html,body { width:100%; min-width:1024px; height:100%; height:100dvh; overflow:hidden; }
+            body { display:flex; align-items:stretch !important; justify-content:stretch !important; padding:0 !important; }
+            #app-shell { width:100vw !important; max-width:none !important; height:100dvh !important; max-height:none !important; min-height:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+            #app-content { width:100%; min-width:0; flex:1 1 auto; padding-left:clamp(18px,2vw,36px) !important; padding-right:clamp(18px,2vw,36px) !important; padding-top:clamp(14px,1.4vh,24px) !important; padding-bottom:16px !important; }
+            #view-hub:not(.hidden) { width:min(100%,1600px); max-width:none !important; margin-left:auto; margin-right:auto; }
+            #view-hv:not(.hidden),#view-lv:not(.hidden),#view-vli:not(.hidden) { width:100%; max-width:none !important; }
+            #app-shell header { padding-left:clamp(18px,2vw,36px) !important; padding-right:clamp(18px,2vw,36px) !important; }
+            #module-bottom-nav { display:none !important; }
+        }
+        /* Планшеты и телефоны: полноэкранный режим, вертикальная компоновка, без горизонтального переполнения */
+        @media (max-width:1023px) {
+            html,body { width:100%; min-width:0; height:100%; height:100dvh; overflow:hidden; }
+            body { display:flex; align-items:stretch !important; justify-content:stretch !important; padding:0 !important; }
+            #app-shell { width:100% !important; max-width:none !important; height:100dvh !important; max-height:none !important; min-height:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; }
+            #app-content { min-width:0; padding-left:12px !important; padding-right:12px !important; }
+            #view-hub:not(.hidden) { max-width:100% !important; }
+            #view-hv,#view-lv,#view-vli { min-width:0; max-width:100%; }
+            #module-bottom-nav { padding-bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important; }
+        }
+        @media (max-width:640px) {
+            #app-shell header { padding-left:10px !important; padding-right:10px !important; }
+            #app-content { padding-left:9px !important; padding-right:9px !important; padding-top:10px !important; }
+            #view-hv .glass-panel,#view-lv .glass-panel,#view-vli .glass-panel { border-radius:13px !important; }
+            #module-bottom-nav { gap:4px; }
+            #app-content table { font-size:11px; }
+            #app-content button { touch-action:manipulation; }
+        }
+    
+        /* ===== DARK VIOLET CONTRAST PASS: readable text on accent surfaces ===== */
+        :root {
+            --dv-accent:#705B84;
+            --dv-accent-2:#C8B8D7;
+            --dv-accent-text:#F7F3FA;
+            --dv-control-muted:#D7D0DF;
+            --dv-border:#55505F;
+        }
+        html.dark .neon-btn,
+        html.dark [class~="bg-[#00f2fe]"],
+        html.dark [class^="bg-[#00f2fe]/"],
+        html.dark [class*=" bg-[#00f2fe]/"],
+        html.dark [class~="bg-[#8b5cf6]"],
+        html.dark [class^="bg-[#8b5cf6]/"],
+        html.dark [class*=" bg-[#8b5cf6]/"] {
+            color:var(--dv-accent-text) !important;
+        }
+        html.dark #hv-insulation,
+        html.dark #hv-voltage-select,
+        html.dark #hv-insulation + span,
+        html.dark #hv-voltage-select + span,
+        html.dark #hv-mat-pill-btn,
+        html.dark #hv-calc-ip-badge,
+        html.dark #hv-laying-pill-wrap select {
+            color:var(--dv-accent-text) !important;
+        }
+        html.dark #hv-insulation option,
+        html.dark #hv-voltage-select option,
+        html.dark #hv-laying-pill-wrap option,
+        html.dark select option {
+            background:#302E3B !important;
+            color:#F1EDF5 !important;
+        }
+        html.dark #hv-mat-pill-btn {
+            background:#705B84 !important;
+            border:1px solid #8E79A2 !important;
+            text-shadow:none !important;
+        }
+        html.dark #hv-calc-ip-badge {
+            background:#51445F !important;
+            border-color:#766486 !important;
+        }
+        html.dark #view-hv [class~="text-[#00f2fe]"],
+        html.dark #view-hv [class~="text-[#a855f7]"],
+        html.dark #view-hv [class~="text-[#c084fc]"],
+        html.dark #view-hv [class~="text-[#d8b4fe]"] {
+            color:#C8B8D7 !important;
+        }
+        html.dark #view-hv .relative.flex.items-center:has(> #hv-insulation),
+        html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) {
+            background:#51445F !important;
+            border-color:#766486 !important;
+        }
+        html.dark #view-hv .relative.flex.items-center:has(> #hv-insulation) > span,
+        html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span {
+            color:#F7F3FA !important;
+        }
+        html.dark #view-hv button,
+        html.dark #view-lv button,
+        html.dark #view-vli button {
+            text-shadow:none !important;
+        }
+        html.dark #view-hv .pill-control,
+        html.dark #view-lv .pill-control,
+        html.dark #view-vli .pill-control {
+            color:#E8E5ED !important;
+        }
+        html.dark #view-hv label,
+        html.dark #view-lv label,
+        html.dark #view-vli label {
+            color:#D7D0DF;
+        }
+        html.dark #view-hv .glass-panel,
+        html.dark #view-lv .glass-panel,
+        html.dark #view-vli .glass-panel {
+            color:#E8E5ED;
+        }
+
+        /* ===== TYPOGRAPHY & DIAGRAM SCALE REFINEMENT ===== */
+        @media (min-width:1024px) {
+            /* Читаемая типографика для широких экранов */
+            #app-content { font-size:14px; line-height:1.45; }
+            #app-content [class*="text-[9px]"] { font-size:11px !important; line-height:1.35 !important; }
+            #app-content [class*="text-[10px]"] { font-size:12px !important; line-height:1.4 !important; }
+            #app-content [class*="text-[11px]"] { font-size:13px !important; line-height:1.4 !important; }
+            #app-content [class~="text-xs"] { font-size:13px !important; line-height:1.45 !important; }
+            #app-content [class~="text-sm"] { font-size:14px !important; }
+            #app-content label,#app-content .field-caption { font-size:13px; }
+            #app-content input,#app-content select,#app-content textarea { font-size:14px !important; }
+            #app-content .param-row-title { font-size:14px !important; line-height:1.4 !important; }
+            #app-content .field-unit { font-size:12px !important; }
+            /* Схемы заземления не должны растягиваться на всю ширину колонки */
+            #view-hv svg.view-grounding-scheme {
+                display:block;
+                width:min(100%, 820px) !important;
+                max-height:270px !important;
+                height:auto !important;
+                margin:0 auto !important;
+            }
+            #view-hv .grounding-scheme-visual {
+                padding:8px 12px !important;
+            }
+            #view-hv .grounding-scheme-visual > div:first-child {
+                font-size:12px !important;
+                gap:12px;
+            }
+        }
+        @media (min-width:1440px) {
+            #app-content [class*="text-[9px]"] { font-size:11.5px !important; }
+            #app-content [class*="text-[10px]"] { font-size:12.5px !important; }
+            #app-content [class*="text-[11px]"] { font-size:13.5px !important; }
+            #app-content [class~="text-xs"] { font-size:13.5px !important; }
+            #view-hv svg.view-grounding-scheme { width:min(100%, 860px) !important; max-height:282px !important; }
+        }
+        @media (max-width:1023px) {
+            #app-content [class*="text-[9px]"] { font-size:10px !important; }
+            #app-content [class*="text-[10px]"] { font-size:11px !important; }
+            #app-content [class*="text-[11px]"] { font-size:12px !important; }
+            #app-content [class~="text-xs"] { font-size:12px !important; }
+            #view-hv svg.view-grounding-scheme { width:min(100%, 680px) !important; max-height:230px !important; margin:0 auto !important; }
+        }
+</style>
 </head>
 <body class="w-full h-[100dvh] flex justify-center items-start lg:items-center lg:py-4 lg:px-6 bg-[#07060e] lg:bg-[#040308] text-slate-100 select-none overflow-hidden">
 
@@ -2975,12 +3173,12 @@
             }
 
             return `
-            <div class="bg-[#07060e]/90 border border-[#8b5cf6]/30 rounded-xl p-2 space-y-1 mt-1.5">
+            <div class="grounding-scheme-visual bg-[#07060e]/90 border border-[#8b5cf6]/30 rounded-xl p-2 space-y-1 mt-1.5">
                 <div class="flex items-center justify-between px-1">
                     <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">${headerLeft}</span>
                     <span class="text-[9px] font-mono text-[#a855f7]">${headerRight}</span>
                 </div>
-                <svg viewBox="0 0 440 146" class="w-full h-auto block select-none">
+                <svg viewBox="0 0 440 146" class="view-grounding-scheme w-full h-auto block select-none">
                     ${svgInner}
                 </svg>
             </div>`;
