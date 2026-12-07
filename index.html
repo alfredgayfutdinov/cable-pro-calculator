@@ -3850,9 +3850,9 @@
                 return `<div style="page-break-inside:avoid;break-inside:avoid;"><p><b>Цикл ${p.reportCycle} из ${p.reportCycles}</b></p>${reportTable(['Участок','L, м','Uнав.макс, В','UКЗ, кВ','Итог'],rows)}</div>`;
             }).join('');
             const ecoVariants = [
-                {name:'Двухстороннее', watts:pScreenSolidWatts, color:'#64748b', ok:baseOk && okSolidBonding},
-                {name:'Одностороннее', watts:0, color:'#D97706', ok:baseOk && passSingleEnded},
-                {name:'Транспозиция', watts:pScreenTranspWatts, color:'#15803D', ok:baseOk && passTranspAll}
+                {id:'solid',name:'Двухстороннее', watts:pScreenSolidWatts, color:'#64748b', ok:baseOk && okSolidBonding},
+                {id:'single',name:'Одностороннее', watts:0, color:'#D97706', ok:baseOk && passSingleEnded},
+                {id:'transp',name:'Транспозиция', watts:pScreenTranspWatts, color:'#15803D', ok:baseOk && passTranspAll}
             ].map(v => ({...v, kw:v.watts/1000, year:v.watts/1000*tauCalc, rub:v.watts/1000*tauCalc*h.tariff}));
             const economicTable = factor => reportTable(['Показатель', ...ecoVariants.map(v=>v.name)], [
                 ['Потери в жилах, кВт', ...ecoVariants.map(()=>fmt(pCoreOneChainWatts/1000*factor))],
