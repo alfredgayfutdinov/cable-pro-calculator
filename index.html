@@ -3018,7 +3018,7 @@
             const screenFaultKnown = !hasScreen || iScreenFaultKa!==null;
             const iozzKnown = hasScreen && Number.isFinite(h.iozz) && h.iozz>0;
             const screenEarthCheckRequired = iozzKnown;
-            const screenThermalComplete = !hasScreen || (iScreenFault3phKa!==null && iozzKnown && iScreenFaultEarthKa!==null);
+            const screenThermalComplete = !hasScreen || iScreenFault3phKa!==null;
             const faultLabelHtml = !hasScreen ? '' : 'I<sub>экр,max</sub>';
 
             const kTime = core.kTime;
@@ -3179,7 +3179,7 @@
             const maxNormalV = Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0);
             const maxNodeV = maxOperatingNodeV;
             const n1 = h.par>1 && h.checkN1!==false;
-            const names = {solid:'Двухстороннее глухое заземление',single:'Одностороннее заземление с ОПН',transp:'Транспозиция экранов с ОПН',paper:'Трёхжильный кабель',none:'Нет допустимой схемы'};
+            const names = {solid:'Двухстороннее глухое заземление',single:'Одностороннее заземление',transp:'Транспозиция экранов',paper:'Трёхжильный кабель',none:'Нет допустимой схемы'};
             const check = (name,actual,limit,unit,ok,digits=2) => ({name,actual,limit,unit,ok,digits});
             const commonChecks = [check('Потеря напряжения',core.dPct,h.limit,'%',core.okU,3),check('Термическая стойкость жилы',h.ikz,core.iCorePerm,'кА',core.okCoreKz,3),...(h.ins==='XLPE' && screenFaultKnown?[check('Термическая стойкость экрана',iScreenFaultKa,scr.iPerm,'кА',scr.ok===true,3)]:[])];
             const schemeChecks = (factor,extra=[]) => [check('Рабочий ток',core.cur,core.iDopFact*factor,'А',core.cur<=core.iDopFact*factor,1),...(n1?[check('Послеаварийный режим N−1',core.cur,core.iDopEmerg*factor,'А',core.cur<=core.iDopEmerg*factor,1)]:[]),...commonChecks,...extra];
@@ -3189,10 +3189,10 @@
                 {id:'transp',checks:schemeChecks(kiTranspFactor,[check('Макс. напряжение в узле',maxNodeV,50,'В',passNode50V,1),check('Напряжение в узле при внешнем КЗ',uKzNodeKv,5,'кВ',passNode5kV,3)]),invalid:transpError}
             ];
             // Техническая допустимость определяется независимо от экономической оценки.
-            const thermalDataComplete = !hasScreen || (iScreenFault3phKa!==null && iScreenFaultEarthKa!==null && iozzKnown);
+            const thermalDataComplete = !hasScreen || iScreenFault3phKa!==null;
             const geometryConfirmed = !hasScreen || (!!groundingGeometry?.manual?.dOut && !!groundingGeometry?.manual?.dScr && !!groundingGeometry?.manual?.centerSpacing);
             const commonTechnicalGaps = [];
-            if (hasScreen && !thermalDataComplete) commonTechnicalGaps.push('не заданы токи через экран при внешнем трёхфазном КЗ и/или ОЗЗ');
+            if (hasScreen && !thermalDataComplete) commonTechnicalGaps.push('не задан ток, фактически протекающий через экран при внешнем трёхфазном КЗ');
             if (hasScreen && !geometryConfirmed) commonTechnicalGaps.push('геометрические параметры кабеля/раскладки требуют подтверждения');
             if (hasScreen && h.lay!=='triangle') commonTechnicalGaps.push('пофазная модель плоской прокладки требует уточнения');
             if (hasScreen && h.par>1) commonTechnicalGaps.push('не подтверждено взаимное влияние параллельных цепей');
@@ -3200,7 +3200,7 @@
                 o.ok=baseOk && !o.invalid && o.checks.every(c=>c.ok);
                 o.name=names[o.id];
                 o.technicalReasons=[...commonTechnicalGaps];
-                if ((o.id==='single'||o.id==='transp') && !h.opnVerified) o.technicalReasons.push('не выполнен отдельный выбор ОПН и проверка изоляции экранов/муфт');
+                
                 if (o.id==='transp' && nCycles>1) o.technicalReasons.push('требует подтверждения схема соединения промежуточных узлов транспозиции');
                 o.technicalStatus=!o.ok?'fail':o.technicalReasons.length?'preliminary':'confirmed';
             });
@@ -3217,27 +3217,31 @@
             const transpEconomic = {id:'transp',capitalRub:nCycles*h.transpCost*1e6*h.par,annualLossRub:transpAnnualLossRub};
             const economicOptions = [baseEconomic,transpEconomic].filter(Boolean).map(v=>({...v,lifecycleCostRub:v.capitalRub+v.annualLossRub*economicHorizon,
                 paybackYears:v.id==='base'?0:(baseAnnualLossRub!==null&&baseAnnualLossRub>v.annualLossRub?v.capitalRub/(baseAnnualLossRub-v.annualLossRub):Infinity)}));
-            const transpEconomicallyBetter = !!(baseScheme?.technicalStatus==='confirmed'&&options.find(o=>o.id==='transp')?.technicalStatus==='confirmed'&&economicOptions.find(e=>e.id==='transp').lifecycleCostRub<economicOptions.find(e=>e.id==='base').lifecycleCostRub);
-            const selected = baseScheme;
-            const chosenScheme = h.ins!=='XLPE'?'paper':!baseScheme?'none':transpEconomicallyBetter?'transp':baseScheme.id;
-            const schemeOk = h.ins!=='XLPE'||!!baseScheme;
+            const transpOption = options.find(o=>o.id==='transp');
+            const transpPaybackYears = economicOptions.find(e=>e.id==='transp')?.paybackYears ?? Infinity;
+            const transpEconomicallyBetter = !!(transpOption && transpOption.technicalStatus!=='fail' && transpPaybackYears<=economicHorizon);
+            const transpOnlyAdmissible = !baseScheme && transpOption && transpOption.technicalStatus!=='fail';
+            const chosenScheme = h.ins!=='XLPE'?'paper':transpOnlyAdmissible||transpEconomicallyBetter?'transp':baseScheme?baseScheme.id:'none';
+            const selected = chosenScheme==='transp'?transpOption:baseScheme;
+            const schemeOk = h.ins!=='XLPE'||!!selected;
             const finalOk = baseOk && schemeOk;
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
             if(h.ins==='XLPE' && !screenFaultKnown) warnings.push('Не заданы расчётные токи через экран при внешнем трёхфазном КЗ и/или ОЗЗ. Ток жилы и полный ток ОЗЗ не подставляются вместо тока экрана; термическая стойкость экрана и автоматический подбор его сечения не подтверждены.');
-            if(h.ins==='XLPE' && !screenThermalComplete) warnings.push(!iScreenFault3phKa ? 'Не задан ток, фактически протекающий через экран при внешнем трёхфазном КЗ.' : !iozzKnown ? 'Ток ОЗЗ не задан. Проверка термической стойкости экрана при ОЗЗ пропущена; выбор схемы предварительный.' : 'Ток ОЗЗ задан, но ток, фактически протекающий через экран при ОЗЗ, не задан. Проверка термической стойкости экрана при ОЗЗ пропущена.');
+            if(h.ins==='XLPE' && !screenThermalComplete) warnings.push('Не задан ток, фактически протекающий через экран при внешнем трёхфазном КЗ.');
+            if(h.ins==='XLPE' && (!iozzKnown || iScreenFaultEarthKa===null)) warnings.push('Дальнейший расчёт выполнен без учёта ОЗЗ: исходные данные по току ОЗЗ и/или току через экран при ОЗЗ не заданы. Проверка термической стойкости экрана в режиме ОЗЗ не выполнялась.');
             if(h.ins==='XLPE' && groundingGeometry && !groundingGeometry.valid) warnings.push(...groundingGeometry.warnings);
             if(h.ins==='XLPE' && h.lay!=='triangle') warnings.push('Уточнить пофазный расчёт при плоской прокладке.');
             if(h.ins==='XLPE' && h.par>1) warnings.push('Уточнить взаимное влияние параллельных цепей.');
             if(chosenScheme==='transp' && nCycles>1) warnings.push('Расчёт нескольких циклов выполнен по суммарным длинам фазовых позиций при повторении последовательности транспозиции A→B→C в каждом цикле; отдельное заземление экранов в промежуточных узлах и иная схема соединения циклов требуют отдельной модели.');
-            if(chosenScheme==='single'||chosenScheme==='transp') warnings.push('Необходим отдельный выбор ОПН и проверка изоляции экранов и муфт.');
+            
             if(h.ins==='XLPE') warnings.push('Экономический выбор: расчётный рабочий ток принят как приближение среднегодового тока нагрузки; при наличии графика нагрузки следует уточнить годовые потери.');
             const resultStatus = h.ins==='XLPE' ? (!selected?'fail':selected.technicalStatus==='preliminary'?'warning':selected.technicalStatus==='fail'?'fail':'ok') : !finalOk?'fail':warnings.length?'warning':'ok';
             const baseEconomics=economicOptions.find(v=>v.id==='base'), transpEconomics=economicOptions.find(v=>v.id==='transp');
             const selectedEconomics=chosenScheme==='transp'?transpEconomics:baseEconomics;
-            const reason=!baseScheme?'Базовая схема не прошла технические проверки.':chosenScheme==='transp'?'Транспозиция имеет меньшие приведённые затраты, чем базовая схема.':baseScheme.id==='solid'?'При прохождении обеих проверок выбрано двухстороннее заземление как более простое по составу узлов и обслуживанию.':'Выбрано одностороннее заземление с ОПН: двухстороннее заземление не прошло техническую проверку.';
+            const reason=chosenScheme==='transp'?(transpOnlyAdmissible?'Транспозиция выбрана как единственная схема, прошедшая выполненные технические проверки.':'Срок окупаемости транспозиции не превышает заданный экономический горизонт.') : baseScheme?.id==='solid'?'Выбрано двухстороннее глухое заземление как базовая схема.':'Выбрано одностороннее заземление: двухстороннее заземление не прошло техническую проверку.';
             const economicConclusion=baseEconomics&&transpEconomics&&baseScheme?.technicalStatus==='confirmed'&&options.find(o=>o.id==='transp')?.technicalStatus==='confirmed'?' За '+economicHorizon+' лет: базовая схема — '+baseEconomics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽; транспозиция — '+transpEconomics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽.':' Экономическое сравнение не выполняется до подтверждения технической допустимости обеих схем.';
             const failedDetails=options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
-            const selectedTechnicalStatus=chosenScheme==='transp'?'confirmed':(baseScheme?.technicalStatus||'fail');
+            const selectedTechnicalStatus=selected?.technicalStatus||'fail';
             const selectedTechnicalLabel=selectedTechnicalStatus==='confirmed'?'подтверждена':selectedTechnicalStatus==='preliminary'?'предварительная':'не проходит проверку';
             const recommendation=h.ins==='XLPE'
                 ?(!baseScheme?(options.find(o=>o.id==='transp')?.technicalStatus!=='fail'?'Транспозиция проходит расчётные проверки, но базовая схема не подтверждена. Итоговый выбор и экономическое сравнение не выполняются.':'Ни одна схема не прошла обязательные технические проверки. '+failedDetails)
