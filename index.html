@@ -2641,7 +2641,7 @@
             const isResistor = state.hv.neutralMode === 'resistor';
             const isNeutralUnknown = state.hv.neutralMode === 'unknown';
             const faultLabel = document.getElementById('hv-screen-fault-label');
-            if (faultLabel) faultLabel.textContent = isNeutralUnknown ? 'Расчётный ток через экран, кА (если известен)' : isResistor ? 'Ток ОЗЗ, кА (авто; можно задать вручную)' : 'Ток КЗ экрана, кА (авто; можно задать вручную)';
+            if (faultLabel) faultLabel.textContent = 'Расчётный ток, фактически протекающий через экран при внешнем трёхфазном КЗ, кА';
             const nSelCol = document.getElementById('hv-neutral-select-col');
             const iozzCol = document.getElementById('hv-iozz-col');
             if (nSelCol && iozzCol) {
