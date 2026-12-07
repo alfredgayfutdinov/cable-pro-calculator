@@ -1092,7 +1092,7 @@
                       <label class="block">Расстояние между КЛ, мм <select id="hv-v17-gap" onchange="runHvCalculation()" class="pill-control px-2"><option>100</option><option>200</option><option>300</option></select></label>
                       <label class="block"><input type="checkbox" id="hv-v17-n1" checked onchange="runHvCalculation()"> Проверять N−1</label>
                       <label class="block"><input type="checkbox" id="hv-v17-overload" onchange="runHvCalculation()"> Временная перегрузка 1,17 (только при обосновании длительности)</label>
-                      <label class="block">Строительная длина, м <input id="hv-v17-drum" type="number" min="1" value="1200" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
+                      <label class="block">Строительная длина (справочно), м <input id="hv-v17-drum" type="number" min="1" value="1200" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block"><span id="hv-screen-fault-label">Расчётный ток через экран при внешнем 3-фазном КЗ, кА</span> <input id="hv-v17-fault" type="number" min="0.01" step="0.1" placeholder="Не задан" value="" oninput="state.hv.screenFaultAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block">Время КЗ экрана, с (авто; можно задать вручную) <input id="hv-v17-time" type="number" min="0.05" step="0.1" value="1.5" oninput="state.hv.screenTimeAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <div class="mt-2 rounded-xl border border-slate-700/70 bg-slate-900/40 p-3 space-y-2">
@@ -3068,8 +3068,9 @@
 
             const minCyclesBy50V = hasScreen ? Math.max(1, Math.ceil(Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0) / (50 * 3))) : 1;
             const minCyclesBy5kV = hasScreen ? Math.max(1, Math.ceil(uKzInducedKv / (5.0 * 3))) : 1;
-            const minCyclesByDrum = Math.max(1, Math.ceil(h.len / (3*(h.drum || 1200))));
-            const autoCycles = Math.max(minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum);
+            // Строительная длина не ограничивает длину расчётного участка.
+            // Число циклов определяется только проверками наведённых напряжений.
+            const autoCycles = Math.max(minCyclesBy50V, minCyclesBy5kV);
 
             const isManualTransp = hasScreen && h.transpMode === 'manual';
             const transpError = isManualTransp ? validateHvTransp(h) : (autoCycles > 1000 ? 'Слишком много циклов: требуется отдельный расчёт.' : '');
@@ -3122,7 +3123,7 @@
             const maxFaultNodeKv=ikz3OneCableKa*xm*lenKm*maxNodeFactor;
             const passNode50V=!hasScreen||maxOperatingNodeV<=50.0;
             const passNode5kV=!hasScreen||maxFaultNodeKv<=5.0;
-            const passTranspNodes=!transpError&&passNode50V&&passNode5kV&&maxSecLenM<=(h.drum||1200);
+            const passTranspNodes=!transpError&&passNode50V&&passNode5kV;
             const passTranspAll = passTranspNodes && (iDopTransp >= core.cur) && (h.par < 2 || h.checkN1 === false || core.iDopEmerg * kiTranspFactor >= core.cur);
 
             const tauCalc = Math.pow(0.124 + h.tmax / 10000, 2) * 8760;
@@ -3160,7 +3161,7 @@
             const options = [
                 {id:'solid',checks:schemeChecks(kiFactor)},
                 {id:'single',checks:schemeChecks(1,[check('Макс. напряжение экрана',maxNormalV,50,'В',pass50V,1),check('Напряжение при внешнем КЗ',uKzInducedKv,5,'кВ',pass5kV,3)])},
-                {id:'transp',checks:schemeChecks(kiTranspFactor,[check('Макс. напряжение в узле',maxNodeV,50,'В',passNode50V,1),check('Напряжение в узле при внешнем КЗ',uKzNodeKv,5,'кВ',passNode5kV,3),check('Длина участка',maxSecLenM,h.drum||1200,'м',maxSecLenM<=(h.drum||1200),2)]),invalid:transpError}
+                {id:'transp',checks:schemeChecks(kiTranspFactor,[check('Макс. напряжение в узле',maxNodeV,50,'В',passNode50V,1),check('Напряжение в узле при внешнем КЗ',uKzNodeKv,5,'кВ',passNode5kV,3)]),invalid:transpError}
             ];
             options.forEach(o=>{o.ok=baseOk && !o.invalid && o.checks.every(c=>c.ok);o.name=names[o.id];});
             // Preference for simplicity, not a claim of minimum lifecycle cost.
@@ -3204,7 +3205,7 @@
                 if (!el) continue;
                 const raw = String(el.value ?? '').trim();
                 if (raw === '') {
-                    const fallbackValues = {'hv-length':'100 м','hv-load-val':'100 (кВт или А)','hv-cosphi':'0,93','hv-ikz':'15,24 кА','hv-tkz-time':'1,5 с','hv-iozz-val':'не задан (ОЗЗ не проверяется)' , 'hv-iozz-screen-val':'не задан (ток через экран при ОЗЗ не проверяется)','hv-flat-spacing':'100 мм','hv-v17-drum':'1200 м','hv-v17-fault':'не задан (термическая проверка экрана при внешнем 3-фазном КЗ не выполнена)','hv-v17-time':'1,5 с (начальное значение)','hv-maxdrop':'5 %','hv-eco-tmax':'4500 ч/год'};
+                    const fallbackValues = {'hv-length':'100 м','hv-load-val':'100 (кВт или А)','hv-cosphi':'0,93','hv-ikz':'15,24 кА','hv-tkz-time':'1,5 с','hv-iozz-val':'не задан (ОЗЗ не проверяется)' , 'hv-iozz-screen-val':'не задан (ток через экран при ОЗЗ не проверяется)','hv-flat-spacing':'100 мм','hv-v17-drum':'не влияет на выбор схемы (справочно)','hv-v17-fault':'не задан (термическая проверка экрана при внешнем 3-фазном КЗ не выполнена)','hv-v17-time':'1,5 с (начальное значение)','hv-maxdrop':'5 %','hv-eco-tmax':'4500 ч/год'};
                     warnings.push(`${label}: поле пустое; вместо него используется резервное значение программы ${fallbackValues[id] || ''}. Уточните исходные данные.`);
                     el.classList.add('border','border-amber-400');
                     continue;
@@ -3864,7 +3865,7 @@
             const cycleTables = reportCycles.map(p => {
                 const rows = p.secs.map((L,j) => {
                     const u = maxNormalV * L / h.len, uk = ikz3OneCableKa * (L/1000) * xm;
-                    return [String((p.reportCycle-1)*3+j+1), fmt(L,2), fmt(u,2), fmt(uk,3), status(u<=50 && uk<=5 && L<=(h.drum||1200) && !transpError,'Проходит','Не проходит')];
+                    return [String((p.reportCycle-1)*3+j+1), fmt(L,2), fmt(u,2), fmt(uk,3), status(u<=50 && uk<=5 && !transpError,'Проходит','Не проходит')];
                 });
                 return `<div style="page-break-inside:avoid;break-inside:avoid;"><p><b>Цикл ${p.reportCycle} из ${p.reportCycles}</b></p>${reportTable(['Участок','L, м','Uнав.макс, В','UКЗ, кВ','Итог'],rows)}</div>`;
             }).join('');
