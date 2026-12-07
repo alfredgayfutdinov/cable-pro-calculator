@@ -1806,6 +1806,8 @@
                     if (!state.hv.voltageKv) state.hv.voltageKv = 10;
                     // Миграция старых сохранённых состояний: экранные параметры больше не используют ноль как признак «авто».
                     if (!s.hv || typeof s.hv.screenFaultAuto !== 'boolean') state.hv.screenFaultAuto = !(Number(s.hv && s.hv.screenFault) > 0);
+                    if (!Number.isFinite(Number(s.hv && s.hv.singleEndCost))) state.hv.singleEndCost = 50000;
+                    if (s.hv && Number(s.hv.transpCost) === 2.5) state.hv.transpCost = 1.8;
                     if (!s.hv || typeof s.hv.screenTimeAuto !== 'boolean') state.hv.screenTimeAuto = !(Number(s.hv && s.hv.screenTime) > 0);
                     if (!(Number(state.hv.screenFault) > 0)) state.hv.screenFault = 13.2;
                     if (!(Number(state.hv.screenTime) > 0)) state.hv.screenTime = Number(state.hv.t) > 0 ? Number(state.hv.t) : 1.5;
@@ -3441,7 +3443,7 @@
                     </div>
                     
                     <div class="text-[11px] text-slate-300 leading-relaxed bg-[#0b0a17]/80 border border-[#8b5cf6]/25 rounded-xl p-2.5">
-                        Затраты на ${nCycles} цикл. транспозиции: <strong>${transpCostOneChain.toFixed(2)} млн ₽</strong> • Годовая экономия (относительно глухого 2-ст. заземления при τ=${tauCalc.toFixed(0)} ч): <strong>${moneySavedYearMln.toFixed(3)} млн ₽/год</strong> (${wSavedYearKwh.toFixed(0)} кВт·ч) &rarr; расчётная окупаемость: <strong class="text-[#00f2fe]">${paybackStr}</strong>.
+                        Стоимость комплекта ОПН: <strong>${h.singleEndCost.toLocaleString('ru-RU')} ₽</strong>; транспозиции: <strong>${(transpCostOneChain*h.par).toFixed(2)} млн ₽</strong> • Выбор по приведённым затратам за ${economicHorizon} лет. Годовая экономия (относительно глухого 2-ст. заземления при τ=${tauCalc.toFixed(0)} ч): <strong>${moneySavedYearMln.toFixed(3)} млн ₽/год</strong> (${wSavedYearKwh.toFixed(0)} кВт·ч) &rarr; расчётная окупаемость: <strong class="text-[#00f2fe]">${paybackStr}</strong>.
                     </div>
 
                     <!-- 3 ЧЁТКИХ ВЫВОДА СО СХЕМАМИ ПО ВСЕМ СПОСОБАМ ЗАЗЕМЛЕНИЯ -->
@@ -3860,8 +3862,10 @@
                 ['Годовая стоимость потерь в экранах, ₽', ...ecoVariants.map(v=>fmt(v.rub*factor,0))],
                 ['Годовая стоимость учтённых потерь (жилы + экраны), ₽', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000*tauCalc*h.tariff+v.rub)*factor,0))],
                 ['Экономия в год относительно двухстороннего, ₽', ...ecoVariants.map(v=>fmt((ecoVariants[0].rub-v.rub)*factor,0))],
-                ['Расчётная стоимость транспозиции, млн ₽', 'Не задана','Не задана',fmt(transpCostOneChain*factor)],
-                ['Простой срок окупаемости, лет', 'База','Не определён',Number.isFinite(paybackYears)?fmt(paybackYears,1):'Не определён'],
+                ['Капитальные затраты на линию, ₽', '0', fmt(h.singleEndCost,0), fmt(nCycles*h.transpCost*1e6*h.par,0)],
+                ['Годовая стоимость потерь в экранах, ₽', ...ecoVariants.map(v=>fmt(v.rub*factor,0))],
+                ['Приведённые затраты за '+economicHorizon+' лет, ₽', ...ecoVariants.map(v=>fmt((v.id==='solid'?0:v.id==='single'?h.singleEndCost:nCycles*h.transpCost*1e6*h.par)+v.rub*factor*economicHorizon,0))],
+                ['Простой срок окупаемости, лет', 'База', Number.isFinite(economicOptions.find(v=>v.id==='single').paybackYears)?fmt(economicOptions.find(v=>v.id==='single').paybackYears,1):'Не окупается', Number.isFinite(paybackYears)?fmt(paybackYears,1):'Не определён'],
                 ['Расчётные проверки', ...ecoVariants.map(v=>status(v.ok,'Проходит','Не проходит'))]
             ], 'comparison-table');
             // Fixed-size raster charts for Word; identical embedded PNGs in PDF.
