@@ -2995,8 +2995,7 @@
             const screenTime = hasScreen ? (h.screenTimeAuto ? h.t : h.screenTime) : 1;
             const screenFaultInput = document.getElementById('hv-v17-fault');
             const screenTimeInput = document.getElementById('hv-v17-time');
-            if (hasScreen && screenFaultInput && h.screenFaultAuto && screenFaultKnown) screenFaultInput.value = iScreenFaultKa.toFixed(2);
-            if (hasScreen && screenFaultInput && h.screenFaultAuto && isNeutralUnknown) screenFaultInput.value = '';
+            // Ток через экран не выводится автоматически из тока жилы или полного тока ОЗЗ.
             if (hasScreen && screenTimeInput && h.screenTimeAuto) screenTimeInput.value = screenTime.toFixed(2);
             const lnTerm = hasScreen ? Math.log((h.screenTemp + 234.5) / (70 + 234.5)) : 0;
             const sScreenCalc = hasScreen && screenFaultKnown ? iScreenFaultKa*Math.sqrt(screenTime)/Math.min(.191,h.screenTemp===350?Infinity:.226*Math.sqrt(lnTerm)) : null;
@@ -3173,7 +3172,7 @@
                 ['hv-cosphi','cos φ',0.3,1,''],
                 ['hv-ikz','Трёхфазный ток КЗ',0.1,100,'кА'],
                 ['hv-tkz-time','Время отключения КЗ',0.05,10,'с'],
-                ...(isXlpe ? [['hv-iozz-val','Ток ОЗЗ',1,10000,'А'],['hv-iozz-screen-val','Ток через экран при ОЗЗ',0.01,100,'кА']] : []),
+                ...(isXlpe ? [['hv-iozz-val','Ток ОЗЗ',1,10000,'А'],...(String(document.getElementById('hv-iozz-val')?.value??'').trim()!==''?[['hv-iozz-screen-val','Ток через экран при ОЗЗ',0.01,100,'кА']]:[])] : []),
                 ['hv-flat-spacing','Шаг фаз при плоской прокладке',40,500,'мм'],
                 ...(isXlpe ? [['hv-v17-drum','Строительная длина',1,10000,'м'],['hv-v17-fault','Ток через экран при внешнем трёхфазном КЗ',0.01,100,'кА'],['hv-v17-time','Время КЗ экрана',0.05,10,'с']] : []),
                 ['hv-maxdrop','Допустимое падение напряжения',0.5,15,'%'],
@@ -3265,7 +3264,7 @@
             if (model.finalOk && model.warnings.length) model.resultStatus = 'warning';
             if (inputAuditWarnings.length) model.recommendation += ' Внимание: часть исходных данных не подтверждена или требует уточнения; см. предупреждения.';
             renderHvInputAudit(inputAuditWarnings);
-            const { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, dmitrievGrounding, isResistorNeutral, screenFaultKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = model;
+            const { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, dmitrievGrounding, isResistorNeutral, screenFaultKnown, screenThermalComplete, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = model;
             const screenTime = h.ins === 'XLPE' ? (h.screenTimeAuto ? h.t : h.screenTime) : 1;
             const activeCore = autoCore, activeScr = autoScr, gndCore = core, gndScr = scr;
             const recCoreIdx = allCores.findIndex(x => x.okAll), recScrIdx = allScreens.findIndex(x => x.ok);
@@ -3278,7 +3277,7 @@
             const coreSlice = hvWindow(allCores, recCoreIdx !== -1 ? recCoreIdx : allCores.length-1-HV_ROWS_AFTER);
             const scrSlice = hvWindow(allScreens, recScrIdx !== -1 ? recScrIdx : 0);
             const parPrefix = h.par > 1 ? `${h.par} × ` : '';
-            const faultLabelShort = !h.screenFaultAuto ? 'Iэкр.зад' : isResistorNeutral ? 'Iозз' : 'I⁽²⁾кз';
+            const faultLabelShort = 'Iэкр,max';
 
             const gndCoreSel = document.getElementById('hv-gnd-core-select');
             if (gndCoreSel) {
