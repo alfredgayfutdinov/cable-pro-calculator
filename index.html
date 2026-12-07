@@ -942,8 +942,8 @@
                             </div>
         <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
                                 <div class="min-w-0">
-                                    <div class="text-xs font-semibold text-slate-100">Стоимость одностороннего заземления с ОПН</div>
-                                    <div class="text-[10px] text-slate-400">Полный комплект для одной кабельной линии</div>
+                                    <div class="text-xs font-semibold text-slate-100">Справочная стоимость комплекта ОПН</div>
+                                    <div class="text-[10px] text-slate-400">Для информации; не участвует в экономическом выборе</div>
                                 </div>
                                 <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-eco-single-cost" type="number" min="0" step="1000" value="50000" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">₽</span></div>
                             </div>
@@ -953,6 +953,13 @@
                                     <div class="text-[10px] text-slate-400">Затраты на один цикл для одной цепи</div>
                                 </div>
                                 <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2 shadow-[inset_0_0_12px_rgba(251,191,36,0.04)]"><input id="hv-eco-cost" type="number" step="0.1" value="1.8" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">млн ₽</span></div>
+                            </div>
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-semibold text-slate-100">Горизонт экономического сравнения</div>
+                                    <div class="text-[10px] text-slate-400">Базовая схема против транспозиции</div>
+                                </div>
+                                <div class="flex items-center justify-end gap-2"><div class="flex w-24 min-w-[6rem] shrink-0 items-center rounded-lg border border-amber-300/45 bg-amber-300/[0.10] px-3 py-2"><input id="hv-eco-horizon" type="number" min="1" max="50" step="1" value="10" oninput="runHvCalculation()" class="w-full min-w-0 bg-transparent text-right font-mono text-xs font-bold text-amber-50 outline-none"></div><span class="min-w-[4.5rem] whitespace-nowrap text-left text-[10px] font-semibold text-amber-200">лет</span></div>
                             </div>
         <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-3 rounded-xl border border-slate-600/55 bg-slate-800/45 px-3 py-2.5 shadow-sm transition-colors hover:border-amber-400/30">
                                 <div class="min-w-0">
@@ -3205,19 +3212,21 @@
             });
             // Экономика считается для справки по всем вариантам, но не определяет их технический статус.
             // Расчётный ток используется как приближение среднегодового тока при отсутствии графика нагрузки.
-            const economicHorizon = Math.max(1, Number(h.horizon) || 10);
+            const economicHorizon = Math.min(50,Math.max(1,Number(h.horizon)||10));
             const annualScreenCost = watts => Math.max(0, watts / 1000 * tauCalc * h.tariff * h.par);
-            const economicOptions = [
-                {id:'solid',capitalRub:0,annualLossRub:annualScreenCost(pScreenSolidWatts)},
-                {id:'single',capitalRub:h.singleEndCost,annualLossRub:0},
-                {id:'transp',capitalRub:nCycles*h.transpCost*1e6*h.par,annualLossRub:annualScreenCost(pScreenTranspWatts)}
-            ].map(v=>({...v,lifecycleCostRub:v.capitalRub+v.annualLossRub*economicHorizon,
-                paybackYears:v.id==='solid'?0:(annualScreenCost(pScreenSolidWatts)-v.annualLossRub)>0
-                    ?v.capitalRub/(annualScreenCost(pScreenSolidWatts)-v.annualLossRub):Infinity}));
-            options.forEach(o=>{o.economics=economicOptions.find(e=>e.id===o.id);});
-            const selected = h.ins==='XLPE' ? options.filter(o=>o.technicalStatus!=='fail').sort((a,b)=>a.economics.lifecycleCostRub-b.economics.lifecycleCostRub)[0] || null : null;
-            const chosenScheme = h.ins!=='XLPE'?'paper':selected?.id||'none';
-            const schemeOk = h.ins!=='XLPE'||!!selected;
+            // Сначала выбираем базовую схему технически. При равной допустимости приоритет у более простой двухсторонней.
+            const baseCandidates = options.filter(o=>(o.id==='solid'||o.id==='single')&&o.technicalStatus!=='fail');
+            const baseScheme = baseCandidates.find(o=>o.id==='solid')||baseCandidates.find(o=>o.id==='single')||null;
+            const baseAnnualLossRub = baseScheme?annualScreenCost(baseScheme.id==='solid'?pScreenSolidWatts:0):null;
+            const transpAnnualLossRub = annualScreenCost(pScreenTranspWatts);
+            const baseEconomic = baseScheme?{id:'base',capitalRub:0,annualLossRub:baseAnnualLossRub}:null;
+            const transpEconomic = {id:'transp',capitalRub:nCycles*h.transpCost*1e6*h.par,annualLossRub:transpAnnualLossRub};
+            const economicOptions = [baseEconomic,transpEconomic].filter(Boolean).map(v=>({...v,lifecycleCostRub:v.capitalRub+v.annualLossRub*economicHorizon,
+                paybackYears:v.id==='base'?0:(baseAnnualLossRub!==null&&baseAnnualLossRub>v.annualLossRub?v.capitalRub/(baseAnnualLossRub-v.annualLossRub):Infinity)}));
+            const transpEconomicallyBetter = !!(baseScheme?.technicalStatus==='confirmed'&&options.find(o=>o.id==='transp')?.technicalStatus==='confirmed'&&economicOptions.find(e=>e.id==='transp').lifecycleCostRub<economicOptions.find(e=>e.id==='base').lifecycleCostRub);
+            const selected = baseScheme;
+            const chosenScheme = h.ins!=='XLPE'?'paper':!baseScheme?'none':transpEconomicallyBetter?'transp':baseScheme.id;
+            const schemeOk = h.ins!=='XLPE'||!!baseScheme;
             const finalOk = baseOk && schemeOk;
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
             if(h.ins==='XLPE' && !screenFaultKnown) warnings.push('Не заданы расчётные токи через экран при внешнем трёхфазном КЗ и/или ОЗЗ. Ток жилы и полный ток ОЗЗ не подставляются вместо тока экрана; термическая стойкость экрана и автоматический подбор его сечения не подтверждены.');
@@ -3230,17 +3239,18 @@
             if(chosenScheme==='single'||chosenScheme==='transp') warnings.push('Необходим отдельный выбор ОПН и проверка изоляции экранов и муфт.');
             if(h.ins==='XLPE') warnings.push('Экономический выбор: расчётный рабочий ток принят как приближение среднегодового тока нагрузки; при наличии графика нагрузки следует уточнить годовые потери.');
             const resultStatus = h.ins==='XLPE' ? (!selected?'fail':selected.technicalStatus==='preliminary'?'warning':selected.technicalStatus==='fail'?'fail':'ok') : !finalOk?'fail':warnings.length?'warning':'ok';
-            const selectedEconomics = economicOptions.find(v=>v.id===chosenScheme);
-            const reason = chosenScheme==='solid'?'Двухстороннее заземление имеет минимальные приведённые затраты за принятый срок оценки.':chosenScheme==='single'?'Одностороннее заземление с ОПН имеет минимальные приведённые затраты среди технически допустимых вариантов.':chosenScheme==='transp'?'Транспозиция имеет минимальные приведённые затраты среди технически допустимых вариантов.':'';
-            const economicConclusion = selectedEconomics ? ' Приведённые затраты выбранной схемы за '+economicHorizon+' лет: '+selectedEconomics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽.' : '';
-            const failedDetails = options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
-            const selectedTechnicalStatus = selected?.technicalStatus || 'fail';
-            const selectedTechnicalLabel = selectedTechnicalStatus==='confirmed'?'подтверждена':selectedTechnicalStatus==='preliminary'?'предварительная':'не проходит проверку';
-            const recommendation = h.ins==='XLPE'
-                ? (selected
-                    ? 'Экономически предпочтительный вариант: '+names[chosenScheme]+'. Технический статус: '+selectedTechnicalLabel+'. '+(selectedTechnicalStatus==='preliminary'?'Техническое подтверждение не завершено: '+selected.technicalReasons.join('; ')+'. ':'')+reason+economicConclusion+' Экономическая выгода не является подтверждением технической допустимости.'
-                    : 'Ни одна схема не прошла обязательные технические проверки. Экономическое ранжирование не может служить основанием для выбора. '+failedDetails)
-                : (!finalOk?'Не пройдены проверки: '+failures.join(', '):'Трёхжильный кабель проходит выполненные проверки жилы.');
+            const baseEconomics=economicOptions.find(v=>v.id==='base'), transpEconomics=economicOptions.find(v=>v.id==='transp');
+            const selectedEconomics=chosenScheme==='transp'?transpEconomics:baseEconomics;
+            const reason=!baseScheme?'Базовая схема не прошла технические проверки.':chosenScheme==='transp'?'Транспозиция имеет меньшие приведённые затраты, чем базовая схема.':baseScheme.id==='solid'?'При прохождении обеих проверок выбрано двухстороннее заземление как более простое по составу узлов и обслуживанию.':'Выбрано одностороннее заземление с ОПН: двухстороннее заземление не прошло техническую проверку.';
+            const economicConclusion=baseEconomics&&transpEconomics&&baseScheme?.technicalStatus==='confirmed'&&options.find(o=>o.id==='transp')?.technicalStatus==='confirmed'?' За '+economicHorizon+' лет: базовая схема — '+baseEconomics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽; транспозиция — '+transpEconomics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽.':' Экономическое сравнение не выполняется до подтверждения технической допустимости обеих схем.';
+            const failedDetails=options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
+            const selectedTechnicalStatus=chosenScheme==='transp'?'confirmed':(baseScheme?.technicalStatus||'fail');
+            const selectedTechnicalLabel=selectedTechnicalStatus==='confirmed'?'подтверждена':selectedTechnicalStatus==='preliminary'?'предварительная':'не проходит проверку';
+            const recommendation=h.ins==='XLPE'
+                ?(!baseScheme?(options.find(o=>o.id==='transp')?.technicalStatus!=='fail'?'Транспозиция проходит расчётные проверки, но базовая схема не подтверждена. Итоговый выбор и экономическое сравнение не выполняются.':'Ни одна схема не прошла обязательные технические проверки. '+failedDetails)
+                :'Базовый технический вариант: '+names[baseScheme.id]+'. Статус: '+(baseScheme.technicalStatus==='confirmed'?'подтверждён':'предварительный')+'. '+reason+(baseScheme.technicalStatus!=='confirmed'?' Техническое подтверждение не завершено: '+baseScheme.technicalReasons.join('; ')+'.':'')+
+                (transpEconomics&&options.find(o=>o.id==='transp')?.technicalStatus==='confirmed'?(transpEconomicallyBetter?' Транспозиция экономически целесообразна на заданном горизонте.':'Транспозиция технически проходит, но экономически нецелесообразна; сохраняется базовая схема.'):' Транспозиция не допущена к экономическому сравнению до технического подтверждения.')+economicConclusion+' Экономическая оценка не заменяет проектную проверку.')
+                :(!finalOk?'Не пройдены проверки: '+failures.join(', '):'Трёхжильный кабель проходит выполненные проверки жилы.');
             return { economicOptions, economicHorizon, allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, screenThermalComplete, screenSelectionSource, catalogScreenSec, catalogScreenOk, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
         }
 
@@ -3328,6 +3338,7 @@
             h.tariff = Math.max(0, Number(document.getElementById('hv-eco-tariff').value));
             h.singleEndCost = Math.max(0, Number(document.getElementById('hv-eco-single-cost').value));
             h.tmax = Math.min(8760, Math.max(100, +document.getElementById('hv-eco-tmax').value || 4500));
+            h.horizon = Math.min(50,Math.max(1,Number(document.getElementById('hv-eco-horizon')?.value)||10));
             h.transpCost = Math.max(0, Number(document.getElementById('hv-eco-cost').value));
             saveState();
 
@@ -3388,7 +3399,7 @@
             const renderCheck = c => `<div class="flex justify-between gap-2 text-[11px]"><span class="text-slate-300">${c.name}</span><strong class="${c.ok?'text-emerald-400':'text-rose-400'} text-right">${c.actual.toFixed(c.digits)} ${c.ok?'≤':'>'} ${c.limit.toFixed(c.digits)} ${c.unit} ${c.ok?'✓':'✕'}</strong></div>`;
             const technicalLabel = status => status==='confirmed'?'Подтверждена':status==='preliminary'?'Предварительная':'Не проходит проверку';
             const technicalClass = status => status==='confirmed'?'text-emerald-400':status==='preliminary'?'text-amber-300':'text-rose-400';
-            const schemeRecHtml = `<div class="space-y-2"><div class="text-[11px] text-slate-300">${selected?'Экономически предпочтительный вариант: '+reason:'Нет схем, прошедших обязательные проверки.'}</div>${(selected?.checks||options[0].checks).map(renderCheck).join('')}${h.par===1||h.checkN1===false?'<div class="text-[10px] text-slate-400">N−1: не применяется.</div>':''}${warnings.length?`<div class="text-[11px] text-amber-300 border border-amber-400/35 rounded-xl p-2.5">${warnings.map(w=>'<div>• '+w+'</div>').join('')}</div>`:''}<div class="space-y-1">${options.map(o=>`<div class="border rounded-xl p-2 ${o.technicalStatus==='confirmed'?'border-emerald-500/30':o.technicalStatus==='preliminary'?'border-amber-500/30':'border-rose-500/30'}"><div class="flex justify-between gap-2 text-[11px]"><strong>${o.name}</strong><span class="${technicalClass(o.technicalStatus)}">${technicalLabel(o.technicalStatus)}</span></div><div class="text-[10px] text-slate-300 mt-1">Приведённые затраты: ${o.economics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})} ₽ ${o.id===chosenScheme?'· экономически предпочтительный':''}</div>${o.technicalReasons.length?'<div class="text-amber-300 text-[10px] mt-1">'+o.technicalReasons.map(x=>'• '+x).join('<br>')+'</div>':''}${o.invalid?'<div class="text-rose-300 text-[10px]">'+o.invalid+'</div>':''}${o.checks.filter(c=>!c.ok).map(renderCheck).join('')}${o.id==='transp'&&o.ok?'<div class="text-[10px] text-slate-400">Условная окупаемость: '+paybackStr+'</div>':''}</div>`).join('')}</div><div class="text-[10px] text-slate-400">Экономическое ранжирование не подтверждает техническую допустимость схемы.</div></div>`;
+            const schemeRecHtml = `<div class="space-y-2"><div class="text-[11px] text-slate-300">${selected?'Экономически предпочтительный вариант: '+reason:'Нет схем, прошедших обязательные проверки.'}</div>${(selected?.checks||options[0].checks).map(renderCheck).join('')}${h.par===1||h.checkN1===false?'<div class="text-[10px] text-slate-400">N−1: не применяется.</div>':''}${warnings.length?`<div class="text-[11px] text-amber-300 border border-amber-400/35 rounded-xl p-2.5">${warnings.map(w=>'<div>• '+w+'</div>').join('')}</div>`:''}<div class="space-y-1">${options.map(o=>`<div class="border rounded-xl p-2 ${o.technicalStatus==='confirmed'?'border-emerald-500/30':o.technicalStatus==='preliminary'?'border-amber-500/30':'border-rose-500/30'}"><div class="flex justify-between gap-2 text-[11px]"><strong>${o.name}</strong><span class="${technicalClass(o.technicalStatus)}">${technicalLabel(o.technicalStatus)}</span></div><div class="text-[10px] text-slate-300 mt-1">Техническая проверка: ${o.checks.every(c=>c.ok)?'расчётные критерии пройдены':'есть непрохождение'} ${o.id===chosenScheme?'· выбранный вариант':''}</div>${o.technicalReasons.length?'<div class="text-amber-300 text-[10px] mt-1">'+o.technicalReasons.map(x=>'• '+x).join('<br>')+'</div>':''}${o.invalid?'<div class="text-rose-300 text-[10px]">'+o.invalid+'</div>':''}${o.checks.filter(c=>!c.ok).map(renderCheck).join('')}${o.id==='transp'&&o.ok?'<div class="text-[10px] text-slate-400">Условная окупаемость: '+paybackStr+'</div>':''}</div>`).join('')}</div><div class="text-[10px] text-slate-400">Экономика сравнивает только выбранную базовую схему и транспозицию; вариант с ОПН не участвует в стоимостном ранжировании. Сравнение допускается только при подтверждённом техническом статусе обеих схем.</div></div>`;
 
             const getCoreFailReason = (x) => {
                 if (!x.okI) return 'Ток > Iдоп';
