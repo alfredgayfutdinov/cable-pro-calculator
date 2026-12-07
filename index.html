@@ -3962,32 +3962,23 @@
                 });
                 return `<div style="page-break-inside:avoid;break-inside:avoid;"><p><b>Цикл ${p.reportCycle} из ${p.reportCycles}</b></p>${reportTable(['Участок','L, м','Uнав.макс, В','UКЗ, кВ','Итог'],rows)}</div>`;
             }).join('');
+            const baseWatts = !baseScheme ? 0 : baseScheme.id==='solid' ? pScreenSolidWatts : 0;
             const ecoVariants = [
-                {name:'Двухстороннее', watts:pScreenSolidWatts, color:'#64748b', ok:baseOk && okSolidBonding},
-                {name:'Одностороннее', watts:0, color:'#D97706', ok:baseOk && passSingleEnded},
-                {name:'Транспозиция', watts:pScreenTranspWatts, color:'#15803D', ok:baseOk && passTranspAll}
-            ].map(v => ({...v, kw:v.watts/1000, year:v.watts/1000*tauCalc, rub:v.watts/1000*tauCalc*h.tariff}));
-            const economicTable = chainCount => {
-                // Стоимость ОПН — на всю линию; для таблицы одной цепи распределяем её пропорционально.
-                // Транспозиция тарифицируется за цикл на одну цепь.
-                const singleCapital = h.singleEndCost * chainCount / Math.max(1, h.par);
-                const transpCapital = nCycles * h.transpCost * 1e6 * chainCount;
-                return reportTable(['Показатель', ...ecoVariants.map(v=>v.name)], [
-                    ['Потери в жилах, кВт', ...ecoVariants.map(()=>fmt(pCoreOneChainWatts/1000*chainCount))],
-                    ['Потери в экранах, кВт', ...ecoVariants.map(v=>fmt(v.kw*chainCount))],
-                    ['Суммарные учтённые потери, кВт', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000+v.kw)*chainCount))],
-                    ['Годовые потери в экранах, кВт·ч', ...ecoVariants.map(v=>fmt(v.year*chainCount,0))],
-                    ['Годовая стоимость потерь в экранах, ₽', ...ecoVariants.map(v=>fmt(v.rub*chainCount,0))],
-                    ['Годовая стоимость учтённых потерь (жилы + экраны), ₽', ...ecoVariants.map(v=>fmt((pCoreOneChainWatts/1000*tauCalc*h.tariff+v.rub)*chainCount,0))],
-                    ['Экономия в год относительно двухстороннего, ₽', ...ecoVariants.map(v=>fmt((ecoVariants[0].rub-v.rub)*chainCount,0))],
-                    ['Капитальные затраты, ₽', '0', fmt(singleCapital,0), fmt(transpCapital,0)],
-                    ['Приведённые затраты за '+economicHorizon+' лет, ₽', ...ecoVariants.map(v=>fmt((v.id==='solid'?0:v.id==='single'?singleCapital:transpCapital)+v.rub*chainCount*economicHorizon,0))],
-                    ['Простой срок окупаемости, лет', 'База',
-                        Number.isFinite(economicOptions.find(v=>v.id==='single').paybackYears)?fmt(economicOptions.find(v=>v.id==='single').paybackYears,1):'Не окупается',
-                        Number.isFinite(economicOptions.find(v=>v.id==='transp').paybackYears)?fmt(economicOptions.find(v=>v.id==='transp').paybackYears,1):'Не определён'],
-                    ['Расчётные проверки', ...ecoVariants.map(v=>status(v.ok,'Проходит','Не проходит'))]
-                ], 'comparison-table');
-            };
+                {id:'base',name:baseScheme?names[baseScheme.id]:'Базовая схема не выбрана',watts:baseWatts,color:'#64748b',ok:!!baseScheme&&baseScheme.technicalStatus==='confirmed'},
+                {id:'transp',name:'Транспозиция экранов',watts:pScreenTranspWatts,color:'#15803D',ok:options.find(o=>o.id==='transp')?.technicalStatus==='confirmed'}
+            ].map(v=>({...v,kw:v.watts/1000,year:v.watts/1000*tauCalc,rub:v.watts/1000*tauCalc*h.tariff}));
+            const economicTable = chainCount => reportTable(['Показатель',...ecoVariants.map(v=>v.name)],[
+                ['Потери в экранах, кВт',...ecoVariants.map(v=>fmt(v.kw*chainCount))],
+                ['Годовые потери в экранах, кВт·ч',...ecoVariants.map(v=>fmt(v.year*chainCount,0))],
+                ['Годовая стоимость потерь в экранах, ₽',...ecoVariants.map(v=>fmt(v.rub*chainCount,0))],
+                ['Капитальные затраты, ₽','0',fmt(nCycles*h.transpCost*1e6*chainCount,0)],
+                ['Приведённые затраты за '+economicHorizon+' лет, ₽',
+                    baseEconomics?fmt(baseEconomics.lifecycleCostRub*chainCount/Math.max(1,h.par),0):'Не рассчитаны',
+                    transpEconomics?fmt(transpEconomics.lifecycleCostRub*chainCount/Math.max(1,h.par),0):'Не рассчитаны'],
+                ['Срок окупаемости транспозиции, лет','Базовая схема',
+                    Number.isFinite(transpEconomics?.paybackYears)?fmt(transpEconomics.paybackYears,1):'Не окупается / нет экономии'],
+                ['Технический статус',status(ecoVariants[0].ok,'Подтверждена','Не подтверждена'),status(ecoVariants[1].ok,'Подтверждена','Не подтверждена')]
+            ],'comparison-table');
             // Fixed-size raster charts for Word; identical embedded PNGs in PDF.
             const economicChart = (title, unit, field, digits) => {
                 const c=document.createElement('canvas'); c.width=1200; c.height=380;
@@ -4007,7 +3998,7 @@
             };
             const economicsHtml = `<h3>5.1. Сравнение экономических показателей на одну цепь</h3>${economicTable(1)}
                 <h3>5.2. Показатели по всей кабельной линии (n = ${h.par})</h3>${economicTable(h.par)}
-                <p class="report-note">Годовые потери оценены по расчётному времени максимальных потерь τ. При отсутствии среднегодового графика нагрузки расчётный рабочий ток принят как приближение среднегодового тока. Учитываются потери в жилах и циркулирующие токи экранов; диэлектрические и прочие потери не включены. Масштабирование на n цепей предполагает одинаковые цепи и равномерное распределение нагрузки. В экономическом сравнении приняты редактируемые капитальные затраты: комплект одностороннего заземления с ОПН — ${h.singleEndCost} ₽ на линию; один цикл транспозиции — ${h.transpCost} млн ₽ на цепь. Приведённые затраты сравниваются за ${economicHorizon} лет без дисконтирования. Непрошедшие технические проверки варианты приведены только для сравнения; расчёт не является инвестиционным обоснованием выбора.</p>
+                <p class="report-note">Годовые потери оценены по расчётному времени максимальных потерь τ. При отсутствии среднегодового графика нагрузки расчётный рабочий ток принят как приближение среднегодового тока. Учитываются потери в жилах и циркулирующие токи экранов; диэлектрические и прочие потери не включены. Масштабирование на n цепей предполагает одинаковые цепи и равномерное распределение нагрузки. Экономически сравниваются только выбранная базовая схема и транспозиция. Стоимость комплекта ОПН ${h.singleEndCost} ₽ справочная и не участвует в выборе между двухсторонним и односторонним заземлением. Сравнение проводится за ${economicHorizon} лет без дисконтирования и только после подтверждения технической допустимости обеих схем.</p>
                 <h3>5.3. Диаграммы по всей линии</h3>
                 ${economicChart('Годовые потери электроэнергии в экранах','кВт·ч','year',0)}
                 ${economicChart('Годовая стоимость потерь в экранах','₽','rub',0)}`;
