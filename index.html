@@ -3145,6 +3145,16 @@
             saveState();
 
             const model = buildHvModel(h);
+            if (model.groundingGeometry) {
+                const gg = model.groundingGeometry;
+                const manual = h.groundingGeometry?.manual || {};
+                const doutEl = document.getElementById('hv-ground-dout');
+                const dscrEl = document.getElementById('hv-ground-dscr');
+                const spacingEl = document.getElementById('hv-ground-spacing');
+                if (doutEl) { doutEl.value = manual.dOut ?? ''; doutEl.placeholder = gg.geom.dOut.toFixed(1)+' (ХКА)'; }
+                if (dscrEl) { dscrEl.value = manual.dScr ?? ''; dscrEl.placeholder = gg.geom.dScr.toFixed(1)+' (оценка)'; }
+                if (spacingEl) { spacingEl.value = gg.manual.centerSpacing ? (h.groundingGeometry.centerSpacingMm ?? '') : ''; spacingEl.placeholder = gg.centerSpacing.toFixed(1)+' (сомкнуто)'; }
+            }
             model.warnings.push(...inputAuditWarnings);
             if (model.finalOk && model.warnings.length) model.resultStatus = 'warning';
             if (inputAuditWarnings.length) model.recommendation += ' Внимание: часть исходных данных не подтверждена или требует уточнения; см. предупреждения.';
