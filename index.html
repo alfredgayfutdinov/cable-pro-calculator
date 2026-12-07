@@ -1081,6 +1081,22 @@
                       <label class="block">Строительная длина, м <input id="hv-v17-drum" type="number" min="1" value="1200" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block"><span id="hv-screen-fault-label">Ток КЗ экрана, кА (авто; можно задать вручную)</span> <input id="hv-v17-fault" type="number" min="0.1" step="0.1" value="13.2" oninput="state.hv.screenFaultAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block">Время КЗ экрана, с (авто; можно задать вручную) <input id="hv-v17-time" type="number" min="0.05" step="0.1" value="1.5" oninput="state.hv.screenTimeAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
+                      <div class="mt-2 rounded-xl border border-slate-700/70 bg-slate-900/40 p-3 space-y-2">
+                        <div class="text-xs font-bold text-slate-200">Геометрия кабелей — ХКА, АПвПг-10</div>
+                        <div class="text-[11px] text-slate-400">Сомкнутый треугольник. Пустое поле использует справочное значение; заполненное поле — ручную корректировку. Диаметры в мм.</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <label class="block text-[11px] text-slate-300">Наружный диаметр D, мм
+                            <input id="hv-ground-dout" type="number" min="1" step="0.1" placeholder="ХКА" oninput="state.hv.groundingGeometry=state.hv.groundingGeometry||{manual:{}};state.hv.groundingGeometry.manual=state.hv.groundingGeometry.manual||{};state.hv.groundingGeometry.manual.dOut=this.value===''?null:+this.value;runHvCalculation()" class="pill-control w-full px-2">
+                          </label>
+                          <label class="block text-[11px] text-slate-300">Средний диаметр экрана dэ, мм
+                            <input id="hv-ground-dscr" type="number" min="1" step="0.1" placeholder="Расчётное ХКА" oninput="state.hv.groundingGeometry=state.hv.groundingGeometry||{manual:{}};state.hv.groundingGeometry.manual=state.hv.groundingGeometry.manual||{};state.hv.groundingGeometry.manual.dScr=this.value===''?null:+this.value;runHvCalculation()" class="pill-control w-full px-2">
+                          </label>
+                          <label class="block text-[11px] text-slate-300">Шаг между осями S, мм
+                            <input id="hv-ground-spacing" type="number" min="1" step="0.1" placeholder="Сомкнуто: D" oninput="state.hv.groundingGeometry=state.hv.groundingGeometry||{manual:{}};state.hv.groundingGeometry.centerSpacingMm=this.value===''?null:+this.value;runHvCalculation()" class="pill-control w-full px-2">
+                          </label>
+                        </div>
+                        <div class="text-[10px] text-slate-500">dэ в каталоге ХКА отдельно не нормирован: исходное значение вычисляется по наружному диаметру и толщине слоёв конструкции, поэтому помечается как оценочное. Для проектного расчёта уточните его по паспорту/чертежу кабеля.</div>
+                      </div>
                       <div>Расчёт экранов оценочный; окончательное проектное решение требует подтверждения. Геометрия экрана, если не введены паспортные параметры, является расчётной оценкой, а не данными изготовителя.</div>
                     </div>
                 </div>
@@ -1522,14 +1538,143 @@
             630: { dOut: 56, dScr: 47, rCore: 15.0 }
         };
 
-        function getCableGeometry(coreSec, screenSec) {
-            const c=HKA[coreSec];
-            if(!c) return XLPE_GEOM_DB[240];
-            // Средний диаметр экрана не опубликован; оценка, не паспорт.
-            const wire = Math.sqrt(4*c.screen/(Math.PI*24));
-            const dScr = c.d - 5 - wire;
-            const delta = Math.max(0, Math.sqrt(4*screenSec/(Math.PI*24))-wire)*2;
-            return {dOut:c.d+delta,dScr:dScr+delta/2,rCore:Math.sqrt(coreSec/Math.PI),estimated:true};
+        // Геометрические исходные данные ХКА для одножильных АПвПг-10.
+        // dOut — табличный наружный диаметр кабеля для базового сечения экрана.
+        // dScr — расчётный средний диаметр металлического экрана: наружный диаметр
+        // минус две номинальные толщины оболочки и номинальная толщина экрана.
+        // ХКА публикует dOut и толщины слоёв, но не отдельный dScr; поэтому dScr
+        // помечается как расчётный и доступен для ручной корректировки.
+        const HKA_GROUNDING_GEOM_10KV = {
+            50:{dOut:25.7,baseScreen:16},
+            70:{dOut:27.2,baseScreen:16},
+            95:{dOut:28.8,baseScreen:16},
+            120:{dOut:30.2,baseScreen:16},
+            150:{dOut:32.3,baseScreen:25},
+            185:{dOut:34.0,baseScreen:25},
+            240:{dOut:36.2,baseScreen:25},
+            300:{dOut:39.0,baseScreen:25},
+            400:{dOut:42.2,baseScreen:35},
+            500:{dOut:44.9,baseScreen:35},
+            630:{dOut:48.6,baseScreen:35},
+            800:{dOut:52.3,baseScreen:35}
+        };
+        const HKA_GROUNDING_LAYER_10KV = {insulationMm:2.6, conductorScreenMm:0.6, insulationScreenMm:0.6, metalScreenMm:0.6};
+
+        function getCableGeometry(coreSec, screenSec, overrides={}) {
+            const c=HKA[coreSec], cat=HKA_GROUNDING_GEOM_10KV[coreSec];
+            if(!c || !cat) return {dOut:0,dScr:0,estimated:true,source:'Нет строки в справочнике ХКА'};
+            const layers = HKA_GROUNDING_LAYER_10KV;
+            const baseDOut = cat.dOut;
+            // ХКА задаёт толщину оболочки по диаметру кабеля под оболочкой.
+            // Определяем её итерационно, а не по готовому наружному диаметру.
+            let sheathMm = 2.5;
+            for(let n=0;n<4;n++){
+                const underSheathD = baseDOut-2*sheathMm;
+                sheathMm = underSheathD<=40 ? 2.5 : underSheathD<=50 ? 2.7 : underSheathD<=60 ? 2.9 : 3.5;
+            }
+            // По Дмитриеву: dэ = d - 2·Δоб; металлический экран повторно не вычитается.
+            const baseDScr = baseDOut - 2*sheathMm;
+            // При увеличении сечения экрана учитываем изменение радиального габарита
+            // условного пучка проволок; оценка применяется только к геометрии, не к R экрана.
+            const baseWire = Math.sqrt(4*cat.baseScreen/(Math.PI*24));
+            const actualWire = Math.sqrt(4*screenSec/(Math.PI*24));
+            const delta = Math.max(0,(actualWire-baseWire)*2);
+            const dOutCatalogAdjusted = baseDOut + delta;
+            const dScrCatalogAdjusted = baseDScr + delta/2;
+            const manual = overrides || {};
+            const dOut = Number.isFinite(+manual.dOut) && +manual.dOut>0 ? +manual.dOut : dOutCatalogAdjusted;
+            const dScr = Number.isFinite(+manual.dScr) && +manual.dScr>0 ? +manual.dScr : dScrCatalogAdjusted;
+            return {
+                dOut,dScr,baseDOut,baseDScr,sheathMm,screenThicknessMm:layers.metalScreenMm,
+                screenSection:screenSec,baseScreen:cat.baseScreen,
+                rCore:Math.sqrt(coreSec/Math.PI),
+                source:'ХКА, АПвПг-10; dэ расчётный по слоям конструкции',
+                dOutManual:Number.isFinite(+manual.dOut)&&+manual.dOut>0,
+                dScrManual:Number.isFinite(+manual.dScr)&&+manual.dScr>0,
+                estimated:true
+            };
+        }
+
+        function calcHvGroundingGeometry(h, core, screenSec) {
+            const saved = h.groundingGeometry || {};
+            const manual = saved.manual || {};
+            const geom = getCableGeometry(core.sec, screenSec, manual);
+            const centerSpacing = Number.isFinite(+saved.centerSpacingMm) && +saved.centerSpacingMm>0
+                ? +saved.centerSpacingMm : geom.dOut;
+            const radius = geom.dOut/2;
+            const halfHeight = centerSpacing*Math.sqrt(3)/2;
+            const points = [
+                {phase:'A',x:-centerSpacing/2,y:-halfHeight/3},
+                {phase:'B',x:centerSpacing/2,y:-halfHeight/3},
+                {phase:'C',x:0,y:2*halfHeight/3}
+            ];
+            const clearGap = centerSpacing-geom.dOut;
+            const valid = geom.dOut>0 && geom.dScr>0 && centerSpacing>=geom.dOut-1e-9;
+            return {
+                layout:'triangle',layoutName:'Сомкнутый треугольник',
+                source:geom.source,geom,centerSpacing,clearGap,points,
+                averagePhaseSpacing:centerSpacing,
+                valid,
+                warnings:valid?[]:['Заданный шаг между осями меньше наружного диаметра кабеля: кабели геометрически пересекаются.'],
+                manual:{dOut:geom.dOutManual,dScr:geom.dScrManual,centerSpacing:Number.isFinite(+saved.centerSpacingMm)&&+saved.centerSpacingMm>0}
+            };
+        }
+
+        // Оцифрованные с графиков М.В. Дмитриева (Энергоэксперт №6, 2016)
+        // опорные точки. Интерполяция линейная; результаты ориентировочные.
+        const DMITRIEV_2016_X = [1,2,4,6,8,10,12,14,15];
+        const DMITRIEV_2016_SCREEN_RATIO = {
+            25:[.08,.13,.17,.19,.21,.22,.23,.24,.245],
+            35:[.11,.18,.23,.27,.29,.31,.32,.33,.34],
+            50:[.14,.23,.30,.34,.37,.39,.40,.41,.42],
+            70:[.17,.28,.36,.42,.45,.47,.49,.50,.51],
+            95:[.20,.33,.43,.50,.54,.57,.59,.60,.61],
+            120:[.23,.38,.50,.58,.63,.66,.68,.69,.70],
+            150:[.26,.43,.56,.65,.70,.74,.76,.77,.78],
+            185:[.29,.48,.62,.72,.78,.82,.84,.85,.86],
+            240:[.33,.55,.70,.81,.87,.90,.92,.93,.94]
+        };
+        const DMITRIEV_2016_U_SYM = [45,90,125,150,170,185,198,210,215];
+
+        function interpolateGroundingCurve(x, xs, ys) {
+            if (!Number.isFinite(x) || !xs || xs.length!==ys.length) return null;
+            if(x<=xs[0]) return ys[0];
+            if(x>=xs[xs.length-1]) return ys[ys.length-1];
+            for(let i=0;i<xs.length-1;i++){
+                if(x>=xs[i] && x<=xs[i+1]){
+                    const k=(x-xs[i])/(xs[i+1]-xs[i]);
+                    return ys[i]+k*(ys[i+1]-ys[i]);
+                }
+            }
+            return null;
+        }
+
+        function calcDmitriev2016Grounding(h, core, scr, geometry, iPhaseA) {
+            if(h.ins!=='XLPE' || !geometry || !geometry.valid || !scr || !scr.sec || !core || !core.sec) return null;
+            const dE=geometry.geom.dScr, s=geometry.averagePhaseSpacing, ratio=s/dE;
+            const curve=DMITRIEV_2016_SCREEN_RATIO[scr.sec];
+            const warnings=[];
+            const iScreenRatio=curve?interpolateGroundingCurve(ratio,DMITRIEV_2016_X,curve):null;
+            const rhoScreen=2.0e-8, rhoCore=3.2e-8; // Cu/Al, Ом·м, 80–90 °C по статье
+            const dpLossRatio=iScreenRatio==null?null:Math.pow(iScreenRatio,2)*(rhoScreen/rhoCore)*(core.sec/scr.sec);
+            const ki=dpLossRatio==null?null:1/Math.sqrt(1+dpLossRatio);
+            const pScreenPerPhaseW=dpLossRatio==null?null:dpLossRatio*Math.pow(iPhaseA,2)*(rhoCore/(core.sec*1e-6))*h.len;
+            const tariff=Number.isFinite(+h.tariff)?+h.tariff:0;
+            const annualCost3Phase=pScreenPerPhaseW==null?null:3*pScreenPerPhaseW/1000*8760*tariff;
+            const uSymPer1000=interpolateGroundingCurve(ratio,DMITRIEV_2016_X,DMITRIEV_2016_U_SYM);
+            const uSingleEndNormal=uSymPer1000==null?null:uSymPer1000*(iPhaseA/1000)*(h.len/1000);
+            const uSingleEnd3phFault=uSymPer1000==null?null:uSymPer1000*(Math.max(0,+h.ikz||0))*(h.len/1000);
+            if(!curve) warnings.push('Сечение экрана отсутствует на рис. 3 Дмитриева (диапазон 25–240 мм²); ток экрана не рассчитан.');
+            warnings.push('Кривые рис. 3 и 4 оцифрованы вручную; значения ориентировочные, требуется сверка по оригиналу/авторским расчётным данным.');
+            warnings.push('Для оценки потерь используется заданный рабочий ток как приближение среднегодового тока Iж; для проектной оценки требуется среднегодовой график нагрузки.');
+            return {
+                method:'Дмитриев М.В., Энергоэксперт №6, 2016, формулы (1)–(6), рис. 3–4',
+                geometry:{sMm:s,dEMm:dE,sOverDE:ratio},
+                twoEnd:{iScreenRatio,dpLossRatio,ki,pScreenPerPhaseW,annualCost3Phase},
+                oneEnd:{uSymPer1000V:uSymPer1000,uNormalV:uSingleEndNormal,uThreePhaseFaultV:uSingleEnd3phFault},
+                assumptions:{rhoScreenOhmM:rhoScreen,rhoCoreOhmM:rhoCore,temperatureRangeC:'80–90',annualHours:8760},
+                warnings
+            };
         }
 
         const R_X_DB = {
@@ -2845,8 +2990,9 @@
             const autoScr = hasScreen ? ((h.selectedScreen && allScreens.find(x => x.sec === h.selectedScreen)) || recScr || allScreens[0]) : noScreen;
             const scr = hasScreen ? ((h.groundingScreen && allScreens.find(x => x.sec === h.groundingScreen)) || autoScr) : noScreen;
 
-            const geom = hasScreen ? getCableGeometry(core.sec, scr.sec) : {dOut:0,dScr:0};
-            const sSpacing = hasScreen ? (h.lay === 'triangle' ? geom.dOut : Math.max(geom.dOut, h.flatS)) : 0;
+            const groundingGeometry = hasScreen ? calcHvGroundingGeometry(h, core, scr.sec) : null;
+            const geom = hasScreen ? groundingGeometry.geom : {dOut:0,dScr:0};
+            const sSpacing = hasScreen ? groundingGeometry.averagePhaseSpacing : 0;
             const lgRatio = hasScreen ? Math.log10((2 * sSpacing) / geom.dScr) : 0;
             const lg2 = Math.log10(2);
             const iOneCable = core.cur / h.par;
@@ -2899,8 +3045,8 @@
             const nSections = secs.length;
             const nCycles = Math.max(1, Math.round(nSections / 3));
             const maxSecLenM = Math.max(...secs);
-            const uNodeV = iOneCable * (maxSecLenM / 1000) * xm;
-            const uKzNodeKv = ikz3OneCableKa * (maxSecLenM / 1000) * xm;
+            let uNodeV = 0;
+            let uKzNodeKv = 0;
 
             let sumL1 = 0, sumL2 = 0, sumL3 = 0;
             secs.forEach((L, idx) => {
@@ -2909,19 +3055,38 @@
                 else sumL3 += L;
             });
             const sumTotal = sumL1 + sumL2 + sumL3;
-            const cycleUnbalance = Array.from({length:nCycles},(_,i)=>{const [a,b,c]=secs.slice(i*3,i*3+3); const l=a+b+c; const e=Math.hypot(a-b,b-c,c-a)/Math.sqrt(2); return {l,e,ratio:e/l};});
-            const worstRatio=Math.max(0,...cycleUnbalance.map(c=>c.ratio));
-            const lUnbalM = isManualTransp ? worstRatio*sumTotal : 0;
-            const unbalPct = sumTotal > 0 ? (lUnbalM / sumTotal) * 100 : 0;
-
-            const iScreenTranspRatio = hasScreen && isManualTransp && sumTotal > 0 ? iScreenRatio * (lUnbalM / sumTotal) : 0;
-            const dpTranspRatio = hasScreen && isManualTransp ? (rScreenOhmKm / rCoreOhmKm) * Math.pow(iScreenTranspRatio, 2) : 0;
+            // Дмитриев, гл. 7: комплексный коэффициент транспозиции (7.2).
+            const phaseCoeff = [{re:1,im:0},{re:-0.5,im:-Math.sqrt(3)/2},{re:-0.5,im:Math.sqrt(3)/2}];
+            const ktRe = sumTotal>0 ? (sumL1-0.5*sumL2-0.5*sumL3)/sumTotal : 0;
+            const ktIm = sumTotal>0 ? (Math.sqrt(3)/2*(sumL3-sumL2))/sumTotal : 0;
+            const ktMagnitude = Math.hypot(ktRe,ktIm);
+            const lUnbalM = ktMagnitude*sumTotal;
+            const unbalPct = ktMagnitude*100;
+            const iScreenTranspRatio = hasScreen ? iScreenRatio*ktMagnitude : 0;
+            const dpTranspRatio = hasScreen ? dpLossRatio*ktMagnitude*ktMagnitude : 0;
             const kiTranspFactor = hasScreen ? Math.min(1,Math.sqrt((1+lambdaBase)/(1+dpTranspRatio))) : 1;
             const iDopTransp = core.iDopFact * kiTranspFactor;
 
-            const passNode50V = !hasScreen || Math.max(iOneCable,iDopOneCable,h.par>1&&h.checkN1!==false?core.cur/(h.par-1):0)*maxSecLenM/1000*xm <= 50.0;
-            const passNode5kV = !hasScreen || uKzNodeKv <= 5.0;
-            const passTranspNodes = !transpError && passNode50V && passNode5kV && maxSecLenM <= (h.drum || 1200);
+            // Напряжение в узлах — накопленная сумма комплексных падений на участках, (7.5)–(7.6).
+            let cumRe=0, cumIm=0, maxNodeFactor=0;
+            const transpNodeVoltages=[];
+            secs.forEach((L,idx)=>{
+                const c=phaseCoeff[idx%3];
+                cumRe+=(c.re-ktRe)*L;
+                cumIm+=(c.im-ktIm)*L;
+                if(idx<secs.length-1){
+                    const nodeFactor=Math.hypot(cumRe,cumIm)/Math.max(sumTotal,1e-12);
+                    maxNodeFactor=Math.max(maxNodeFactor,nodeFactor);
+                    transpNodeVoltages.push({node:idx+1,afterSectionM:secs.slice(0,idx+1).reduce((a,v)=>a+v,0),factor:nodeFactor});
+                }
+            });
+            uNodeV=hasScreen?iOneCable*xm*lenKm*maxNodeFactor:0;
+            uKzNodeKv=hasScreen?ikz3OneCableKa*xm*lenKm*maxNodeFactor:0;
+            const maxOperatingNodeV=Math.max(iOneCable,iDopOneCable,h.par>1&&h.checkN1!==false?core.cur/(h.par-1):0)*xm*lenKm*maxNodeFactor;
+            const maxFaultNodeKv=ikz3OneCableKa*xm*lenKm*maxNodeFactor;
+            const passNode50V=!hasScreen||maxOperatingNodeV<=50.0;
+            const passNode5kV=!hasScreen||maxFaultNodeKv<=5.0;
+            const passTranspNodes=!transpError&&passNode50V&&passNode5kV&&maxSecLenM<=(h.drum||1200);
             const passTranspAll = passTranspNodes && (iDopTransp >= core.cur) && (h.par < 2 || h.checkN1 === false || core.iDopEmerg * kiTranspFactor >= core.cur);
 
             const tauCalc = Math.pow(0.124 + h.tmax / 10000, 2) * 8760;
@@ -2939,11 +3104,13 @@
             const needTransp = isManualTransp || !passSingleEnded;
 
             const screenCheckKnown = h.ins !== 'XLPE' || screenFaultKnown;
-            const baseOk = core.okAll && (h.ins !== 'XLPE' || (screenCheckKnown && scr.ok === true));
-            const failures = [!core.okI && 'нагрев жилы', !core.okEmerg && 'послеаварийный режим', !core.okU && 'потеря напряжения', !core.okCoreKz && 'термическая стойкость жилы', h.ins === 'XLPE' && screenCheckKnown && scr.ok !== true && 'термическая стойкость экрана'].filter(Boolean);
+            const dmitrievGrounding = hasScreen ? calcDmitriev2016Grounding(h, core, scr, groundingGeometry, iOneCable) : null;
+            const geometryOk = h.ins !== 'XLPE' || !!groundingGeometry?.valid;
+            const baseOk = core.okAll && (h.ins !== 'XLPE' || (screenCheckKnown && scr.ok === true && geometryOk));
+            const failures = [!core.okI && 'нагрев жилы', !core.okEmerg && 'послеаварийный режим', !core.okU && 'потеря напряжения', !core.okCoreKz && 'термическая стойкость жилы', h.ins === 'XLPE' && screenCheckKnown && scr.ok !== true && 'термическая стойкость экрана', h.ins === 'XLPE' && !geometryOk && 'геометрия кабелей (пересечение)'].filter(Boolean);
             // v1.7.1: numerical eligibility is separate from engineering uncertainty.
             const maxNormalV = Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0);
-            const maxNodeV = maxNormalV * maxSecLenM / h.len;
+            const maxNodeV = maxOperatingNodeV;
             const n1 = h.par>1 && h.checkN1!==false;
             const names = {solid:'Двухстороннее глухое заземление',single:'Одностороннее заземление с ОПН',transp:'Транспозиция экранов с ОПН',paper:'Трёхжильный кабель',none:'Нет допустимой схемы'};
             const check = (name,actual,limit,unit,ok,digits=2) => ({name,actual,limit,unit,ok,digits});
@@ -2963,15 +3130,16 @@
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
             if(h.ins==='XLPE' && !screenFaultKnown) warnings.push('Режим нейтрали указан как неизвестный; ток через экран не задан. Термическая стойкость экрана не проверена, автоматическая рекомендация сечения экрана не выдаётся.');
             if(h.ins==='XLPE' && scr.sec!==HKA[core.sec]?.screen) warnings.push('Увеличенный или нестандартный экран '+scr.sec+' мм²: уточнить геометрию и допустимый ток по данным изготовителя (базовый экран '+(HKA[core.sec]?.screen||'—')+' мм²).');
+            if(h.ins==='XLPE' && groundingGeometry && !groundingGeometry.valid) warnings.push(...groundingGeometry.warnings);
             if(h.ins==='XLPE' && h.lay!=='triangle') warnings.push('Уточнить пофазный расчёт при плоской прокладке.');
             if(h.ins==='XLPE' && h.par>1) warnings.push('Уточнить взаимное влияние параллельных цепей.');
-            if(chosenScheme==='transp' && isManualTransp) warnings.push('Неидеальная транспозиция рассчитана приближённо.');
+            if(chosenScheme==='transp' && nCycles>1) warnings.push('Расчёт нескольких циклов выполнен по суммарным длинам фазовых позиций при повторении последовательности транспозиции A→B→C в каждом цикле; отдельное заземление экранов в промежуточных узлах и иная схема соединения циклов требуют отдельной модели.');
             if(chosenScheme==='single'||chosenScheme==='transp') warnings.push('Необходим отдельный выбор ОПН и проверка изоляции экранов и муфт.');
             const resultStatus = (h.ins==='XLPE' && !screenFaultKnown) ? 'warning' : !finalOk?'fail':warnings.length?'warning':'ok';
             const reason = chosenScheme==='solid'?'Предпочтение простейшей схеме: расчётный ток проходит; дополнительные устройства транспозиции не требуются по выполненным проверкам. Полное экономическое сравнение не выполнено.':chosenScheme==='single'?'Двухсторонняя схема не проходит выполненные проверки; односторонняя проходит.':chosenScheme==='transp'?'Две более простые схемы не проходят; транспозиция проходит выполненные проверки.':'';
             const failedDetails = options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
             const recommendation = (h.ins==='XLPE' && !screenFaultKnown) ? 'Подбор жилы выполнен отдельно. Подтвердить термическую стойкость экрана нельзя: задайте расчётный ток, протекающий через экран, либо уточните режим нейтрали и исходные данные. ' + warnings.join(' ') : !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
-            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
+            return { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
         }
 
         function getHvInputAuditWarnings() {
@@ -3061,11 +3229,21 @@
             saveState();
 
             const model = buildHvModel(h);
+            if (model.groundingGeometry) {
+                const gg = model.groundingGeometry;
+                const manual = h.groundingGeometry?.manual || {};
+                const doutEl = document.getElementById('hv-ground-dout');
+                const dscrEl = document.getElementById('hv-ground-dscr');
+                const spacingEl = document.getElementById('hv-ground-spacing');
+                if (doutEl) { doutEl.value = manual.dOut ?? ''; doutEl.placeholder = gg.geom.dOut.toFixed(1)+' (ХКА)'; }
+                if (dscrEl) { dscrEl.value = manual.dScr ?? ''; dscrEl.placeholder = gg.geom.dScr.toFixed(1)+' (оценка)'; }
+                if (spacingEl) { spacingEl.value = gg.manual.centerSpacing ? (h.groundingGeometry.centerSpacingMm ?? '') : ''; spacingEl.placeholder = gg.centerSpacing.toFixed(1)+' (сомкнуто)'; }
+            }
             model.warnings.push(...inputAuditWarnings);
             if (model.finalOk && model.warnings.length) model.resultStatus = 'warning';
             if (inputAuditWarnings.length) model.recommendation += ' Внимание: часть исходных данных не подтверждена или требует уточнения; см. предупреждения.';
             renderHvInputAudit(inputAuditWarnings);
-            const { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, isResistorNeutral, screenFaultKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = model;
+            const { allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, dmitrievGrounding, isResistorNeutral, screenFaultKnown, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, minCyclesByDrum, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = model;
             const screenTime = h.ins === 'XLPE' ? (h.screenTimeAuto ? h.t : h.screenTime) : 1;
             const activeCore = autoCore, activeScr = autoScr, gndCore = core, gndScr = scr;
             const recCoreIdx = allCores.findIndex(x => x.okAll), recScrIdx = allScreens.findIndex(x => x.ok);
@@ -3714,8 +3892,19 @@
                 ${warnings.length ? `<h3>Исходные данные и принятые допущения</h3><div class="report-note">${warnings.map(w => '• '+w).join('<br>')}</div>` : ''}
                 ${isXlpe?`<h3>3. Схема заземления экранов</h3><p>${names[chosenScheme]}. ${summaryTransp?'Циклов: '+nCycles+', участков: '+nSections+'.':''} ${resultStatus==='warning'?'Предварительно рекомендуется; требуется уточнение.':finalOk?'Проверки пройдены.':'Не рекомендуется.'}</p>
                 <p class="report-note">Двухстороннее: ${status(baseOk&&okSolidBonding,'проходит','не проходит')}; одностороннее: ${status(baseOk&&passSingleEnded,'проходит','не проходит')}; транспозиция: ${status(baseOk&&passTranspAll,'проходит','не проходит')}.</p>
-                <h3>4. Экономические показатели по всей КЛ</h3><p>Потери в экранах выбранной схемы: ${fmt((chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0)*h.par/1000)} кВт; годовая экономия относительно двухстороннего заземления: ${fmt((pScreenSolidWatts-(chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0))*h.par/1000*tauCalc*h.tariff,0)} ₽.${summaryTransp?' Условная окупаемость: '+paybackStr+'.':''}</p>`:'<h3>3. Заземление</h3><p>Броня и металлическая оболочка: двухстороннее заземление; конкретное исполнение уточняется проектом.</p>'}
-                <h3>${isXlpe?'5':'4'}. Заключение</h3><p>${explicitChoiceText}</p>
+                ${dmitrievGrounding?`<h3>4. Электрическая модель экранов по М.В. Дмитриеву (2016)</h3>
+                <p>Геометрия: s = ${fmt(dmitrievGrounding.geometry.sMm,1)} мм; dэ = ${fmt(dmitrievGrounding.geometry.dEMm,1)} мм; s/dэ = ${fmt(dmitrievGrounding.geometry.sOverDE,3)}.</p>
+                ${reportTable(['Показатель','Расчётное значение'],[
+                    ['Относительный ток экрана Iэ/Iж',dmitrievGrounding.twoEnd.iScreenRatio==null?'Не рассчитан':fmt(dmitrievGrounding.twoEnd.iScreenRatio,3)],
+                    ['Относительные потери Pэ/Pж',dmitrievGrounding.twoEnd.dpLossRatio==null?'Не рассчитаны':fmt(dmitrievGrounding.twoEnd.dpLossRatio,4)],
+                    ['Коэффициент использования Kи',dmitrievGrounding.twoEnd.ki==null?'Не рассчитан':fmt(dmitrievGrounding.twoEnd.ki,4)],
+                    ['Потери в экране одной фазы',dmitrievGrounding.twoEnd.pScreenPerPhaseW==null?'Не рассчитаны':fmt(dmitrievGrounding.twoEnd.pScreenPerPhaseW/1000,3)+' кВт'],
+                    ['Годовая стоимость потерь трёх фаз',dmitrievGrounding.twoEnd.annualCost3Phase==null?'Не рассчитана':fmt(dmitrievGrounding.twoEnd.annualCost3Phase,0)+' ₽'],
+                    ['Наведённое напряжение при одностороннем заземлении',dmitrievGrounding.oneEnd.uNormalV==null?'Не рассчитано':fmt(dmitrievGrounding.oneEnd.uNormalV,1)+' В']
+                ],'summary-table')}
+                <p class="report-note">Кривые рис. 3 и 4 оцифрованы вручную; расчёт ориентировочный и пока не участвует в автоматическом выборе схемы.</p>`:''}
+                <h3>${dmitrievGrounding?'5':'4'}. Экономические показатели по всей КЛ</h3><p>Потери в экранах выбранной схемы: ${fmt((chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0)*h.par/1000)} кВт; годовая экономия относительно двухстороннего заземления: ${fmt((pScreenSolidWatts-(chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0))*h.par/1000*tauCalc*h.tariff,0)} ₽.${summaryTransp?' Условная окупаемость: '+paybackStr+'.':''}</p>`:'<h3>3. Заземление</h3><p>Броня и металлическая оболочка: двухстороннее заземление; конкретное исполнение уточняется проектом.</p>'}
+                <h3>${isXlpe?(dmitrievGrounding?'6':'5'):'4'}. Заключение</h3><p>${explicitChoiceText}</p>
                 <p class="report-note">Вывод ограничен выполненными проверками и принятыми исходными данными; не заменяет проверку проектных решений и паспортных параметров кабеля.</p>
             </div>`;
 
@@ -3885,7 +4074,7 @@
     <p class="formula">6) Расчёт параметров транспозиции экранов (${isManualTransp ? 'неидеальная транспозиция, ручной ввод участков' : 'идеальная транспозиция, равные участки'}):<br>
     Число циклов транспозиции (на 1 цепь): <b>${nCycles}</b> (количество участков: ${nSections}; длины приведены в ведомости ниже).<br>
     Максимальное напряжение в узле транспозиции (на участке L<sub>max</sub> = ${maxSecLenM.toFixed(2)} м):<br>
-    U<sub>узла</sub> = I<sub>1</sub> · L<sub>max</sub> · X<sub>m</sub> = ${iOneCable.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(3)} = <b>${uNodeV.toFixed(1)} В</b> <br>Проверка по максимальному току предусмотренных режимов: ${fmt(maxNodeV,1)} В ${passNode50V ? '≤' : '>'} 50 В — ${status(passNode50V)}.<br>
+    U<sub>узла,max</sub> по накопленным комплексным падениям = <b>${uNodeV.toFixed(1)} В</b>. Проверка по расчётным режимам: ${fmt(maxOperatingNodeV,1)} В ${passNode50V ? '≤' : '>'} 50 В — ${status(passNode50V)}.<br>
     U<sub>кз.узла</sub> = I<sub>кз1</sub><sup>(3)</sup> · L<sub>max</sub> · X<sub>m</sub> = ${ikz3OneCableKa.toFixed(2)} · ${(maxSecLenM/1000).toFixed(3)} · ${xm.toFixed(3)} = <b>${uKzNodeKv.toFixed(2)} кВ</b> <br>Проверка: ${fmt(uKzNodeKv)} кВ ${passNode5kV ? '≤' : '>'} 5,0 кВ — ${status(passNode5kV)}.</p>
     ${isManualTransp ? `
     <p class="formula">7) Оценка небаланса по наиболее неблагоприятному отдельному циклу:<br>max[√(a²+b²+c²−ab−bc−ac)/(a+b+c)] = <b>${unbalPct.toFixed(2)}%</b>.<br>Оценочный относительный остаточный ток = ${ (iScreenTranspRatio*100).toFixed(2)}%. Полный комплексный расчёт ещё не выполнен.<br>
