@@ -3110,7 +3110,7 @@
             const failures = [!core.okI && 'нагрев жилы', !core.okEmerg && 'послеаварийный режим', !core.okU && 'потеря напряжения', !core.okCoreKz && 'термическая стойкость жилы', h.ins === 'XLPE' && screenCheckKnown && scr.ok !== true && 'термическая стойкость экрана', h.ins === 'XLPE' && !geometryOk && 'геометрия кабелей (пересечение)'].filter(Boolean);
             // v1.7.1: numerical eligibility is separate from engineering uncertainty.
             const maxNormalV = Math.max(uInduced,uInducedAtIdop,h.par>1 && h.checkN1!==false ? core.cur/(h.par-1)*lenKm*xm : 0);
-            const maxNodeV = maxNormalV * maxSecLenM / h.len;
+            const maxNodeV = maxOperatingNodeV;
             const n1 = h.par>1 && h.checkN1!==false;
             const names = {solid:'Двухстороннее глухое заземление',single:'Одностороннее заземление с ОПН',transp:'Транспозиция экранов с ОПН',paper:'Трёхжильный кабель',none:'Нет допустимой схемы'};
             const check = (name,actual,limit,unit,ok,digits=2) => ({name,actual,limit,unit,ok,digits});
