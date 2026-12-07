@@ -3446,7 +3446,10 @@
                     ? 'Транспозиция выбрана как единственная схема, прошедшая выполненные технические проверки.'
                     : 'Длина линии превышает 2000 м; транспозиция проходит технические проверки и срок её окупаемости не превышает экономический горизонт.';
             } else {
-                const selectedByPriority=priorityOrder.map(id=>eligible.find(o=>o.id===id)).find(Boolean)||null;
+                const fallbackOrder=lengthBand==='long' && baseScheme && transpOption?.technicalStatus!=='fail' && !transpEconomicallyBetter
+                    ? ['single','solid','transp']
+                    : priorityOrder;
+                const selectedByPriority=fallbackOrder.map(id=>eligible.find(o=>o.id===id)).find(Boolean)||null;
                 chosenScheme=selectedByPriority?.id||'none';
                 if(selectedByPriority) {
                     const preferredId=priorityOrder[0];
