@@ -2477,7 +2477,7 @@
             document.getElementById('hv-eco-tmax').value = state.hv.tmax || 4500;
             document.getElementById('hv-eco-cost').value = state.hv.transpCost;
 
-            for(const [id,key] of [['hv-v17-gap','groupGap'],['hv-v17-drum','drum'],['hv-v17-time','screenTime']]) document.getElementById(id).value=state.hv[key]; document.getElementById('hv-v17-fault').value=state.hv.screenFault ?? '';
+            for(const [id,key] of [['hv-v17-gap','groupGap'],['hv-v17-drum','drum'],['hv-v17-time','screenTime']]) document.getElementById(id).value=state.hv[key]; document.getElementById('hv-v17-fault').value=state.hv.screenFaultAuto ? '' : (state.hv.screenFault ?? ''); document.getElementById('hv-iozz-screen-val').value=state.hv.screenFaultEarth ?? '';
             document.getElementById('hv-v17-n1').checked=state.hv.checkN1!==false;
             document.getElementById('hv-v17-overload').checked=!!state.hv.allowOverload;
             updateHvUI();
@@ -3231,7 +3231,7 @@
             h.allowOverload=document.getElementById('hv-v17-overload').checked;
             h.groupGap=+document.getElementById('hv-v17-gap').value;
             h.drum=Math.max(1,+document.getElementById('hv-v17-drum').value||1200);
-            h.screenFault=String(document.getElementById('hv-v17-fault').value).trim()===''?null:Number(document.getElementById('hv-v17-fault').value); h.screenFaultEarth=String(document.getElementById('hv-iozz-screen-val').value).trim()===''?null:Number(document.getElementById('hv-iozz-screen-val').value);
+            h.screenFaultAuto=false; h.screenFault=String(document.getElementById('hv-v17-fault').value).trim()===''?null:Number(document.getElementById('hv-v17-fault').value); h.screenFaultEarth=String(document.getElementById('hv-iozz-screen-val').value).trim()===''?null:Number(document.getElementById('hv-iozz-screen-val').value);
             h.screenTime=Math.max(0.05,+document.getElementById('hv-v17-time').value||1.5);
             h.k1 = +document.getElementById('hv-k1').value || 1;
             h.k1Air = +document.getElementById('hv-k1-air').value || 1;
