@@ -1081,6 +1081,22 @@
                       <label class="block">Строительная длина, м <input id="hv-v17-drum" type="number" min="1" value="1200" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block"><span id="hv-screen-fault-label">Ток КЗ экрана, кА (авто; можно задать вручную)</span> <input id="hv-v17-fault" type="number" min="0.1" step="0.1" value="13.2" oninput="state.hv.screenFaultAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block">Время КЗ экрана, с (авто; можно задать вручную) <input id="hv-v17-time" type="number" min="0.05" step="0.1" value="1.5" oninput="state.hv.screenTimeAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
+                      <div class="mt-2 rounded-xl border border-slate-700/70 bg-slate-900/40 p-3 space-y-2">
+                        <div class="text-xs font-bold text-slate-200">Геометрия кабелей — ХКА, АПвПг-10</div>
+                        <div class="text-[11px] text-slate-400">Сомкнутый треугольник. Пустое поле использует справочное значение; заполненное поле — ручную корректировку. Диаметры в мм.</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          <label class="block text-[11px] text-slate-300">Наружный диаметр D, мм
+                            <input id="hv-ground-dout" type="number" min="1" step="0.1" placeholder="ХКА" oninput="state.hv.groundingGeometry=state.hv.groundingGeometry||{manual:{}};state.hv.groundingGeometry.manual=state.hv.groundingGeometry.manual||{};state.hv.groundingGeometry.manual.dOut=this.value===''?null:+this.value;runHvCalculation()" class="pill-control w-full px-2">
+                          </label>
+                          <label class="block text-[11px] text-slate-300">Средний диаметр экрана dэ, мм
+                            <input id="hv-ground-dscr" type="number" min="1" step="0.1" placeholder="Расчётное ХКА" oninput="state.hv.groundingGeometry=state.hv.groundingGeometry||{manual:{}};state.hv.groundingGeometry.manual=state.hv.groundingGeometry.manual||{};state.hv.groundingGeometry.manual.dScr=this.value===''?null:+this.value;runHvCalculation()" class="pill-control w-full px-2">
+                          </label>
+                          <label class="block text-[11px] text-slate-300">Шаг между осями S, мм
+                            <input id="hv-ground-spacing" type="number" min="1" step="0.1" placeholder="Сомкнуто: D" oninput="state.hv.groundingGeometry=state.hv.groundingGeometry||{manual:{}};state.hv.groundingGeometry.centerSpacingMm=this.value===''?null:+this.value;runHvCalculation()" class="pill-control w-full px-2">
+                          </label>
+                        </div>
+                        <div class="text-[10px] text-slate-500">dэ в каталоге ХКА отдельно не нормирован: исходное значение вычисляется по наружному диаметру и толщине слоёв конструкции, поэтому помечается как оценочное. Для проектного расчёта уточните его по паспорту/чертежу кабеля.</div>
+                      </div>
                       <div>Расчёт экранов оценочный; окончательное проектное решение требует подтверждения. Геометрия экрана, если не введены паспортные параметры, является расчётной оценкой, а не данными изготовителя.</div>
                     </div>
                 </div>
