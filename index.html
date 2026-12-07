@@ -2988,7 +2988,7 @@
             const screenFaultKnown = !hasScreen || iScreenFaultKa!==null;
             const iozzKnown = hasScreen && Number.isFinite(h.iozz) && h.iozz>0;
             const screenEarthCheckRequired = iozzKnown;
-            const screenThermalComplete = !hasScreen || (iScreenFault3phKa!==null && (!screenEarthCheckRequired || iScreenFaultEarthKa!==null));
+            const screenThermalComplete = !hasScreen || (iScreenFault3phKa!==null && iozzKnown && iScreenFaultEarthKa!==null);
             const faultLabelHtml = !hasScreen ? '' : 'I<sub>экр,max</sub>';
 
             const kTime = core.kTime;
@@ -3150,14 +3150,14 @@
             const finalOk = baseOk && schemeOk;
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
             if(h.ins==='XLPE' && !screenFaultKnown) warnings.push('Не заданы расчётные токи через экран при внешнем трёхфазном КЗ и/или ОЗЗ. Ток жилы и полный ток ОЗЗ не подставляются вместо тока экрана; термическая стойкость экрана и автоматический подбор его сечения не подтверждены.');
-            if(h.ins==='XLPE' && !screenThermalComplete) warnings.push(iozzKnown ? 'Ток ОЗЗ задан, но ток, фактически протекающий через экран при ОЗЗ, не задан. Проверка экрана при ОЗЗ не выполнена; результат выбора схемы условный.' : 'Ток через экран при внешнем трёхфазном КЗ не задан. Проверка термической стойкости экрана по этому режиму не выполнена.');
+            if(h.ins==='XLPE' && !screenThermalComplete) warnings.push(!iScreenFault3phKa ? 'Не задан ток, фактически протекающий через экран при внешнем трёхфазном КЗ.' : !iozzKnown ? 'Ток ОЗЗ не задан. Проверка термической стойкости экрана при ОЗЗ пропущена; выбор схемы предварительный.' : 'Ток ОЗЗ задан, но ток, фактически протекающий через экран при ОЗЗ, не задан. Проверка термической стойкости экрана при ОЗЗ пропущена.');
             if(h.ins==='XLPE' && scr.sec!==HKA[core.sec]?.screen) warnings.push('Увеличенный или нестандартный экран '+scr.sec+' мм²: уточнить геометрию и допустимый ток по данным изготовителя (базовый экран '+(HKA[core.sec]?.screen||'—')+' мм²).');
             if(h.ins==='XLPE' && groundingGeometry && !groundingGeometry.valid) warnings.push(...groundingGeometry.warnings);
             if(h.ins==='XLPE' && h.lay!=='triangle') warnings.push('Уточнить пофазный расчёт при плоской прокладке.');
             if(h.ins==='XLPE' && h.par>1) warnings.push('Уточнить взаимное влияние параллельных цепей.');
             if(chosenScheme==='transp' && nCycles>1) warnings.push('Расчёт нескольких циклов выполнен по суммарным длинам фазовых позиций при повторении последовательности транспозиции A→B→C в каждом цикле; отдельное заземление экранов в промежуточных узлах и иная схема соединения циклов требуют отдельной модели.');
             if(chosenScheme==='single'||chosenScheme==='transp') warnings.push('Необходим отдельный выбор ОПН и проверка изоляции экранов и муфт.');
-            const resultStatus = (h.ins==='XLPE' && (!screenFaultKnown || !screenThermalComplete)) ? 'warning' : !finalOk?'fail':warnings.length?'warning':'ok';
+            const resultStatus = (h.ins==='XLPE' && (!screenFaultKnown || !screenThermalComplete || !iozzKnown)) ? 'warning' : !finalOk?'fail':warnings.length?'warning':'ok';
             const reason = chosenScheme==='solid'?'Предпочтение простейшей схеме: расчётный ток проходит; дополнительные устройства транспозиции не требуются по выполненным проверкам. Полное экономическое сравнение не выполнено.':chosenScheme==='single'?'Двухсторонняя схема не проходит выполненные проверки; односторонняя проходит.':chosenScheme==='transp'?'Две более простые схемы не проходят; транспозиция проходит выполненные проверки.':'';
             const failedDetails = options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
             const recommendation = (h.ins==='XLPE' && !screenFaultKnown) ? 'Подбор жилы и предварительное сравнение схем выполнены. Подтвердить термическую стойкость и сечение экрана нельзя: задайте ток, фактически протекающий через экран при внешнем трёхфазном КЗ; при известном ОЗЗ дополнительно задайте ток через экран при ОЗЗ. ' + warnings.join(' ') : !finalOk ? (!baseOk?'Не пройдены проверки: '+failures.join(', ')+'. ':'Нет схемы, проходящей выполненные проверки. ')+(h.ins==='XLPE'?failedDetails:'') : (h.ins==='XLPE'?'Предварительно рекомендуется: '+names[chosenScheme]+'. '+reason+' '+warnings.join(' '):'Трёхжильный кабель проходит выполненные проверки жилы.');
@@ -3899,7 +3899,7 @@
                 ['Потеря напряжения', `${fmt(core.dPct,3)} / ${fmt(h.limit,2)} %`, status(core.okU)],
                 ['Термическая стойкость жилы', `${fmt(h.ikz,3)} / ${fmt(core.iCorePerm,3)} кА`, status(core.okCoreKz)],
                 ...(isXlpe ? [
-                    ['Термическая стойкость экрана', screenFaultKnown ? `${fmt(iScreenFaultKa,3)} / ${fmt(scr.iPerm,3)} кА` : 'Ток через экран не задан', screenFaultKnown ? status(scr.ok) : 'Не проверено'],
+                    ['Термическая стойкость экрана (по заданным токам)', screenFaultKnown ? `${fmt(iScreenFaultKa,3)} / ${fmt(scr.iPerm,3)} кА` : 'Ток через экран не задан', screenFaultKnown ? status(scr.ok) : 'Не проверено'],['Полнота проверки аварийных режимов экрана',screenThermalComplete?'3-фазное КЗ и ОЗЗ проверены':(!iozzKnown?'ОЗЗ не задано':'Не все токи через экран заданы'),screenThermalComplete?'Проверено':'Условно'],
                     ...((chosenScheme==='single'||summaryTransp)?[['Наведённое напряжение'+(summaryTransp?' в узле':''), `${fmt(summaryTransp?maxNodeV:maxNormalV,2)} / 50 В`, status(summaryTransp?passNode50V:pass50V)],['Напряжение при КЗ'+(summaryTransp?' в узле':''), `${fmt(summaryTransp?uKzNodeKv:uKzInducedKv,3)} / 5 кВ`, status(summaryTransp?passNode5kV:pass5kV)]]:[])
                 ] : [])
             ];
@@ -4035,7 +4035,7 @@
         ['Время отключения КЗ','tкз',`${fmt(h.t,3)} с`],
         ...(isXlpe ? [['Полный ток ОЗЗ','Iозз',iozzKnown?`${Number(h.iozz).toFixed(1)} А`:'Не задан — режим ОЗЗ не проверяется'],['Ток через экран при внешнем 3-фазном КЗ','Iэкр,3ф',iScreenFault3phKa!==null?`${iScreenFault3phKa.toFixed(3)} кА`:'Не задан — термическая проверка не выполнена'],['Ток через экран при ОЗЗ','Iэкр,ОЗЗ',iScreenFaultEarthKa!==null?`${iScreenFaultEarthKa.toFixed(3)} кА`:'Не задан — термическая проверка не выполнена']] : []),
         ...(h.par >= 2 ? [['Коэффициент аварийной перегрузки (принят в модели)','Kав',fmt(core.kEmerg)]] : []),
-        ...(isXlpe ? [['Расчётная температура экрана при КЗ','θк',`${h.screenTemp} °C (каталожный режим 350 °C; при 250 °C дополнительно оценка от 70 °C)`],['Ток КЗ экрана','Iэкр',screenFaultKnown ? `${fmt(iScreenFaultKa,3)} кА (${!h.screenFaultAuto?'задано':'оценка'})` : 'Не задан — проверка не выполнена'],['Время КЗ экрана','tэкр',`${(h.screenTimeAuto ? h.t : h.screenTime)} с`],['Режим транспозиции','—',isManualTransp ? 'Ручной' : 'Автоматический'],['Число циклов / участков','—',`${nCycles} / ${nSections}`]] : [])
+        ...(isXlpe ? [['Расчётная температура экрана при КЗ','θк',`${h.screenTemp} °C (каталожный режим 350 °C; при 250 °C дополнительно оценка от 70 °C)`],['Ток через экран при внешнем 3-фазном КЗ','Iэкр,3ф',iScreenFault3phKa!==null?`${fmt(iScreenFault3phKa,3)} кА`:'Не задан — проверка не выполнена'],['Ток через экран при ОЗЗ','Iэкр,ОЗЗ',iScreenFaultEarthKa!==null?`${fmt(iScreenFaultEarthKa,3)} кА`:'Не задан — проверка не выполнена'],['Время КЗ экрана','tэкр',`${(h.screenTimeAuto ? h.t : h.screenTime)} с`],['Режим транспозиции','—',isManualTransp ? 'Ручной' : 'Автоматический'],['Число циклов / участков','—',`${nCycles} / ${nSections}`]] : [])
     ])}
     ${isXlpe ? `<h3>1.4. Экономические параметры</h3>${inputTable([
         ['Число часов использования максимума нагрузки','Tmax',`${h.tmax} ч/год`],
@@ -4070,10 +4070,11 @@
     <p>Показаны ближайшие варианты из доступного ряда. ${recScr ? `Минимальное сечение по термической стойкости: <b>${recScr.sec} мм²</b>.` : '<b class="report-fail">Ни одно доступное сечение экрана не проходит проверку.</b>'} Проверяемое сечение: <b>${scr.sec} мм²</b>. Расчётный ток экрана: ${screenFaultKnown ? fmt(iScreenFaultKa,3)+' кА' : 'не задан; проверка не выполнена'}.</p>
     ${screenTable}
     <h3>3.2. Подробный расчёт</h3>
-    <p class="formula">1) Расчётный ток замыкания на землю в экране:<br>
-    ${!screenFaultKnown ? 'Режим нейтрали неизвестен, расчётный ток через экран не задан. Термическая проверка и автоматический подбор сечения экрана не выполняются.' : !h.screenFaultAuto ? `Заданный ток экрана: ${iScreenFaultKa.toFixed(3)} кА.` : isResistorNeutral
-        ? `При резистивном заземлении нейтрали расчётным является ток однофазного замыкания:<br>${faultLabelHtml} = I<sub>озз</sub> / 1000 = ${Number(h.iozz).toFixed(3)} / 1000 = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`
-        : `При изолированной / компенсированной нейтрали расчётным является ток двойного замыкания на землю (методика М.В. Дмитриева):<br>I<sub>кз</sub><sup>(2)</sup> = (√3 / 2) · I<sub>кз</sub><sup>(3)</sup> = 0.866 · ${Number(h.ikz).toFixed(3)} = <b>${iScreenFaultKa.toFixed(3)} кА</b>.`}</p>
+    <p class="formula">1) Раздельные аварийные режимы:<br>
+    Внешнее трёхфазное КЗ: ${iScreenFault3phKa!==null ? `заданный расчётный ток через экран I<sub>экр,3ф</sub> = <b>${iScreenFault3phKa.toFixed(3)} кА</b>.` : 'ток через экран не задан; термическая проверка по этому режиму не выполнена.'}<br>
+    ОЗЗ: ${iozzKnown ? `полный ток ОЗЗ I<sub>ОЗЗ</sub> = <b>${Number(h.iozz).toFixed(1)} А</b>.` : 'ток ОЗЗ неизвестен; режим не проверяется.'}
+    ${iScreenFaultEarthKa!==null ? `Ток через экран при ОЗЗ I<sub>экр,ОЗЗ</sub> = <b>${iScreenFaultEarthKa.toFixed(3)} кА</b>.` : 'Ток, фактически протекающий через экран при ОЗЗ, отдельно не задан.'}
+    Полный ток ОЗЗ не приравнивается автоматически к току экрана. ${screenFaultKnown ? `Для предварительного подбора используется максимальный из заданных токов через экран: <b>${iScreenFaultKa.toFixed(3)} кА</b>.` : 'Термический подбор экрана по току не выполняется.'}</p>
     ${screenFaultKnown ? `<p class="formula">2) Минимальное расчётное сечение экрана (ХКА, табл. 11; при 250 °C дополнительно ограничено адиабатической оценкой):<br>S<sub>экр.расч</sub> = I<sub>экр</sub> · √t / k = <b>${sScreenCalc.toFixed(2)} мм²</b>. Время экрана: ${(h.screenTimeAuto ? h.t : h.screenTime)} с; окончательный подбор по табличным токам.</p>` : ''}
     <p>Принимаем к расчёту медный экран <b>S<sub>экр</sub> = ${scr.sec} мм²</b>${h.groundingScreen ? ' <i>(задано вручную в проекте)</i>' : ''} (односекундный ток КЗ экрана по ХКА / ограничению при 250 °C I<sub>экр.1с</sub> = ${scr.i1s.toFixed(2)} кА).</p>
     <p class="formula">3) Проверка термической стойкости выбранного экрана:<br>
