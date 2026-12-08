@@ -3605,10 +3605,19 @@
             if (tauBadge) tauBadge.textContent = `τ = ${tauCalc.toFixed(0)} ч/год`;
             document.getElementById('hv-k-total-badge').textContent = `K:${activeCore.kTotal.toFixed(3)}`;
             document.getElementById('hv-calc-ip-badge').textContent = `Ip: ${activeCore.cur.toFixed(1)} А`;
-            const HV_ROWS_BEFORE = 2, HV_ROWS_AFTER = 2, HV_ROWS_TOTAL = 5;
-            const hvWindow = (arr, idx) => arr.slice(Math.max(0, Math.min(arr.length-HV_ROWS_TOTAL,idx-HV_ROWS_BEFORE)), Math.max(0, Math.min(arr.length-HV_ROWS_TOTAL,idx-HV_ROWS_BEFORE))+HV_ROWS_TOTAL);
-            const coreSlice = hvWindow(allCores, recCoreIdx !== -1 ? recCoreIdx : allCores.length-1-HV_ROWS_AFTER);
-            const scrSlice = hvWindow(allScreens, recScrIdx !== -1 ? recScrIdx : 0);
+            // В таблицах подбора показываем ровно пять ближайших сечений:
+            // два меньше рекомендованного, рекомендованное и два следующих.
+            const HV_ROWS_BEFORE = 2, HV_ROWS_AFTER = 2, HV_ROWS_TOTAL = HV_ROWS_BEFORE + 1 + HV_ROWS_AFTER;
+            const hvWindow = (arr, idx) => {
+                if (!arr.length) return [];
+                const anchor = Math.max(0, Math.min(arr.length - 1, Number.isInteger(idx) && idx >= 0 ? idx : 0));
+                const first = Math.max(0, Math.min(arr.length - HV_ROWS_TOTAL, anchor - HV_ROWS_BEFORE));
+                return arr.slice(first, first + HV_ROWS_TOTAL);
+            };
+            const activeCoreIdx = allCores.findIndex(x => x.sec === activeCore.sec);
+            const activeScreenIdx = allScreens.findIndex(x => x.sec === activeScr.sec);
+            const coreSlice = hvWindow(allCores, recCoreIdx !== -1 ? recCoreIdx : activeCoreIdx);
+            const scrSlice = hvWindow(allScreens, recScrIdx !== -1 ? recScrIdx : activeScreenIdx);
             const parPrefix = h.par > 1 ? `${h.par} × ` : '';
             const faultLabelShort = 'Iэкр,max';
 
@@ -4195,10 +4204,17 @@
             const reportTable = (headers, rows, cls = '') => `<table class="${cls}"><thead><tr>${headers.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
             const inputTable = rows => reportTable(['Параметр', 'Обозначение', 'Значение'], rows, 'inputs-table');
             const optionLabel = id => { const el = document.getElementById(id); return el && el.selectedOptions.length ? esc(el.selectedOptions[0].textContent.trim()) : '—'; };
-            const nearby = (list, selected) => { const i = list.findIndex(x => x.sec === selected.sec); const first = Math.max(0, Math.min(i - 2, list.length - 4)); return list.slice(first, first + 4); };
+            const nearby = (list, selected, recommended) => {
+                if (!list.length) return [];
+                const anchorSec = recommended?.sec ?? selected?.sec;
+                const found = list.findIndex(x => x.sec === anchorSec);
+                const anchor = found >= 0 ? found : 0;
+                const first = Math.max(0, Math.min(list.length - 5, anchor - 2));
+                return list.slice(first, first + 5);
+            };
             const markSection = (x, selected, rec) => `<b>${x.sec}</b>${x.sec === selected.sec ? ' <span class="report-note">(принято)</span>' : ''}${rec && x.sec === rec.sec ? ' <span class="report-note">(мин.)</span>' : ''}`;
-            const coreTable = reportTable(['S, мм²', 'Iдоп, А', ...(h.par >= 2 ? ['Iав, А'] : []), 'ΔU, %', 'Iдоп.КЗ, кА', 'Итог'], nearby(allCores, core).map(x => [markSection(x,core,recCore), `${fmt(x.iDopFact,1)}<br>${status(x.okI,'Да','Нет')}`, ...(h.par >= 2 ? [`${fmt(x.iDopEmerg,1)}<br>${status(x.okEmerg,'Да','Нет')}`] : []), `${fmt(x.dPct)}<br>${status(x.okU,'Да','Нет')}`, `${fmt(x.iCorePerm,3)}<br>${status(x.okCoreKz,'Да','Нет')}`, status(x.okAll,'Проходит','Не проходит')]), 'selection-table');
-            const screenTable = reportTable(['Sэ, мм²','Iэкр.1с, кА','Iдоп.экр, кА','Итог'], nearby(allScreens,scr).map(x => [markSection(x,scr,recScr),fmt(x.i1s,3),fmt(x.iPerm,3),screenFaultKnown ? status(x.ok,'Проходит','Не проходит') : 'Не проверено']), 'selection-table');
+            const coreTable = reportTable(['S, мм²', 'Iдоп, А', ...(h.par >= 2 ? ['Iав, А'] : []), 'ΔU, %', 'Iдоп.КЗ, кА', 'Итог'], nearby(allCores, core, recCore).map(x => [markSection(x,core,recCore), `${fmt(x.iDopFact,1)}<br>${status(x.okI,'Да','Нет')}`, ...(h.par >= 2 ? [`${fmt(x.iDopEmerg,1)}<br>${status(x.okEmerg,'Да','Нет')}`] : []), `${fmt(x.dPct)}<br>${status(x.okU,'Да','Нет')}`, `${fmt(x.iCorePerm,3)}<br>${status(x.okCoreKz,'Да','Нет')}`, status(x.okAll,'Проходит','Не проходит')]), 'selection-table');
+            const screenTable = reportTable(['Sэ, мм²','Iэкр.1с, кА','Iдоп.экр, кА','Итог'], nearby(allScreens,scr,recScr).map(x => [markSection(x,scr,recScr),fmt(x.i1s,3),fmt(x.iPerm,3),screenFaultKnown ? status(x.ok,'Проходит','Не проходит') : 'Не проверено']), 'selection-table');
             const compareTable = reportTable(['Показатель','Двухстороннее','Одностороннее','Транспозиция'], [
                 ['Uнав.макс, В (порог 50 В)', '—', `${fmt(maxNormalV,1)}<br>${status(pass50V,'Да','Нет')}`, `${fmt(maxNodeV,1)}<br>${status(passNode50V,'Да','Нет')}`],
                 ['UКЗ, кВ (порог 5 кВ)', '—', `${fmt(uKzInducedKv)}<br>${status(pass5kV,'Да','Нет')}`, `${fmt(uKzNodeKv)}<br>${status(passNode5kV,'Да','Нет')}`],
