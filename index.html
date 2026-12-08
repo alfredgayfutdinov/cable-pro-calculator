@@ -3406,21 +3406,63 @@
             // Расчётный ток используется как приближение среднегодового тока при отсутствии графика нагрузки.
             const economicHorizon = Math.min(50,Math.max(1,Number(h.horizon)||10));
             const annualScreenCost = watts => Math.max(0, watts / 1000 * tauCalc * h.tariff * h.par);
-            // Сначала выбираем базовую схему технически. При равной допустимости приоритет у более простой двухсторонней.
+            // Выбор схемы по диапазону длины. Техническая допустимость проверяется до ранжирования;
+            // preliminary допускается как условная рекомендация, fail исключается.
+            const eligible = options.filter(o=>o.technicalStatus!=='fail');
+            const solidOption = options.find(o=>o.id==='solid');
+            const singleOption = options.find(o=>o.id==='single');
+            const transpOption = options.find(o=>o.id==='transp');
+            const lengthM = Number(h.len)||0;
+            const lengthBand = lengthM<=600?'short':lengthM<=2000?'medium':'long';
+            const priorityOrder = lengthBand==='short'
+                ? ['solid','single','transp']
+                : lengthBand==='medium'
+                    ? ['single','solid','transp']
+                    : ['transp','single','solid'];
+            const priorityLabels = {
+                short:'до 600 м: двухстороннее → одностороннее → транспозиция',
+                medium:'свыше 600 до 2000 м: одностороннее → двухстороннее → транспозиция',
+                long:'свыше 2000 м: транспозиция → одностороннее → двухстороннее'
+            };
             const baseCandidates = options.filter(o=>(o.id==='solid'||o.id==='single')&&o.technicalStatus!=='fail');
-            const baseScheme = baseCandidates.find(o=>o.id==='solid')||baseCandidates.find(o=>o.id==='single')||null;
+            const baseScheme = priorityOrder.map(id=>baseCandidates.find(o=>o.id===id)).find(Boolean)||null;
             const baseAnnualLossRub = baseScheme?annualScreenCost(baseScheme.id==='solid'?pScreenSolidWatts:0):null;
             const transpAnnualLossRub = annualScreenCost(pScreenTranspWatts);
             const baseEconomic = baseScheme?{id:'base',capitalRub:0,annualLossRub:baseAnnualLossRub}:null;
             const transpEconomic = {id:'transp',capitalRub:nCycles*h.transpCost*1e6*h.par,annualLossRub:transpAnnualLossRub};
             const economicOptions = [baseEconomic,transpEconomic].filter(Boolean).map(v=>({...v,lifecycleCostRub:v.capitalRub+v.annualLossRub*economicHorizon,
                 paybackYears:v.id==='base'?0:(baseAnnualLossRub!==null&&baseAnnualLossRub>v.annualLossRub?v.capitalRub/(baseAnnualLossRub-v.annualLossRub):Infinity)}));
-            const transpOption = options.find(o=>o.id==='transp');
             const transpPaybackYears = economicOptions.find(e=>e.id==='transp')?.paybackYears ?? Infinity;
             const transpEconomicallyBetter = !!(transpOption && transpOption.technicalStatus!=='fail' && transpPaybackYears<=economicHorizon);
             const transpOnlyAdmissible = !baseScheme && transpOption && transpOption.technicalStatus!=='fail';
-            const chosenScheme = h.ins!=='XLPE'?'paper':transpOnlyAdmissible||transpEconomicallyBetter?'transp':baseScheme?baseScheme.id:'none';
-            const selected = chosenScheme==='transp'?transpOption:baseScheme;
+            let chosenScheme = 'none';
+            let selectionReason = '';
+            if(h.ins!=='XLPE') {
+                chosenScheme='paper';
+                selectionReason='Для кабеля без металлического экрана алгоритм выбора схемы заземления экранов не применяется.';
+            } else if(lengthBand==='long' && transpOption?.technicalStatus!=='fail' && (transpEconomicallyBetter || !baseScheme)) {
+                chosenScheme='transp';
+                selectionReason=transpOnlyAdmissible
+                    ? 'Транспозиция выбрана как единственная схема, прошедшая выполненные технические проверки.'
+                    : 'Длина линии превышает 2000 м; транспозиция проходит технические проверки и срок её окупаемости не превышает экономический горизонт.';
+            } else {
+                const fallbackOrder=lengthBand==='long' && baseScheme && transpOption?.technicalStatus!=='fail' && !transpEconomicallyBetter
+                    ? ['single','solid','transp']
+                    : priorityOrder;
+                const selectedByPriority=fallbackOrder.map(id=>eligible.find(o=>o.id===id)).find(Boolean)||null;
+                chosenScheme=selectedByPriority?.id||'none';
+                if(selectedByPriority) {
+                    const preferredId=priorityOrder[0];
+                    selectionReason=selectedByPriority.id===preferredId
+                        ? 'Выбрана приоритетная схема для диапазона длины '+priorityLabels[lengthBand]+'.'
+                        : 'Приоритетная схема ('+preferredId+') не прошла техническую проверку; выбрана следующая допустимая схема по установленному порядку '+priorityLabels[lengthBand]+'.';
+                    if(lengthBand==='long' && transpOption?.technicalStatus!=='fail' && !transpEconomicallyBetter)
+                        selectionReason+=' Транспозиция технически допустима, но срок окупаемости превышает экономический горизонт; выбрана следующая оптимальная схема.';
+                } else {
+                    selectionReason='Ни одна схема не прошла обязательные технические проверки.';
+                }
+            }
+            const selected = options.find(o=>o.id===chosenScheme)||null;
             const schemeOk = h.ins!=='XLPE'||!!selected;
             const finalOk = baseOk && schemeOk;
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
@@ -3436,7 +3478,7 @@
             const resultStatus = h.ins==='XLPE' ? (!selected?'fail':selected.technicalStatus==='preliminary'?'warning':selected.technicalStatus==='fail'?'fail':'ok') : !finalOk?'fail':warnings.length?'warning':'ok';
             const baseEconomics=economicOptions.find(v=>v.id==='base'), transpEconomics=economicOptions.find(v=>v.id==='transp');
             const selectedEconomics=chosenScheme==='transp'?transpEconomics:baseEconomics;
-            const reason=chosenScheme==='transp'?(transpOnlyAdmissible?'Транспозиция выбрана как единственная схема, прошедшая выполненные технические проверки.':'Срок окупаемости транспозиции не превышает заданный экономический горизонт.') : baseScheme?.id==='solid'?'Выбрано двухстороннее глухое заземление как базовая схема.':'Выбрано одностороннее заземление: двухстороннее заземление не прошло техническую проверку.';
+            const reason=selectionReason;
             const economicConclusion=baseEconomics&&transpEconomics&&baseScheme?.technicalStatus==='confirmed'&&options.find(o=>o.id==='transp')?.technicalStatus==='confirmed'?' За '+economicHorizon+' лет: базовая схема — '+baseEconomics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽; транспозиция — '+transpEconomics.lifecycleCostRub.toLocaleString('ru-RU',{maximumFractionDigits:0})+' ₽.':' Экономическое сравнение не выполняется до подтверждения технической допустимости обеих схем.';
             const failedDetails=options.map(o=>o.name+': '+(o.invalid||o.checks.filter(c=>!c.ok).map(c=>c.name+' '+c.actual.toFixed(c.digits)+' > '+c.limit.toFixed(c.digits)+' '+c.unit).join('; ')||'общая проверка кабеля не пройдена')).join('. ');
             const selectedTechnicalStatus=selected?.technicalStatus||'fail';
@@ -3444,10 +3486,10 @@
             const recommendation=h.ins==='XLPE'
                 ? (!selected
                     ? 'Ни одна схема не прошла обязательные технические проверки. '+failedDetails
-                    : chosenScheme==='transp'
-                        ? 'Рекомендуется транспозиция экранов. '+reason+' Срок окупаемости: '+(Number.isFinite(transpPaybackYears)?transpPaybackYears.toFixed(1)+' лет':'не определяется')+'.'
-                        : 'Базовый технический вариант: '+names[baseScheme.id]+'. Статус: '+(baseScheme.technicalStatus==='confirmed'?'подтверждён':'предварительный')+'. '+reason+(baseScheme.technicalStatus!=='confirmed'?' Техническое подтверждение не завершено: '+baseScheme.technicalReasons.join('; ')+'.':'')+
-                          (transpOption?.technicalStatus!=='fail'?(transpEconomicallyBetter?' Транспозиция экономически целесообразна: срок окупаемости не превышает '+economicHorizon+' лет.':' Транспозиция не достигает заданного критерия окупаемости; сохраняется базовая схема.'):' Транспозиция не прошла технические проверки.')+' Экономическая оценка не заменяет проектную проверку.')
+                    : 'Рекомендуемая схема: '+names[selected.id]+'. Статус: '+(selected.technicalStatus==='confirmed'?'подтверждён':'предварительный')+'. '+reason+
+                      (selected.technicalStatus!=='confirmed'?' Техническое подтверждение не завершено: '+selected.technicalReasons.join('; ')+'.':'')+
+                      (transpOption?.technicalStatus!=='fail'?' Срок окупаемости транспозиции: '+(Number.isFinite(transpPaybackYears)?transpPaybackYears.toFixed(1)+' лет':'не определяется')+' при экономическом горизонте '+economicHorizon+' лет.':' Транспозиция не прошла технические проверки.')+
+                      ' Диапазон длины: '+priorityLabels[lengthBand]+'. Экономическая оценка не заменяет проектную проверку.')
                 : (!finalOk?'Не пройдены проверки: '+failures.join(', '):'Трёхжильный кабель проходит выполненные проверки жилы.');
             return { economicOptions, economicHorizon, baseEconomics, transpEconomics, allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, groundingGeometry, dmitrievGrounding, isResistorNeutral, isNeutralUnknown, screenFaultKnown, screenCheckKnown, screenThermalComplete, screenSelectionSource, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV };
         }
@@ -4531,7 +4573,7 @@
                 const wordHeader = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>`;
                 const wordFooter = `<style>@page WordSection1 {size:595.3pt 841.9pt;margin:56.7pt 42.5pt 56.7pt 70.9pt;mso-footer-margin:28.35pt;mso-footer:f1;} div.WordSection1 {page:WordSection1;} </style>`;
                 const wordField = `<div style="mso-element:footer" id="f1"><p class="MsoFooter" style="text-align:center;font-size:10pt;font-style:normal;"><span style="mso-field-code:' PAGE '">1</span></p></div>`;
-                const wordContent = formattedHtml.replace('<html lang="ru">', wordHeader).replace('</head>',wordFooter+'</head>').replace('<body>','<body><div class="WordSection1">').replace('</body>','</div>'+wordField+'</body>');
+                const wordContent = formattedHtml.replace('<html lang="ru">', wordHeader).replace('</head>',wordFooter+'</head>').replace('<body>','<body><div class="WordSection1">').replace('</body>',wordField+'</div></body>');
                 const blob = new Blob(['﻿', wordContent], { type: 'application/msword;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
