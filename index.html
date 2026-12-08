@@ -1318,7 +1318,7 @@
                       <label class="block"><input type="checkbox" id="hv-v17-overload" onchange="runHvCalculation()"> Временная перегрузка 1,17 (только при обосновании длительности)</label>
                       <label class="block">Строительная длина (справочно), м <input id="hv-v17-drum" type="number" min="1" value="1200" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block"><span id="hv-screen-fault-label">Расчётный ток через экран при внешнем 3-фазном КЗ, кА</span> <input id="hv-v17-fault" type="number" min="0.01" step="0.1" placeholder="Не задан" value="" oninput="state.hv.screenFaultAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
-                      <label class="flex items-start gap-2 text-[11px] text-amber-300"><input type="checkbox" id="hv-screen-conservative" onchange="state.hv.screenFaultMode=this.checked?'conservative':'manual';runHvCalculation()" class="mt-0.5"> <span><b>Консервативная оценка:</b> принять полный ток трёхфазного КЗ как ток через экран. Это заведомо жёсткое допущение для предварительного подбора, а не расчёт фактического распределения тока.</span></label>
+                      <label class="flex items-start gap-2 text-[11px] text-amber-300"><input type="checkbox" id="hv-screen-conservative" onchange="state.hv.screenFaultMode=this.checked?'dmitriev':'manual';runHvCalculation()" class="mt-0.5" checked> <span><b>Методика Дмитриева:</b> ток через экран при внешнем 3-фазном КЗ принимается 0,87·Iкз(3). Для медного экрана Kэ = 0,174 кА/мм² (начальная температура 80 °C, конечная 350 °C). Снимите галочку для ручного ввода тока через экран.</span></label>
                       <label class="block">Время КЗ экрана, с (авто; можно задать вручную) <input id="hv-v17-time" type="number" min="0.05" step="0.1" value="1.5" oninput="state.hv.screenTimeAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <div class="mt-2 rounded-xl border border-slate-700/70 bg-slate-900/40 p-3 space-y-2">
                         <div class="text-xs font-bold text-slate-200">Геометрия кабелей — ХКА, АПвПг-10</div>
@@ -1983,7 +1983,7 @@
             ],
             hv: {
                 ins: 'XLPE', voltageKv: 10, mat: 'Al', lay: 'triangle', flatS: 100, par: 1,
-                k1: 1.0, k1Air: 1.0, k2: 1.0, k3: 1.0, k4: 0.9, checkN1:true, allowOverload:false, groupGap:100, drum:1200, screenFault:null, screenFaultEarth:null, screenTime:1.5, screenFaultAuto:false, screenFaultMode:'conservative', screenFaultModeDefaultV1:true, screenTimeAuto:true,
+                k1: 1.0, k1Air: 1.0, k2: 1.0, k3: 1.0, k4: 0.9, checkN1:true, allowOverload:false, groupGap:100, drum:1200, screenFault:null, screenFaultEarth:null, screenTime:1.5, screenFaultAuto:false, screenFaultMode:'dmitriev', screenFaultModeDefaultV2:true, screenTimeAuto:true,
                 mode: 'P', val: 5000, len: 2400, cos: 0.93,
                 ikz: 15.24, t: 1.5, limit: 5.0,
                 screenTemp: 350,
@@ -2043,9 +2043,9 @@
                     // Новое поведение по умолчанию: консервативная оценка включена.
                     // Однократно переводим ранее сохранённые состояния на новый default;
                     // после этого пользователь может вручную отключить флажок, и выбор сохранится.
-                    if (!s.hv || s.hv.screenFaultModeDefaultV1 !== true) {
-                        state.hv.screenFaultMode = 'conservative';
-                        state.hv.screenFaultModeDefaultV1 = true;
+                    if (!s.hv || s.hv.screenFaultModeDefaultV2 !== true) {
+                        state.hv.screenFaultMode = 'dmitriev';
+                        state.hv.screenFaultModeDefaultV2 = true;
                     }
                     if (!(Number(state.hv.screenFault) > 0)) state.hv.screenFault = 13.2;
                     if (!(Number(state.hv.screenTime) > 0)) state.hv.screenTime = Number(state.hv.t) > 0 ? Number(state.hv.t) : 1.5;
@@ -2711,7 +2711,7 @@
             document.getElementById('hv-eco-single-cost').value = state.hv.singleEndCost ?? 150000;
             document.getElementById('hv-eco-cost').value = state.hv.transpCost ?? 1.8;
 
-            for(const [id,key] of [['hv-v17-gap','groupGap'],['hv-v17-drum','drum'],['hv-v17-time','screenTime']]) document.getElementById(id).value=state.hv[key]; document.getElementById('hv-v17-fault').value=state.hv.screenFaultAuto ? '' : (state.hv.screenFault ?? ''); document.getElementById('hv-screen-conservative').checked=state.hv.screenFaultMode==='conservative'; document.getElementById('hv-iozz-screen-val').value=state.hv.screenFaultEarth ?? '';
+            for(const [id,key] of [['hv-v17-gap','groupGap'],['hv-v17-drum','drum'],['hv-v17-time','screenTime']]) document.getElementById(id).value=state.hv[key]; document.getElementById('hv-v17-fault').value=state.hv.screenFaultAuto ? '' : (state.hv.screenFault ?? ''); document.getElementById('hv-screen-conservative').checked=state.hv.screenFaultMode==='dmitriev'; document.getElementById('hv-iozz-screen-val').value=state.hv.screenFaultEarth ?? '';
             document.getElementById('hv-v17-n1').checked=state.hv.checkN1!==false;
             document.getElementById('hv-v17-overload').checked=!!state.hv.allowOverload;
             updateHvUI();
@@ -2869,14 +2869,14 @@
             if (neutralRow) neutralRow.classList.toggle('hidden', !isXlpe);
             const screenFaultInput = document.getElementById('hv-v17-fault');
             const screenTimeInput = document.getElementById('hv-v17-time');
-            if (screenFaultInput) screenFaultInput.disabled = !isXlpe || state.hv.screenFaultMode==='conservative';
+            if (screenFaultInput) screenFaultInput.disabled = !isXlpe || state.hv.screenFaultMode==='dmitriev';
             const conservativeScreenInput=document.getElementById('hv-screen-conservative'); if(conservativeScreenInput) conservativeScreenInput.checked=state.hv.screenFaultMode==='conservative';
             if (screenTimeInput) screenTimeInput.disabled = !isXlpe;
 
             const isResistor = state.hv.neutralMode === 'resistor';
             const isNeutralUnknown = state.hv.neutralMode === 'unknown';
             const faultLabel = document.getElementById('hv-screen-fault-label');
-            if (faultLabel) faultLabel.textContent = state.hv.screenFaultMode==='conservative' ? 'Принятый консервативный ток экрана (= полный ток 3-фазного КЗ), кА' : 'Расчётный ток, фактически протекающий через экран при внешнем трёхфазном КЗ, кА';
+            if (faultLabel) faultLabel.textContent = state.hv.screenFaultMode==='dmitriev' ? 'Расчётный ток экрана по Дмитриеву (= 0,87·Iкз(3)), кА' : 'Ручной ввод расчётного тока через экран при внешнем трёхфазном КЗ, кА';
             const nSelCol = document.getElementById('hv-neutral-select-col');
             const iozzCol = document.getElementById('hv-iozz-col');
             if (nSelCol && iozzCol) {
@@ -3232,10 +3232,11 @@
             // Ток через экран не выводится автоматически из тока жилы или полного тока ОЗЗ.
             if (hasScreen && screenTimeInput && h.screenTimeAuto) screenTimeInput.value = screenTime.toFixed(2);
             const lnTerm = hasScreen ? Math.log((h.screenTemp + 234.5) / (70 + 234.5)) : 0;
-            const sScreenCalc = hasScreen && screenFaultKnown ? iScreenFaultKa*Math.sqrt(screenTime)/Math.min(.191,h.screenTemp===350?Infinity:.226*Math.sqrt(lnTerm)) : null;
+            const SCREEN_K_DMITRIEV = 0.174; // кА/мм² при 1 с; медь, 80→350 °C
+            const sScreenCalc = hasScreen && screenFaultKnown ? iScreenFaultKa*Math.sqrt(screenTime)/SCREEN_K_DMITRIEV : null;
 
             const allScreens = hasScreen ? SCREEN_SECS.map(s => {
-                const i1s = calcScreenIkz1s(s, h.screenTemp);
+                const i1s = SCREEN_K_DMITRIEV * s;
                 const iPerm = i1s / Math.sqrt(screenTime);
                 return { sec: s, i1s, iPerm, ok: screenFaultKnown ? iPerm >= iScreenFaultKa : null };
             }) : [];
@@ -3253,7 +3254,7 @@
             const screenSelectionSource = !hasScreen ? 'не применяется'
                 : h.groundingScreen ? 'зафиксировано для расчёта схемы'
                 : h.selectedScreen ? 'ручной выбор'
-                : screenFaultKnown ? (h.screenFaultMode==='conservative' ? (recScr ? 'по консервативному допущению: полный ток 3-фазного КЗ принят током экрана' : 'консервативная проверка: максимальное доступное сечение не проходит') : (recScr ? 'автоматически по термической стойкости' : 'максимальное доступное — проверка не пройдена'))
+                : screenFaultKnown ? (h.screenFaultMode==='dmitriev' ? (recScr ? 'по методике Дмитриева: 0,87·Iкз(3)' : 'по методике Дмитриева: доступные сечения не проходят') : (recScr ? 'по вручную заданному току через экран' : 'максимальное доступное — проверка не пройдена'))
                 : 'минимальное доступное сечение для предварительного отображения; термический подбор не выполнен';
 
             const groundingGeometry = hasScreen ? calcHvGroundingGeometry(h, core, scr.sec) : null;
@@ -3504,7 +3505,7 @@
             const schemeOk = h.ins!=='XLPE'||!!selected;
             const finalOk = baseOk && schemeOk;
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
-            if(h.ins==='XLPE' && h.screenFaultMode==='conservative') warnings.push('Консервативное допущение: полный ток трёхфазного КЗ принят равным току через экран. Это предварительная верхняя оценка, не расчёт фактического распределения тока; подтвердить ток экрана отдельным расчётом.');
+            if(h.ins==='XLPE' && h.screenFaultMode==='dmitriev') warnings.push('Ток экрана при внешнем трёхфазном КЗ принят по методике Дмитриева: Iэкр = 0,87·Iкз(3). Для термической проверки применён Kэ = 0,174 кА/мм² (медь, 80→350 °C). Это расчётное допущение; при наличии уточнённого тока через экран можно отключить галочку и задать его вручную.');
             if(h.ins==='XLPE' && !screenFaultKnown) warnings.push('Не заданы расчётные токи через экран при внешнем трёхфазном КЗ и/или ОЗЗ. Ток жилы и полный ток ОЗЗ не подставляются вместо тока экрана; термическая стойкость экрана и автоматический подбор его сечения не подтверждены.');
             if(h.ins==='XLPE' && !screenThermalComplete) warnings.push('Не задан ток, фактически протекающий через экран при внешнем трёхфазном КЗ.');
             if(h.ins==='XLPE' && (!iozzKnown || iScreenFaultEarthKa===null)) warnings.push('Дальнейший расчёт выполнен без учёта ОЗЗ: исходные данные по току ОЗЗ и/или току через экран при ОЗЗ не заданы. Проверка термической стойкости экрана в режиме ОЗЗ не выполнялась.');
@@ -3609,7 +3610,7 @@
             h.k3 = HKA_GROUP[h.groupGap][h.par-1]; const k3el=document.getElementById('hv-k3'); k3el.innerHTML=`<option value="${h.k3.toFixed(2)}">${h.k3.toFixed(2)} (авто)</option>`;
             h.k4 = Number(document.getElementById('hv-k4').value); if (!Number.isFinite(h.k4)) h.k4 = 0.90;
             h.ikz = Math.max(0.1, +document.getElementById('hv-ikz').value || 15.24);
-            if(h.screenFaultMode==='conservative') h.screenFault=h.ikz;
+            if(h.screenFaultMode==='dmitriev') h.screenFault=0.87*h.ikz;
             h.t = Math.max(0.05, +document.getElementById('hv-tkz-time').value || 1.5);
             h.screenTemp = +document.getElementById('hv-screen-temp').value || 350;
             h.neutralMode = document.getElementById('hv-neutral-mode').value || 'isolated';
@@ -4042,7 +4043,7 @@
             const transpOption = schemeOptions.find(o => o.id === 'transp');
             const explicitChoiceText = `<b style="color:${resultStatus==='warning'?'#946200':finalOk?'#13653B':'#B42318'}">${recommendation}</b>`;
             const screenTimeReport = h.screenTimeAuto ? h.t : h.screenTime;
-            const screenKReport = Math.min(.191, h.screenTemp === 350 ? Infinity : .226 * Math.sqrt(lnTerm));
+            const screenKReport = 0.174;
             if (h.ins === 'XLPE' && transpError) {
                 if (printWin && !printWin.closed) printWin.close();
                 showToast(transpError);
@@ -4511,7 +4512,7 @@
         ['Время отключения КЗ','tкз',`${fmt(h.t,3)} с`],
         ...(isXlpe ? [['Полный ток ОЗЗ','Iозз',iozzKnown?`${Number(h.iozz).toFixed(1)} А`:'Не задан — режим ОЗЗ не проверяется'],['Ток через экран при внешнем 3-фазном КЗ','Iэкр,3ф',iScreenFault3phKa!==null?`${iScreenFault3phKa.toFixed(3)} кА`:'Не задан — термическая проверка не выполнена'],['Ток через экран при ОЗЗ','Iэкр,ОЗЗ',iScreenFaultEarthKa!==null?`${iScreenFaultEarthKa.toFixed(3)} кА`:'Не задан — термическая проверка не выполнена']] : []),
         ...(h.par >= 2 ? [['Коэффициент аварийной перегрузки (принят в модели)','Kав',fmt(core.kEmerg)]] : []),
-        ...(isXlpe ? [['Расчётная температура экрана при КЗ','θк',`${h.screenTemp} °C (каталожный режим 350 °C; при 250 °C дополнительно оценка от 70 °C)`],['Время КЗ экрана','tэкр',`${(h.screenTimeAuto ? h.t : h.screenTime)} с`],['Режим транспозиции','—',isManualTransp ? 'Ручной' : 'Автоматический'],['Число циклов / участков','—',`${nCycles} / ${nSections}`]] : [])
+        ...(isXlpe ? [['Температурные условия расчёта экрана','θн / θк','80 / 350 °C (методика Дмитриева)'],['Коэффициент термической стойкости медного экрана','Kэ','0,174 кА/мм²'],['Время КЗ экрана','tэкр',`${(h.screenTimeAuto ? h.t : h.screenTime)} с`],['Режим транспозиции','—',isManualTransp ? 'Ручной' : 'Автоматический'],['Число циклов / участков','—',`${nCycles} / ${nSections}`]] : [])
     ])}
     ${isXlpe ? `<h3>1.4. Экономические параметры</h3>${inputTable([
         ['Число часов использования максимума нагрузки','Tmax',`${h.tmax} ч/год`],
