@@ -3605,7 +3605,7 @@
             if (tauBadge) tauBadge.textContent = `τ = ${tauCalc.toFixed(0)} ч/год`;
             document.getElementById('hv-k-total-badge').textContent = `K:${activeCore.kTotal.toFixed(3)}`;
             document.getElementById('hv-calc-ip-badge').textContent = `Ip: ${activeCore.cur.toFixed(1)} А`;
-            const HV_ROWS_BEFORE = 3, HV_ROWS_AFTER = 2, HV_ROWS_TOTAL = 6;
+            const HV_ROWS_BEFORE = 2, HV_ROWS_AFTER = 2, HV_ROWS_TOTAL = 5;
             const hvWindow = (arr, idx) => arr.slice(Math.max(0, Math.min(arr.length-HV_ROWS_TOTAL,idx-HV_ROWS_BEFORE)), Math.max(0, Math.min(arr.length-HV_ROWS_TOTAL,idx-HV_ROWS_BEFORE))+HV_ROWS_TOTAL);
             const coreSlice = hvWindow(allCores, recCoreIdx !== -1 ? recCoreIdx : allCores.length-1-HV_ROWS_AFTER);
             const scrSlice = hvWindow(allScreens, recScrIdx !== -1 ? recScrIdx : 0);
