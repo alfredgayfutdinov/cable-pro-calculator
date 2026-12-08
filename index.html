@@ -3987,6 +3987,24 @@
                 : 'трёхжильный кабель в земле';
 
             const reportModel = buildHvModel(h);
+            const reportTechnicalLabel = status => status==='confirmed'?'Технически подтверждена':status==='preliminary'?'Предварительно допустима':'Не проходит обязательные проверки';
+            const automaticSchemeId = reportModel.chosenScheme || 'none';
+            let reportManualSelectionWarning = '';
+            if (h.ins==='XLPE' && h.groundingSelectionMode==='manual') {
+                const manualOption = reportModel.options.find(o=>o.id===h.manualGroundingScheme && o.technicalStatus!=='fail');
+                if (manualOption) {
+                    reportModel.chosenScheme = manualOption.id;
+                    reportModel.selected = manualOption;
+                    reportModel.reason = 'Схема выбрана пользователем вручную; технические проверки выполнены без изменения.';
+                    reportModel.recommendation = 'Принятая пользователем схема: '+reportModel.names[manualOption.id]+'. Автоматическая рекомендация алгоритма: '+(automaticSchemeId!=='none'?reportModel.names[automaticSchemeId]:'отсутствует')+'. '+reportModel.reason;
+                } else {
+                    reportManualSelectionWarning = 'Ручной выбор не применён: выбранная схема не проходит обязательные технические проверки. В отчёте показана автоматическая рекомендация.';
+                    h.groundingSelectionMode = 'auto';
+                    h.manualGroundingScheme = null;
+                }
+            }
+            reportModel.automaticSchemeId = automaticSchemeId;
+            reportModel.manualSelectionWarning = reportManualSelectionWarning;
             const reportInputWarnings = getHvInputAuditWarnings();
             reportModel.warnings.push(...reportInputWarnings);
             if (reportModel.finalOk && reportModel.warnings.length) reportModel.resultStatus = 'warning';
@@ -4251,9 +4269,9 @@
                 ...(h.par >= 2 ? [['Доп. ток n−1, А',fmt(core.iDopEmerg*kiFactor,1),fmt(core.iDopEmerg,1),fmt(core.iDopEmerg*kiTranspFactor,1)]] : []),
                 ['Потери в экранах одной цепи, кВт',fmt(pScreenSolidWatts/1000),'0,00',fmt(pScreenTranspWatts/1000)],
                 ['Результат расчётных проверок',status(baseOk && okSolidBonding,'Проходит','Не проходит'),status(baseOk && passSingleEnded,'Проходит','Не проходит'),status(baseOk && passTranspAll,'Проходит','Не проходит')],
-                ['Технический статус',technicalLabel(solidOption.technicalStatus),technicalLabel(singleOption.technicalStatus),technicalLabel(transpOption.technicalStatus)],
-                ['Рекомендация алгоритма',automaticSchemeId==='solid'?'Рекомендуется':automaticSchemeId==='single'?'Рекомендуется': 'Не выбрана',automaticSchemeId==='single'?'Рекомендуется':'Не выбрана',automaticSchemeId==='transp'?'Рекомендуется':'Не выбрана'],
-                ['Принятое предпочтение',chosenScheme==='solid'?'Выбрана': 'Не выбрана',chosenScheme==='single'?'Выбрана':'Не выбрана',chosenScheme==='transp'?'Выбрана':'Не выбрана'],
+                ['Технический статус',reportTechnicalLabel(solidOption.technicalStatus),reportTechnicalLabel(singleOption.technicalStatus),reportTechnicalLabel(transpOption.technicalStatus)],
+                ['Рекомендация алгоритма',automaticSchemeId==='solid'?'Рекомендуется':'—',automaticSchemeId==='single'?'Рекомендуется':'—',automaticSchemeId==='transp'?'Рекомендуется':'—'],
+                ['Принятое предпочтение',chosenScheme==='solid'?'Выбрана':'—',chosenScheme==='single'?'Выбрана':'—',chosenScheme==='transp'?'Выбрана':'—'],
                 ['Режим выбора',h.groundingSelectionMode==='manual'?'Ручной':'Автоматический',h.groundingSelectionMode==='manual'?'Ручной':'Автоматический',h.groundingSelectionMode==='manual'?'Ручной':'Автоматический']
             ], 'comparison-table');
             // All economics are derived from the same unrounded calculation model.
@@ -4315,8 +4333,10 @@
                 o.technicalReasons?.length ? o.technicalReasons.join('; ') : (o.technicalStatus==='confirmed'?'Обязательные технические проверки пройдены':'Требуется уточнение оснований технической оценки')
             ]) : [];
             const summarySchemeHtml = isXlpe ? `<h3>3. Выбор схемы заземления экранов</h3>
-                <p><b>Выбрана схема: ${selected?names[selected.id]:'ни одна схема не прошла обязательные проверки'}.</b></p>
+                <p><b>Принятая схема: ${selected?names[selected.id]:'ни одна схема не прошла обязательные проверки'}.</b></p>
+                <p>Режим выбора: <b>${h.groundingSelectionMode==='manual'?'Ручной':'Автоматический'}.</b> Автоматическая рекомендация: <b>${automaticSchemeId!=='none'?names[automaticSchemeId]:'отсутствует'}.</b></p>
                 <p>Основание выбора: ${reason||'Нет подтверждённого основания для выбора'} ${selected?.technicalStatus==='preliminary'?'Выбор предварительный: техническое подтверждение не завершено.':selected?.technicalStatus==='confirmed'?'Технический статус выбранного варианта подтверждён.':'Выбранная схема не подтверждена.'}</p>
+                ${reportManualSelectionWarning?'<p style="color:#946200"><b>'+reportManualSelectionWarning+'</b></p>':''}
                 ${reportTable(['Рассматриваемая схема','Технический статус','Основание / замечание'],schemeRows,'summary-table')}` :
                 `<h3>2. Исполнение оболочки и заземление</h3><p>Для принятого типа кабеля схема заземления экранов не моделируется; исполнение металлической оболочки и брони уточняется по конструкции кабеля и проекту.</p>`;
             const summaryModelHtml = isXlpe && dmitrievGrounding ? `<h3>4. Показатели электрической модели экранов</h3>
