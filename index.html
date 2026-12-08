@@ -3445,22 +3445,37 @@
             const selectedByLength = selectionOrder
                 .map(id=>eligible.find(o=>o.id===id))
                 .find(Boolean)||null;
-            let chosenScheme = 'none';
+            const automaticSchemeId = selectedByLength?.id || 'none';
+            let chosenScheme = automaticSchemeId;
             let selectionReason = '';
+            let manualSelectionWarning = '';
             if(h.ins!=='XLPE') {
                 chosenScheme='paper';
                 selectionReason='Для кабеля без металлического экрана алгоритм выбора схемы заземления экранов не применяется.';
-            } else if(selectedByLength) {
-                chosenScheme=selectedByLength.id;
-                if(chosenScheme===preferredId) {
-                    selectionReason='Выбрана схема, соответствующая диапазону длины линии: '+priorityLabels[lengthBand]+'.';
-                } else {
-                    selectionReason='Основная схема для данного диапазона длины ('+names[preferredId]+') не прошла обязательные технические проверки. Выбрана следующая допустимая схема по установленному порядку.';
-                }
             } else {
-                selectionReason='Ни одна из схем, предусмотренных для данного диапазона длины, не прошла обязательные технические проверки. Двухстороннее заземление не применяется при длине свыше 600 м.';
+                if(selectedByLength) {
+                    selectionReason=automaticSchemeId===preferredId
+                        ? 'Выбрана схема, соответствующая диапазону длины линии: '+priorityLabels[lengthBand]+'.'
+                        : 'Основная схема для данного диапазона длины ('+names[preferredId]+') не прошла обязательные технические проверки. Выбрана следующая допустимая схема по установленному порядку.';
+                } else {
+                    selectionReason='Ни одна из схем, предусмотренных для данного диапазона длины, не прошла обязательные технические проверки. Двухстороннее заземление не применяется при длине свыше 600 м.';
+                }
+                if(h.groundingSelectionMode==='manual') {
+                    const manualOption=options.find(o=>o.id===h.manualGroundingScheme && o.technicalStatus!=='fail');
+                    if(manualOption) {
+                        chosenScheme=manualOption.id;
+                        selectionReason='Схема выбрана пользователем вручную. Технический статус и результаты обязательных проверок сохранены без изменений.';
+                    } else {
+                        h.groundingSelectionMode='auto';
+                        h.manualGroundingScheme=null;
+                        manualSelectionWarning='Ранее выбранная вручную схема больше не проходит обязательные проверки. Выполнен возврат к автоматической рекомендации.';
+                        if(manualSelectionWarning) selectionReason+=' '+manualSelectionWarning;
+                    }
+                }
             }
             window.hvSelectionReason = selectionReason;
+            window.hvAutomaticSchemeId = automaticSchemeId;
+            window.hvManualSelectionWarning = manualSelectionWarning;
             const selected = options.find(o=>o.id===chosenScheme)||null;
             const schemeOk = h.ins!=='XLPE'||!!selected;
             const finalOk = baseOk && schemeOk;
@@ -3647,7 +3662,7 @@
             const renderCheck = c => `<div class="flex justify-between gap-2 text-[11px]"><span class="text-slate-300">${c.name}</span><strong class="${c.ok?'text-emerald-400':'text-rose-400'} text-right">${c.actual.toFixed(c.digits)} ${c.ok?'≤':'>'} ${c.limit.toFixed(c.digits)} ${c.unit} ${c.ok?'✓':'✕'}</strong></div>`;
             const technicalLabel = status => status==='confirmed'?'Технически подтверждена':status==='preliminary'?'Предварительно допустима':'Не проходит обязательные проверки';
             const technicalClass = status => status==='confirmed'?'text-emerald-400':status==='preliminary'?'text-amber-300':'text-rose-400';
-            const schemeRecHtml = `<div class="space-y-2"><div class="text-[11px] font-bold text-slate-200">Сравнение всех трёх схем заземления</div><div class="text-[11px] text-slate-300">${selected?'Предпочтительный вариант: '+names[selected.id]+'. '+(window.hvSelectionReason||''):'Нет схемы, прошедшей обязательные технические проверки.'}</div>${(selected?.checks||options[0].checks).map(renderCheck).join('')}${h.par===1||h.checkN1===false?'<div class="text-[10px] text-slate-400">N−1: не применяется.</div>':''}${warnings.length?`<div class="text-[11px] text-amber-300 border border-amber-400/35 rounded-xl p-2.5">${warnings.map(w=>'<div>• '+w+'</div>').join('')}</div>`:''}<div class="space-y-1">${options.map(o=>`<div class="border rounded-xl p-2 ${o.technicalStatus==='confirmed'?'border-emerald-500/30':o.technicalStatus==='preliminary'?'border-amber-500/30':'border-rose-500/30'}"><div class="flex justify-between gap-2 text-[11px]"><strong>${o.name}</strong><span class="${technicalClass(o.technicalStatus)}">${technicalLabel(o.technicalStatus)}</span></div><div class="text-[10px] text-slate-300 mt-1">Техническая проверка: ${o.checks.every(c=>c.ok)?'расчётные критерии пройдены':'есть непрохождение'} ${o.id===chosenScheme?'· ПРЕДПОЧТИТЕЛЬНЫЙ ВАРИАНТ':''}</div>${o.technicalReasons.length?'<div class="text-amber-300 text-[10px] mt-1">'+o.technicalReasons.map(x=>'• '+x).join('<br>')+'</div>':''}${o.invalid?'<div class="text-rose-300 text-[10px]">'+o.invalid+'</div>':''}${o.checks.filter(c=>!c.ok).map(renderCheck).join('')}${o.id==='transp'&&o.ok?'<div class="text-[10px] text-slate-400">Условная окупаемость: '+paybackStr+'</div>':''}</div>`).join('')}</div><div class="text-[10px] text-slate-400">Экономика сравнивает выбранную базовую схему и транспозицию по заданному сроку окупаемости.</div></div>`;
+            const schemeRecHtml = `<div class="space-y-2"><div class="text-[11px] font-bold text-slate-200">Сравнение всех трёх схем заземления</div><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] text-slate-300">Режим выбора: <b>${h.groundingSelectionMode==='manual'?'Ручной':'Автоматический'}</b></span><button type="button" onclick="setHvGroundingAuto()" class="rounded-lg border border-[#8b5cf6]/40 px-2.5 py-1 text-[10px] font-bold ${h.groundingSelectionMode==='auto'?'text-[#00f2fe]':'text-slate-300 hover:text-white'}">Автоматический выбор</button></div><div class="text-[11px] text-slate-300">Рекомендация алгоритма: <b>${window.hvAutomaticSchemeId&&window.hvAutomaticSchemeId!=='none'?names[window.hvAutomaticSchemeId]:'Нет допустимой схемы'}</b></div><div class="text-[11px] text-slate-300">${selected?'Принятое предпочтение: '+names[selected.id]+'. '+(window.hvSelectionReason||''):'Нет схемы, прошедшей обязательные технические проверки.'}</div>${window.hvManualSelectionWarning?'<div class="text-[10px] text-amber-300">'+window.hvManualSelectionWarning+'</div>':''}${(selected?.checks||options[0].checks).map(renderCheck).join('')}${h.par===1||h.checkN1===false?'<div class="text-[10px] text-slate-400">N−1: не применяется.</div>':''}${warnings.length?`<div class="text-[11px] text-amber-300 border border-amber-400/35 rounded-xl p-2.5">${warnings.map(w=>'<div>• '+w+'</div>').join('')}</div>`:''}<div class="space-y-1">${options.map(o=>`<div class="border rounded-xl p-2 ${o.technicalStatus==='confirmed'?'border-emerald-500/30':o.technicalStatus==='preliminary'?'border-amber-500/30':'border-rose-500/30'}"><div class="flex justify-between items-center gap-2 text-[11px]"><strong>${o.name}</strong><label class="inline-flex items-center gap-1.5 whitespace-nowrap ${o.technicalStatus==='fail'?'text-slate-500':'text-slate-300 cursor-pointer'}"><input type="radio" name="hv-grounding-preference" value="${o.id}" ${chosenScheme===o.id?'checked':''} ${o.technicalStatus==='fail'?'disabled':''} onchange="setHvGroundingPreference('${o.id}')"><span>Предпочесть</span></label><span class="${technicalClass(o.technicalStatus)}">${technicalLabel(o.technicalStatus)}</span></div><div class="text-[10px] text-slate-300 mt-1">Техническая проверка: ${o.checks.every(c=>c.ok)?'расчётные критерии пройдены':'есть непрохождение'} ${o.id===chosenScheme?'· ПРЕДПОЧТИТЕЛЬНЫЙ ВАРИАНТ':''}</div>${o.technicalReasons.length?'<div class="text-amber-300 text-[10px] mt-1">'+o.technicalReasons.map(x=>'• '+x).join('<br>')+'</div>':''}${o.invalid?'<div class="text-rose-300 text-[10px]">'+o.invalid+'</div>':''}${o.checks.filter(c=>!c.ok).map(renderCheck).join('')}${o.id==='transp'&&o.ok?'<div class="text-[10px] text-slate-400">Условная окупаемость: '+paybackStr+'</div>':''}</div>`).join('')}</div><div class="text-[10px] text-slate-400">Экономика сравнивает выбранную базовую схему и транспозицию по заданному сроку окупаемости.</div></div>`;
 
             const getCoreFailReason = (x) => {
                 if (!x.okI) return 'Ток > Iдоп';
@@ -3919,6 +3934,20 @@
 
 
         // UI-safe wrapper: calculation failures are surfaced in the result pane instead of leaving it blank.
+        function setHvGroundingPreference(id) {
+            if(!['solid','single','transp'].includes(id)) return;
+            state.hv.groundingSelectionMode='manual';
+            state.hv.manualGroundingScheme=id;
+            saveState();
+            runHvCalculation();
+        }
+        function setHvGroundingAuto() {
+            state.hv.groundingSelectionMode='auto';
+            state.hv.manualGroundingScheme=null;
+            saveState();
+            runHvCalculation();
+        }
+
         function runHvCalculation() {
             try {
                 runHvCalculationCore();
@@ -4223,7 +4252,9 @@
                 ['Потери в экранах одной цепи, кВт',fmt(pScreenSolidWatts/1000),'0,00',fmt(pScreenTranspWatts/1000)],
                 ['Результат расчётных проверок',status(baseOk && okSolidBonding,'Проходит','Не проходит'),status(baseOk && passSingleEnded,'Проходит','Не проходит'),status(baseOk && passTranspAll,'Проходит','Не проходит')],
                 ['Технический статус',technicalLabel(solidOption.technicalStatus),technicalLabel(singleOption.technicalStatus),technicalLabel(transpOption.technicalStatus)],
-                ['Решение алгоритма',chosenScheme==='solid'?'Предпочтительная схема':chosenScheme==='single'?'Предпочтительная схема':'Не выбрана',chosenScheme==='single'?'Предпочтительная схема':'Не выбрана',chosenScheme==='transp'?'ПРЕДПОЧТИТЕЛЬНЫЙ ВАРИАНТ':'Не выбрана']
+                ['Рекомендация алгоритма',automaticSchemeId==='solid'?'Рекомендуется':automaticSchemeId==='single'?'Рекомендуется': 'Не выбрана',automaticSchemeId==='single'?'Рекомендуется':'Не выбрана',automaticSchemeId==='transp'?'Рекомендуется':'Не выбрана'],
+                ['Принятое предпочтение',chosenScheme==='solid'?'Выбрана': 'Не выбрана',chosenScheme==='single'?'Выбрана':'Не выбрана',chosenScheme==='transp'?'Выбрана':'Не выбрана'],
+                ['Режим выбора',h.groundingSelectionMode==='manual'?'Ручной':'Автоматический',h.groundingSelectionMode==='manual'?'Ручной':'Автоматический',h.groundingSelectionMode==='manual'?'Ручной':'Автоматический']
             ], 'comparison-table');
             // All economics are derived from the same unrounded calculation model.
             const cycleTables = reportCycles.map(p => {
