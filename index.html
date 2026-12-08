@@ -3435,16 +3435,11 @@
             const transpPaybackYears = economicOptions.find(e=>e.id==='transp')?.paybackYears ?? Infinity;
             const transpEconomicallyBetter = !!(transpOption && transpOption.technicalStatus!=='fail' && transpPaybackYears<=economicHorizon);
             const transpOnlyAdmissible = !baseScheme && transpOption && transpOption.technicalStatus!=='fail';
-            const solidOption = options.find(o=>o.id==='solid');
-            const bothSolidAndTranspPass = solidOption?.technicalStatus!=='fail' && transpOption?.technicalStatus!=='fail';
             let chosenScheme = 'none';
             let selectionReason = '';
             if(h.ins!=='XLPE') {
                 chosenScheme='paper';
                 selectionReason='Для кабеля без металлического экрана алгоритм выбора схемы заземления экранов не применяется.';
-            } else if(bothSolidAndTranspPass) {
-                chosenScheme='transp';
-                selectionReason='Двухстороннее заземление и транспозиция технически допустимы. По принятому правилу предпочтение отдано транспозиции независимо от длины линии.';
             } else if(lengthBand==='long' && transpOption?.technicalStatus!=='fail' && (transpEconomicallyBetter || !baseScheme)) {
                 chosenScheme='transp';
                 selectionReason=transpOnlyAdmissible
@@ -3737,16 +3732,6 @@
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${schemeBadgeCls}">${schemeBadge}</span>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
-                        ${options.map(o => {
-                            const passed=o.technicalStatus!=='fail';
-                            const preferred=o.id===chosenScheme;
-                            const statusText=passed?(o.technicalStatus==='confirmed'?'Технически подтверждена':'Предварительно допустима'):'Не проходит обязательные проверки';
-                            const reasonText=o.technicalReasons?.length?o.technicalReasons.join('; '):(o.checks||[]).filter(c=>!c.ok).map(c=>c.name+': '+fmt(c.actual,c.digits)+' '+c.unit+' при допустимом '+fmt(c.limit,c.digits)+' '+c.unit).join('; ');
-                            return '<div class="rounded-xl border p-2.5 '+(preferred?'border-[#00f2fe] bg-[#00f2fe]/10':passed?'border-emerald-500/40 bg-emerald-500/5':'border-rose-500/40 bg-rose-500/5')+'"><div class="text-[11px] font-bold '+(preferred?'text-[#00f2fe]':'text-slate-200')+'">'+o.name+'</div><div class="text-[10px] font-bold mt-1 '+(passed?'text-emerald-400':'text-rose-400')+'">'+statusText+'</div>'+(preferred?'<div class="text-[10px] font-extrabold text-[#00f2fe] mt-1">★ ПРЕДПОЧТИТЕЛЬНЫЙ ВАРИАНТ</div>':'')+(reasonText?'<div class="text-[10px] text-slate-400 mt-1">'+esc(reasonText)+'</div>':'')+'</div>';
-                        }).join('')}
-                    </div>
-                    <div class="text-[10px] text-slate-400">Технический статус каждой схемы показан отдельно; предпочтение не отменяет результатов проверок остальных вариантов.</div>
                     <div class="grid grid-cols-2 gap-1.5 bg-[#07060e]/85 p-1 rounded-full border border-[#8b5cf6]/30">
                         <button type="button" onclick="setHvTranspMode('auto')" class="py-1.5 px-2 rounded-full text-[11px] font-bold transition ${!isManualTransp ? 'bg-[#00f2fe]/25 text-[#00f2fe] border border-[#00f2fe]/40' : 'text-slate-400 hover:text-white'}">
                             Идеальная (равные L)
