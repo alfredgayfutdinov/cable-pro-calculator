@@ -1353,7 +1353,7 @@
             <!-- МОДУЛЬ 3: СПРАВОЧНЫЕ ДАННЫЕ -->
             <section id="view-ref" class="space-y-4 hidden lg:max-w-[980px] lg:mx-auto">
                 <!-- Переключатель разделов справочника -->
-                <div class="glass-panel rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                <div class="glass-panel rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
                     <button type="button" id="ref-tab-btn-cables" onclick="switchRefSubTab('cables')"
                         class="py-2 px-2 rounded-xl text-[11px] lg:text-xs font-bold transition bg-gradient-to-r from-[#00f2fe]/20 to-[#8b5cf6]/25 text-white border border-[#00f2fe]/45 shadow-[0_0_12px_rgba(0,242,254,0.12)]">
                         Параметры кабелей
@@ -1369,6 +1369,10 @@
                     <button type="button" id="ref-tab-btn-voltage" onclick="switchRefSubTab('voltage')"
                         class="py-2 px-2 rounded-xl text-[11px] lg:text-xs font-semibold transition bg-white/5 text-slate-400 border border-white/5 hover:text-white">
                         Потери ΔU (ГОСТ/СП)
+                    </button>
+                    <button type="button" id="ref-tab-btn-methods" onclick="switchRefSubTab('methods')"
+                        class="py-2 px-2 rounded-xl text-[11px] lg:text-xs font-semibold transition bg-white/5 text-slate-400 border border-white/5 hover:text-white">
+                        Методики и допущения
                     </button>
                 </div>
 
@@ -1660,6 +1664,140 @@
                             <div class="text-[#00f2fe] font-bold">Рекомендация при распределении потерь ΔU в сети 0,4 кВ:</div>
                             <div>• Наружные питающие кабельные линии от ТП-10/0,4 кВ до ВРУ здания: закладывать <strong>ΔU<sub>доп</sub> = 2,0 … 2,5 %</strong> (чтобы оставить <strong>2,0 … 2,5 %</strong> на внутренние распределительные и групповые сети здания).</div>
                             <div>• При питании от собственной КТП непосредственно к наружному потребителю: стандартное значение <strong>ΔU<sub>доп</sub> = 4,5 %</strong>.</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- СВОДНЫЙ ИНЖЕНЕРНЫЙ СПРАВОЧНИК -->
+                <div id="ref-panel-methods" class="hidden space-y-3.5">
+                    <div class="glass-panel rounded-2xl p-3.5 lg:p-5 space-y-3">
+                        <h3 class="text-sm lg:text-base font-bold text-white">Область применения и статус данных</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
+                            <div class="glass-sub rounded-xl p-3"><b class="text-[#00f2fe] block mb-1">КЛ 0,4 кВ</b><span class="text-slate-300">Многожильные кабели Cu/Al, ПВХ и СПЭ; расчёт участков, токовой нагрузки, ΔU и ΔP.</span></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-amber-300 block mb-1">ВЛИ 0,4 кВ</b><span class="text-slate-300">СИП-2 и СИП-4, алюминиевые жилы; температурная коррекция сопротивления и расчёт участков.</span></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-violet-300 block mb-1">КЛ 6/10 кВ</b><span class="text-slate-300">СПЭ и БПИ; подбор жилы/экрана, аварийные режимы, заземление экранов.</span></div>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Справочные массивы приложения не заменяют паспорт конкретного изделия. Для проекта сверять марку, конструкцию, способ прокладки и редакцию норматива. Модельные и оцифрованные значения ниже прямо обозначены как оценочные.</p>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-3.5 lg:p-5 space-y-3">
+                        <h3 class="text-sm font-bold text-white">1. КЛ 0,4 кВ — кабельные линии</h3>
+                        <div class="overflow-x-auto rounded-xl border border-[#8b5cf6]/25">
+                            <table class="w-full text-xs border-collapse">
+                                <thead class="bg-[#0b0a17]/90 text-slate-300"><tr><th class="p-2 text-left">Параметр</th><th class="p-2 text-left">Принято в модели</th><th class="p-2 text-left">Источник / статус</th></tr></thead>
+                                <tbody class="divide-y divide-[#8b5cf6]/15 text-[11px] text-slate-300">
+                                    <tr><td class="p-2">Напряжение</td><td class="p-2">0,22 / 0,23 / 0,38 / 0,40 кВ; 1- и 3-фазные режимы</td><td class="p-2">Режимы приложения</td></tr>
+                                    <tr><td class="p-2">Кабели</td><td class="p-2">ПВХ и СПЭ; медь и алюминий</td><td class="p-2">Справочные ряды; сверять по марке/паспорту</td></tr>
+                                    <tr><td class="p-2">Сечения</td><td class="p-2">1,5–240 мм²</td><td class="p-2">LV_SECS</td></tr>
+                                    <tr><td class="p-2">Допустимый ток</td><td class="p-2">Раздельные значения для земли и воздуха</td><td class="p-2">В приложении указаны ГОСТ 31996-2012, табл. 19–22; применимость зависит от исполнения и условий</td></tr>
+                                    <tr><td class="p-2">Температура жилы для Rθ</td><td class="p-2">СПЭ — 90 °C; ПВХ — 70 °C</td><td class="p-2">Расчётное допущение текущей модели</td></tr>
+                                    <tr><td class="p-2">Группировка</td><td class="p-2">Расстояния 100 / 200 / 300 мм; до 4 параллельных кабелей</td><td class="p-2">LV_GROUP; сверять с фактической раскладкой</td></tr>
+                                    <tr><td class="p-2">Kтр</td><td class="p-2">Ручная настройка 0,5–1,0</td><td class="p-2">Параметр модели, не универсальная константа</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="glass-sub rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+                            <b class="text-[#00f2fe]">Формулы КЛ 0,4 кВ</b>
+                            <div>3 фазы: I = P / (√3 · U · cosφ); ΔU = √3 · I · L · (Rθ cosφ + X0 sinφ) / n; ΔP = 3 · I² · Rθ · L / n.</div>
+                            <div>1 фаза: I = P / (U · cosφ); ΔU = 2 · I · L · (Rθ cosφ + X0 sinφ) / n; ΔP = 2 · I² · Rθ · L / n.</div>
+                            <div>Rθ = R20 · [1 + α · (θ − 20)]; αCu = 0,00393 1/°C; αAl = 0,00403 1/°C.</div>
+                            <div class="text-slate-400">L — км; R, X — Ом/км; U — В. Для линии из нескольких участков потери напряжения и мощности суммируются по участкам.</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-3.5 lg:p-5 space-y-3">
+                        <h3 class="text-sm font-bold text-white">2. ВЛИ 0,4 кВ — провода СИП</h3>
+                        <div class="overflow-x-auto rounded-xl border border-[#8b5cf6]/25">
+                            <table class="w-full text-xs border-collapse">
+                                <thead class="bg-[#0b0a17]/90 text-slate-300"><tr><th class="p-2 text-left">Параметр</th><th class="p-2 text-left">СИП-2</th><th class="p-2 text-left">СИП-4</th></tr></thead>
+                                <tbody class="divide-y divide-[#8b5cf6]/15 text-[11px] text-slate-300">
+                                    <tr><td class="p-2">Конструкция</td><td class="p-2">3 фазные жилы + нулевая несущая жила</td><td class="p-2">Жилы одинакового сечения, без отдельной несущей жилы</td></tr>
+                                    <tr><td class="p-2">Сечения, мм²</td><td class="p-2">16–240</td><td class="p-2">16–120 (по заполненным строкам базы)</td></tr>
+                                    <tr><td class="p-2">Материал</td><td class="p-2" colspan="2">Алюминий</td></tr>
+                                    <tr><td class="p-2">Температура для Rθ</td><td class="p-2" colspan="2">По умолчанию 70 °C; αAl = 0,00403 1/°C</td></tr>
+                                    <tr><td class="p-2">Поправка по воздуху</td><td class="p-2" colspan="2">В модели: +30 °C → 0,96; +35 °C → 0,92; +40 °C → 0,88; совместная прокладка учитывается отдельно</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="glass-sub rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+                            <b class="text-amber-300">Формулы ВЛИ</b>
+                            <div>Rθ = R20 · [1 + 0,00403 · (θ − 20)].</div>
+                            <div>3 фазы: ΔU = √3 · I · L · (Rθ cosφ + X0 sinφ); ΔP = 3 · I² · Rθ · L.</div>
+                            <div>1 фаза: ΔU = 2 · I · L · (Rθ cosφ + X0 sinφ); ΔP = 2 · I² · Rθ · L.</div>
+                            <div class="text-slate-400">Токи СИП-2/СИП-4, R20 и X0 вынесены в отдельную вкладку «Провода СИП». Проверять по паспорту выбранного производителя.</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-3.5 lg:p-5 space-y-3">
+                        <h3 class="text-sm font-bold text-white">3. КЛ 6/10 кВ — жила, экран и прокладка</h3>
+                        <div class="overflow-x-auto rounded-xl border border-[#8b5cf6]/25">
+                            <table class="w-full text-xs border-collapse">
+                                <thead class="bg-[#0b0a17]/90 text-slate-300"><tr><th class="p-2 text-left">Позиция</th><th class="p-2 text-left">Принятое правило</th></tr></thead>
+                                <tbody class="divide-y divide-[#8b5cf6]/15 text-[11px] text-slate-300">
+                                    <tr><td class="p-2">СПЭ</td><td class="p-2">АПвПг / ПвПг; каталожные данные ХКА. Базовая геометрия — три одножильных кабеля сомкнутым треугольником.</td></tr>
+                                    <tr><td class="p-2">БПИ</td><td class="p-2">ААБл-10 / СБл; справочные ряды приложения требуют сверки с паспортом изготовителя.</td></tr>
+                                    <tr><td class="p-2">ААБл-10</td><td class="p-2">Трёхжильный кабель с общей оболочкой: отдельный экран, экранные токи и транспозиция не рассчитываются.</td></tr>
+                                    <tr><td class="p-2">Прокладка</td><td class="p-2">Земля, воздух и трубы ПНД; K4 — коэффициент прокладки в трубах, редактируемый. Для ААБл-10 базовое значение K4 = 0,9.</td></tr>
+                                    <tr><td class="p-2">Смешанная прокладка</td><td class="p-2">Участки проверяются раздельно; принимается наиболее неблагоприятный результат.</td></tr>
+                                    <tr><td class="p-2">Нейтраль</td><td class="p-2">По умолчанию изолированная / компенсированная; если режим неизвестен, допущение отражается в расчёте.</td></tr>
+                                    <tr><td class="p-2">Ток экрана при внешнем 3-фазном КЗ</td><td class="p-2">Принятый упрощённый алгоритм: Iэкр = 0,87 · Iкз(3).</td></tr>
+                                    <tr><td class="p-2">Термическая стойкость экрана</td><td class="p-2">Kэ = 0,174 кА/мм² при 80 → 350 °C; Sэкр = Iэкр · √t / Kэ.</td></tr>
+                                    <tr><td class="p-2">ОЗЗ</td><td class="p-2">При отсутствии тока ОЗЗ или тока через экран расчёт продолжается с явным предупреждением; IОЗЗ не приравнивается автоматически к Iэкр.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-[11px] text-slate-400">0,87 и Kэ = 0,174 — принятый упрощённый алгоритм приложения, а не заявление о полном воспроизведении методики Дмитриева, включая апериодическую составляющую.</p>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-3.5 lg:p-5 space-y-3">
+                        <h3 class="text-sm font-bold text-white">4. Заземление экранов СПЭ — логика выбора</h3>
+                        <div class="overflow-x-auto rounded-xl border border-[#8b5cf6]/25">
+                            <table class="w-full text-xs border-collapse">
+                                <thead class="bg-[#0b0a17]/90 text-slate-300"><tr><th class="p-2 text-left">Длина линии</th><th class="p-2 text-left">Базовый вариант</th><th class="p-2 text-left">Условие</th></tr></thead>
+                                <tbody class="divide-y divide-[#8b5cf6]/15 text-[11px] text-slate-300">
+                                    <tr><td class="p-2">L ≤ 600 м</td><td class="p-2">Двухстороннее заземление</td><td class="p-2">Только при прохождении всех технических проверок.</td></tr>
+                                    <tr><td class="p-2">600 м &lt; L ≤ 2000 м</td><td class="p-2">Одностороннее с ОПН</td><td class="p-2">Проверить наведённое напряжение и параметры ОПН.</td></tr>
+                                    <tr><td class="p-2">L &gt; 2000 м</td><td class="p-2">Транспозиция</td><td class="p-2">Только при техническом прохождении; экономика отдельно.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="glass-sub rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+                            <b class="text-violet-300">Обязательные принципы</b>
+                            <div>• Техническая допустимость важнее экономического преимущества.</div>
+                            <div>• Окупаемость транспозиции ≤ 10 лет позволяет предложить её как экономически предпочтительный вариант только при техническом прохождении.</div>
+                            <div>• Статусы схем: «подтверждена», «предварительная», «не проходит проверку».</div>
+                            <div>• Экономическое сравнение односторонней схемы с ОПН не подменяет технический выбор.</div>
+                            <div>• Критерий фиксированной длины 1200 м исключён.</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-3.5 lg:p-5 space-y-3">
+                        <h3 class="text-sm font-bold text-white">5. Нормативные и технические источники проекта</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] text-slate-300">
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">ГОСТ 31996-2012</b><div>Силовые кабели с пластмассовой изоляцией; справочные данные КЛ 0,4 кВ. Проверять редакцию и применимость таблиц.</div></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">ГОСТ 31946-2012</b><div>Самонесущие изолированные и защищённые провода; база ВЛИ СИП.</div></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">ПУЭ, 7-е издание</b><div>В проекте задействованы табл. 1.3.3, глава 1.4 и положения по сетям и кабельным линиям.</div></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">ГОСТ 22483-2021</b><div>Требования к токопроводящим жилам; применяется при оценке сопротивления жил.</div></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">ГОСТ 34834-2022</b><div>Указан в нормативной базе отчёта КЛ 6/10 кВ; конкретное применение проверять по разделу расчёта.</div></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">ГОСТ Р МЭК 60949-2014</b><div>Термическая стойкость кабелей при токах КЗ; применимость зависит от конструкции и метода расчёта.</div></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">ГОСТ 32144-2013</b><div>Показатели качества электроэнергии; в справочнике отражено ограничение отклонения напряжения в точке передачи.</div></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">СП 256.1325800.2016</b><div>Электроустановки зданий; используется в справочном разделе по распределению потерь напряжения.</div></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">Каталоги ХКА (АПвПг-10)</b><div>Каталожный источник ряда параметров СПЭ-кабелей 6/10 кВ.</div></div>
+                            <div class="glass-sub rounded-xl p-3"><b class="text-white">М.В. Дмитриев</b><div>«Заземление экранов однофазных силовых кабелей 6–500 кВ» (2010); «Энергоэксперт» №6 (2016). Оцифрованные графики модели ориентировочные.</div></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-3.5 lg:p-5 space-y-2">
+                        <h3 class="text-sm font-bold text-white">6. Экономические исходные данные КЛ 6/10 кВ</h3>
+                        <div class="overflow-x-auto rounded-xl border border-[#8b5cf6]/25">
+                            <table class="w-full text-xs border-collapse">
+                                <thead class="bg-[#0b0a17]/90 text-slate-300"><tr><th class="p-2 text-left">Параметр</th><th class="p-2 text-left">Согласованное значение</th><th class="p-2 text-left">Примечание</th></tr></thead>
+                                <tbody class="divide-y divide-[#8b5cf6]/15 text-[11px] text-slate-300">
+                                    <tr><td class="p-2">Тариф электроэнергии</td><td class="p-2">9 ₽/кВт·ч</td><td class="p-2">По умолчанию, редактируемый.</td></tr>
+                                    <tr><td class="p-2">Стоимость цикла транспозиции</td><td class="p-2">1 800 000 ₽</td><td class="p-2">По умолчанию, редактируемая.</td></tr>
+                                    <tr><td class="p-2">Комплект ОПН для одностороннего заземления</td><td class="p-2">50 000 ₽</td><td class="p-2">Ранее согласованное исходное значение; текущее поле приложения нужно сверить отдельно.</td></tr>
+                                    <tr><td class="p-2">Часы использования максимума</td><td class="p-2">Ввод пользователя; типовое состояние 4 500 ч/год</td><td class="p-2">Не нормативная константа.</td></tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -4793,7 +4931,7 @@
 
         // === СПРАВОЧНИК ===
         function switchRefSubTab(tab) {
-            ['cables', 'vli', 'coeffs', 'voltage'].forEach(t => {
+            ['cables', 'vli', 'coeffs', 'voltage', 'methods'].forEach(t => {
                 const panel = document.getElementById(`ref-panel-${t}`);
                 const btn = document.getElementById(`ref-tab-btn-${t}`);
                 const active = t === tab;
