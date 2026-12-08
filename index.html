@@ -4258,7 +4258,8 @@
                     ['Ток через экран при внешнем трёхфазном КЗ',iScreenFault3phKa===null?'Не задан':\`${fmt(iScreenFault3phKa,3)} кА\`,iScreenFault3phKa===null?'Не проверено':'Задан'],
                     ['Ток через экран при ОЗЗ',iScreenFaultEarthKa===null?'Не задан':\`${fmt(iScreenFaultEarthKa,3)} кА\`,iScreenFaultEarthKa===null?'Не проверено':'Задан'],
                     ['Термическая стойкость экрана',screenFaultKnown?\`${fmt(iScreenFaultKa,3)} / ${fmt(scr.iPerm,3)} кА\`:'Недостаточно исходных данных',screenFaultKnown?status(scr.ok):'Не проверено'],
-                    ['Полнота аварийной проверки',screenThermalComplete?'Внешнее 3-фазное КЗ проверено':'Есть незаданные аварийные токи',screenThermalComplete?'Проверено':'Неполная проверка']
+                    ['Проверка внешнего трёхфазного КЗ',screenThermalComplete?'Ток через экран задан':'Ток через экран не задан',screenThermalComplete?'Проверено':'Не проверено'],
+                    ['Проверка при ОЗЗ',iozzKnown&&iScreenFaultEarthKa!==null?\`Ток ОЗЗ: \${fmt(h.iozz,1)} А; ток через экран: \${fmt(iScreenFaultEarthKa,3)} кА\`:'Исходные данные по ОЗЗ не заданы','Не проверено отдельно']
                 ],'summary-table')}\` : '';
             const schemeRows = isXlpe ? options.map(o=>[
                 o.name+(o.id===chosenScheme?' (выбрана)':''),
