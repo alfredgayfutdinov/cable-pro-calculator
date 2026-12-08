@@ -3994,7 +3994,8 @@
 
         function exportHvReport(format) {
             // Открываем окно синхронно в контексте клика: иначе браузер может заблокировать popup
-            // после длительной синхронной сборки HTML-отчёта.            const printWin = format === 'pdf' ? window.open('about:blank', '_blank') : null;
+            // после длительной синхронной сборки HTML-отчёта.
+            const printWin = format === 'pdf' ? window.open('about:blank', '_blank') : null;
             if (format === 'pdf' && !printWin) {
                 showToast('Браузер заблокировал окно печати. Разрешите всплывающие окна для этого сайта и повторите попытку.');
                 return;
