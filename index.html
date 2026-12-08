@@ -4260,7 +4260,6 @@
                 <p><b>${summaryMark}</b></p><p>${uKv} кВ; L = ${fmt(h.len,2)} м; цепей: ${h.par}; ${layName}.</p>
                 <h3>2. Результаты проверок</h3>
                 ${reportTable(['Проверка','Расчётное / допустимое','Результат'],summaryRows,'summary-table')}
-                ${warnings.length ? `<h3>Исходные данные и принятые допущения</h3><div class="report-note">${warnings.map(w => '• '+w).join('<br>')}</div>` : ''}
                 ${isXlpe?`<h3>3. Схема заземления экранов</h3><p>${names[chosenScheme]}. ${summaryTransp?'Циклов: '+nCycles+', участков: '+nSections+'.':''} ${resultStatus==='warning'?'Предварительно рекомендуется; требуется уточнение.':finalOk?'Проверки пройдены.':'Не рекомендуется.'}</p>
                 <p class="report-note">Двухстороннее: ${status(baseOk&&okSolidBonding,'проходит','не проходит')}; одностороннее: ${status(baseOk&&passSingleEnded,'проходит','не проходит')}; транспозиция: ${status(baseOk&&passTranspAll,'проходит','не проходит')}.</p>
                 ${dmitrievGrounding?`<h3>4. Электрическая модель экранов по М.В. Дмитриеву (2016)</h3>
