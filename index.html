@@ -4473,8 +4473,10 @@
     .equation-numbered td { border:0; padding:0; vertical-align:middle; }
     .equation-numbered .eq-center { text-align:center; overflow-wrap:anywhere; }
     .equation-numbered .eq-num { text-align:right; font-size:10pt; font-style:normal; white-space:nowrap; }
-    .calculation-group { page-break-inside:avoid; break-inside:avoid; }
+    .calculation-group { page-break-inside:auto; break-inside:auto; }
     .calculation-group p:last-child { margin-bottom:5pt; }
+    .calculation-group > p, .calculation-group > table { orphans:2; widows:2; }
+    .equation-numbered { page-break-inside:avoid; break-inside:avoid; }
 </style>
 </head>
 <body>
@@ -4751,7 +4753,11 @@
                         sheet.style.minHeight = '0';
                         const hadContent = sheet.children.length > 0;
                         group.forEach(el => sheet.appendChild(el));
-                        if (sheet.getBoundingClientRect().height > maxHeight && hadContent) {
+                        const groupHeight = group.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0);
+                        if (sheet.getBoundingClientRect().height > maxHeight && hadContent && groupHeight <= maxHeight) {
+                            // Переносим целиком только компактные блоки. Крупные расчётные группы
+                            // оставляем в потоке: браузер сможет продолжить их на следующем листе,
+                            // вместо образования большой пустой области внизу текущего.
                             sheet.style.minHeight = '';
                             newSheet();
                             sheet.style.minHeight = '0';
