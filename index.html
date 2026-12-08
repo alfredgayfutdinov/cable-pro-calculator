@@ -4238,30 +4238,39 @@
                 <p class="report-note">Годовые потери оценены по расчётному времени максимальных потерь τ. При отсутствии среднегодового графика нагрузки расчётный рабочий ток принят как приближение среднегодового тока. Учитываются потери в жилах и циркулирующие токи экранов; диэлектрические и прочие потери не включены. Масштабирование на n цепей предполагает одинаковые цепи и равномерное распределение нагрузки. Экономически сравниваются только выбранная базовая схема и транспозиция. Стоимость реализации одностороннего заземления ${h.singleEndCost} ₽ учитывается как справочный параметр и не влияет на экономический выбор транспозиции. Сравнение проводится за ${economicHorizon} лет без дисконтирования и только после подтверждения технической допустимости обеих схем.</p>
                 `;
             const alphaVal = h.mat === 'Cu' ? 0.00393 : 0.00403;
-            // v1.6.4: final sheet, entirely derived from the shared model.
+            // Итоговый инженерный вывод: шесть последовательных блоков из общей расчётной модели.
             const summaryTransp = chosenScheme === 'transp';
             const summaryFactor = chosenScheme==='solid'?kiFactor:isXlpe && summaryTransp ? kiTranspFactor : 1;
             const summaryCurrent = core.iDopFact * summaryFactor;
-            const summaryRows = [
-                ['Длительно допустимый ток', `${fmt(core.cur,2)} / ${fmt(summaryCurrent,2)} А`, status(core.okI && summaryCurrent >= core.cur)],
-                ...(h.par >= 2 && h.checkN1!==false ? [['Послеаварийный режим n−1', `${fmt(core.cur,2)} / ${fmt(core.iDopEmerg*summaryFactor,2)} А`, status(core.okEmerg && core.iDopEmerg*summaryFactor >= core.cur)]] : []),
-                ['Потеря напряжения', `${fmt(core.dPct,3)} / ${fmt(h.limit,2)} %`, status(core.okU)],
-                ['Термическая стойкость жилы', `${fmt(h.ikz,3)} / ${fmt(core.iCorePerm,3)} кА`, status(core.okCoreKz)],
-                ...(isXlpe ? [
-                    ['Выбранное сечение экрана',`${scr.sec} мм² (${screenSelectionSource})`,screenFaultKnown ? status(scr.ok) : 'Термический подбор не выполнен'],['Термическая стойкость экрана (по заданным токам)', screenFaultKnown ? `${fmt(iScreenFaultKa,3)} / ${fmt(scr.iPerm,3)} кА` : 'Ток через экран не задан', screenFaultKnown ? status(scr.ok) : 'Не проверено'],['Полнота проверки аварийных режимов экрана',screenThermalComplete?'Внешнее 3-фазное КЗ проверено; ОЗЗ исключено': 'Не задан ток через экран при внешнем 3-фазном КЗ',screenThermalComplete?'Проверено':'Условно'],
-                    ...((chosenScheme==='single'||summaryTransp)?[['Наведённое напряжение'+(summaryTransp?' в узле':''), `${fmt(summaryTransp?maxNodeV:maxNormalV,2)} / 50 В`, status(summaryTransp?passNode50V:pass50V)],['Напряжение при КЗ'+(summaryTransp?' в узле':''), `${fmt(summaryTransp?uKzNodeKv:uKzInducedKv,3)} / 5 кВ`, status(summaryTransp?passNode5kV:pass5kV)]]:[])
-                ] : [])
+            const summaryStatusText = value => value==='confirmed'?'Технически подтверждена':value==='preliminary'?'Предварительная оценка':'Не прошла / не подтверждена';
+            const summaryCoreRows = [
+                ['Длительно допустимый ток', \`${fmt(core.cur,2)} / ${fmt(summaryCurrent,2)} А\`, status(core.okI && summaryCurrent >= core.cur)],
+                ...(h.par >= 2 && h.checkN1!==false ? [['Послеаварийный режим n−1', \`${fmt(core.cur,2)} / ${fmt(core.iDopEmerg*summaryFactor,2)} А\`, status(core.okEmerg && core.iDopEmerg*summaryFactor >= core.cur)]] : []),
+                ['Потеря напряжения', \`${fmt(core.dPct,3)} / ${fmt(h.limit,2)} %\`, status(core.okU)],
+                ['Термическая стойкость жилы', \`${fmt(h.ikz,3)} / ${fmt(core.iCorePerm,3)} кА\`, status(core.okCoreKz)]
             ];
-            const summaryMark = isXlpe ? `${cableMark} ${h.par} × [3 × (1×${core.sec}/${scr.sec})]` : `${cableMark} ${h.par} × (3×${core.sec})`;
-            const summaryHtml = `<div class="verdict report-verdict-page" style="page-break-before:always;">
-                <h2 class="summary-title">Сводный вывод по результатам расчёта:</h2>
-                <h3>1. Рассматриваемая кабельная линия</h3>
-                <p><b>${summaryMark}</b></p><p>${uKv} кВ; L = ${fmt(h.len,2)} м; цепей: ${h.par}; ${layName}.</p>
-                <h3>2. Результаты проверок</h3>
-                ${reportTable(['Проверка','Расчётное / допустимое','Результат'],summaryRows,'summary-table')}
-                ${isXlpe?`<h3>3. Схема заземления экранов</h3><p>${names[chosenScheme]}. ${summaryTransp?'Циклов: '+nCycles+', участков: '+nSections+'.':''} ${resultStatus==='warning'?'Предварительно рекомендуется; требуется уточнение.':finalOk?'Проверки пройдены.':'Не рекомендуется.'}</p>
-                <p class="report-note">Двухстороннее: ${status(baseOk&&okSolidBonding,'проходит','не проходит')}; одностороннее: ${status(baseOk&&passSingleEnded,'проходит','не проходит')}; транспозиция: ${status(baseOk&&passTranspAll,'проходит','не проходит')}.</p>
-                ${dmitrievGrounding?`<h3>4. Электрическая модель экранов по М.В. Дмитриеву (2016)</h3>
+            const summaryCoreHtml = \`<h3>1. Выбор токопроводящей жилы</h3>
+                <p>Принято сечение жилы <b>${core.sec} мм²</b>${h.groundingCore?' (задано вручную)':' (автоматический подбор)'}. ${recCore?\`Минимальное сечение по базовым проверкам — ${recCore.sec} мм².\`:'В доступном ряду нет сечения, проходящего все базовые проверки.'}</p>
+                ${reportTable(['Проверка','Расчётное / допустимое','Результат'],summaryCoreRows,'summary-table')}\`;
+            const summaryScreenHtml = isXlpe ? \`<h3>2. Выбор металлического экрана</h3>
+                <p>Принят медный экран сечением <b>${scr.sec} мм²</b>. Способ выбора: ${screenSelectionSource||'по расчётной модели'}.</p>
+                ${reportTable(['Проверка / исходное условие','Значение','Статус'],[
+                    ['Ток через экран при внешнем трёхфазном КЗ',iScreenFault3phKa===null?'Не задан':\`${fmt(iScreenFault3phKa,3)} кА\`,iScreenFault3phKa===null?'Не проверено':'Задан'],
+                    ['Ток через экран при ОЗЗ',iScreenFaultEarthKa===null?'Не задан':\`${fmt(iScreenFaultEarthKa,3)} кА\`,iScreenFaultEarthKa===null?'Не проверено':'Задан'],
+                    ['Термическая стойкость экрана',screenFaultKnown?\`${fmt(iScreenFaultKa,3)} / ${fmt(scr.iPerm,3)} кА\`:'Недостаточно исходных данных',screenFaultKnown?status(scr.ok):'Не проверено'],
+                    ['Полнота аварийной проверки',screenThermalComplete?'Внешнее 3-фазное КЗ проверено':'Есть незаданные аварийные токи',screenThermalComplete?'Проверено':'Неполная проверка']
+                ],'summary-table')}\` : '';
+            const schemeRows = isXlpe ? options.map(o=>[
+                o.name+(o.id===chosenScheme?' (выбрана)':''),
+                summaryStatusText(o.technicalStatus),
+                o.technicalReasons?.length ? o.technicalReasons.join('; ') : (o.technicalStatus==='confirmed'?'Обязательные технические проверки пройдены':'Требуется уточнение оснований технической оценки')
+            ]) : [];
+            const summarySchemeHtml = isXlpe ? \`<h3>3. Выбор схемы заземления экранов</h3>
+                <p><b>Выбрана схема: ${selected?names[selected.id]:'ни одна схема не прошла обязательные проверки'}.</b></p>
+                <p>Основание выбора: ${reason||'Нет подтверждённого основания для выбора'} ${selected?.technicalStatus==='preliminary'?'Выбор предварительный: техническое подтверждение не завершено.':selected?.technicalStatus==='confirmed'?'Технический статус выбранного варианта подтверждён.':'Выбранная схема не подтверждена.'}</p>
+                ${reportTable(['Рассматриваемая схема','Технический статус','Основание / замечание'],schemeRows,'summary-table')}\` :
+                \`<h3>2. Исполнение оболочки и заземление</h3><p>Для принятого типа кабеля схема заземления экранов не моделируется; исполнение металлической оболочки и брони уточняется по конструкции кабеля и проекту.</p>\`;
+            const summaryModelHtml = isXlpe && dmitrievGrounding ? \`<h3>4. Показатели электрической модели экранов</h3>
                 <p>Геометрия: s = ${fmt(dmitrievGrounding.geometry.sMm,1)} мм; dэ = ${fmt(dmitrievGrounding.geometry.dEMm,1)} мм; s/dэ = ${fmt(dmitrievGrounding.geometry.sOverDE,3)}.</p>
                 ${reportTable(['Показатель','Расчётное значение'],[
                     ['Относительный ток экрана Iэ/Iж',dmitrievGrounding.twoEnd.iScreenRatio==null?'Не рассчитан':fmt(dmitrievGrounding.twoEnd.iScreenRatio,3)],
@@ -4270,10 +4279,34 @@
                     ['Потери в экране одной фазы',dmitrievGrounding.twoEnd.pScreenPerPhaseW==null?'Не рассчитаны':fmt(dmitrievGrounding.twoEnd.pScreenPerPhaseW/1000,3)+' кВт'],
                     ['Годовая стоимость потерь трёх фаз',dmitrievGrounding.twoEnd.annualCost3Phase==null?'Не рассчитана':fmt(dmitrievGrounding.twoEnd.annualCost3Phase,0)+' ₽'],
                     ['Наведённое напряжение при одностороннем заземлении',dmitrievGrounding.oneEnd.uNormalV==null?'Не рассчитано':fmt(dmitrievGrounding.oneEnd.uNormalV,1)+' В']
-                ],'summary-table')}
-                `:''}
-                <h3>${dmitrievGrounding?'5':'4'}. Экономические показатели по всей КЛ</h3><p>Потери в экранах выбранной схемы: ${fmt((chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0)*h.par/1000)} кВт; годовая экономия относительно двухстороннего заземления: ${fmt((pScreenSolidWatts-(chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0))*h.par/1000*tauCalc*h.tariff,0)} ₽.${summaryTransp?' Условная окупаемость: '+paybackStr+'.':''}</p>`:'<h3>3. Заземление</h3><p>Броня и металлическая оболочка: двухстороннее заземление; конкретное исполнение уточняется проектом.</p>'}
-            </div>`;
+                ],'summary-table')}\` : '';
+            const summaryNetworkRows = [
+                ['Номинальное напряжение',\`${uKv} кВ\`],
+                ['Длина кабельной линии',\`${fmt(h.len,2)} м\`],
+                ['Количество параллельных цепей',String(h.par)],
+                ['Расчётный рабочий ток',\`${fmt(core.cur,2)} А\`],
+                ['Допустимый ток с учётом выбранной схемы',\`${fmt(summaryCurrent,2)} А\`],
+                ['Потеря напряжения',\`${fmt(core.dPct,3)} % (допустимо ${fmt(h.limit,2)} %)\`],
+                ['Ток трёхфазного КЗ для проверки жилы',\`${fmt(h.ikz,3)} кА\`],
+                ['Время отключения КЗ',\`${fmt(h.t,3)} с\`],
+                ['Сечение токопроводящей жилы',\`${core.sec} мм²\`],
+                ...(isXlpe?[['Сечение металлического экрана',\`${scr.sec} мм²\`],['Схема заземления экранов',selected?names[selected.id]:'Не выбрана']]:[]),
+                ...(isXlpe&&(chosenScheme==='single'||summaryTransp)?[['Максимальное наведённое напряжение',\`${fmt(summaryTransp?maxNodeV:maxNormalV,2)} В (порог 50 В)\`],['Напряжение при КЗ',\`${fmt(summaryTransp?uKzNodeKv:uKzInducedKv,3)} кВ (порог 5 кВ)\`]]:[])
+            ];
+            const summaryNetworkHtml = \`<h3>${isXlpe&&dmitrievGrounding?'5':isXlpe?'4':'3'}. Итоговые параметры кабельной линии</h3>
+                ${reportTable(['Параметр','Принятое / расчётное значение'],summaryNetworkRows,'summary-table')}\`;
+            const summaryEconomicsHtml = isXlpe ? \`<h3>${isXlpe&&dmitrievGrounding?'6':'5'}. Технико-экономические показатели</h3>
+                ${economicTable(h.par)}
+                <p class="report-note">Годовые потери рассчитаны по принятому времени максимальных потерь τ = ${fmt(tauCalc,1)} ч/год и тарифу ${fmt(h.tariff,2)} ₽/кВт·ч. Экономическое сравнение охватывает базовую схему и транспозицию; одностороннее заземление в действующую экономическую модель не включено.</p>\` : '';
+            const summaryHtml = \`<div class="verdict report-verdict-page" style="page-break-before:always;">
+                <h2 class="summary-title">Сводный вывод по результатам расчёта</h2>
+                ${summaryCoreHtml}
+                ${summaryScreenHtml}
+                ${summarySchemeHtml}
+                ${summaryModelHtml}
+                ${summaryNetworkHtml}
+                ${summaryEconomicsHtml}
+            </div>\`;
 
             const docHtml = `<!DOCTYPE html>
 <html lang="ru">
