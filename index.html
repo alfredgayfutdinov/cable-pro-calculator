@@ -3937,6 +3937,7 @@
                 showToast('Браузер заблокировал окно печати. Разрешите всплывающие окна для этого сайта и повторите попытку.');
                 return;
             }
+            try {
             const h = state.hv;
             const uKv = h.voltageKv || 10;
             const isXlpe = h.ins === 'XLPE';
@@ -3955,7 +3956,11 @@
             if (reportInputWarnings.length) reportModel.recommendation += ' Внимание: часть исходных данных не подтверждена или требует уточнения; см. предупреждения.';
             const { economicOptions, economicHorizon, baseEconomics, transpEconomics, allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, isResistorNeutral, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = reportModel;
             const explicitChoiceText = `<b style="color:${resultStatus==='warning'?'#946200':finalOk?'#13653B':'#B42318'}">${recommendation}</b>`;
-            if (h.ins === 'XLPE' && transpError) { showToast(transpError); return; }
+            if (h.ins === 'XLPE' && transpError) {
+                if (printWin && !printWin.closed) printWin.close();
+                showToast(transpError);
+                return;
+            }
 
             // v1.6.3: each major section (cycle) has its own diagram and a complete length/voltage register.
             const reportCycles = Array.from({length: nCycles}, (_, i) => ({
@@ -4651,7 +4656,19 @@
                     printWin.print();
                 }); }, 350);
             }
+            } catch (error) {
+                console.error('Ошибка формирования отчёта КЛ-6/10 кВ:', error);
+                const message = error && error.stack ? error.stack : String(error);
+                if (printWin && !printWin.closed) {
+                    const safeMessage = message.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+                    printWin.document.open();
+                    printWin.document.write('<!doctype html><html lang="ru"><meta charset="utf-8"><title>Ошибка формирования отчёта</title><body style="font:14px Arial,sans-serif;padding:24px;color:#222"><h2>Не удалось сформировать отчёт</h2><p>При подготовке документа произошла ошибка JavaScript. Передайте этот текст для исправления:</p><pre style="white-space:pre-wrap;background:#f3f4f6;padding:16px;border-radius:8px">' + safeMessage + '</pre></body></html>');
+                    printWin.document.close();
+                }
+                showToast('Ошибка формирования отчёта. Подробности выведены в открывшемся окне.');
+            }
         }
+
 
         // === СПРАВОЧНИК ===
         function switchRefSubTab(tab) {
