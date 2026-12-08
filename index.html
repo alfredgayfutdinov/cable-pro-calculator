@@ -4272,7 +4272,7 @@
                     ['Годовая стоимость потерь трёх фаз',dmitrievGrounding.twoEnd.annualCost3Phase==null?'Не рассчитана':fmt(dmitrievGrounding.twoEnd.annualCost3Phase,0)+' ₽'],
                     ['Наведённое напряжение при одностороннем заземлении',dmitrievGrounding.oneEnd.uNormalV==null?'Не рассчитано':fmt(dmitrievGrounding.oneEnd.uNormalV,1)+' В']
                 ],'summary-table')}
-                <p class="report-note">Кривые рис. 3 и 4 оцифрованы вручную; расчёт ориентировочный и пока не участвует в автоматическом выборе схемы.</p>`:''}
+                `:''}
                 <h3>${dmitrievGrounding?'5':'4'}. Экономические показатели по всей КЛ</h3><p>Потери в экранах выбранной схемы: ${fmt((chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0)*h.par/1000)} кВт; годовая экономия относительно двухстороннего заземления: ${fmt((pScreenSolidWatts-(chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0))*h.par/1000*tauCalc*h.tariff,0)} ₽.${summaryTransp?' Условная окупаемость: '+paybackStr+'.':''}</p>`:'<h3>3. Заземление</h3><p>Броня и металлическая оболочка: двухстороннее заземление; конкретное исполнение уточняется проектом.</p>'}
                 <h3>${isXlpe?(dmitrievGrounding?'6':'5'):'4'}. Заключение</h3><p>${explicitChoiceText}</p>
                 <p class="report-note">Вывод ограничен выполненными проверками и принятыми исходными данными; не заменяет проверку проектных решений и паспортных параметров кабеля.</p>
