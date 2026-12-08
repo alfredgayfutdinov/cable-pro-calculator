@@ -4255,7 +4255,6 @@
             const summaryMark = isXlpe ? `${cableMark} ${h.par} × [3 × (1×${core.sec}/${scr.sec})]` : `${cableMark} ${h.par} × (3×${core.sec})`;
             const summaryHtml = `<div class="verdict report-verdict-page" style="page-break-before:always;">
                 <h2 class="summary-title">Сводный вывод по результатам расчёта:</h2>
-                <p class="summary-status ${resultStatus==='warning'?'report-warning':finalOk?'report-ok':'report-fail'}">${resultStatus==='warning'?'Предварительный выбор: требуется уточнение':finalOk?'Выполненные расчётные проверки пройдены':'Расчётные проверки не пройдены'}</p>
                 <h3>1. Рассматриваемая кабельная линия</h3>
                 <p><b>${summaryMark}</b></p><p>${uKv} кВ; L = ${fmt(h.len,2)} м; цепей: ${h.par}; ${layName}.</p>
                 <h3>2. Результаты проверок</h3>
@@ -4274,8 +4273,6 @@
                 ],'summary-table')}
                 `:''}
                 <h3>${dmitrievGrounding?'5':'4'}. Экономические показатели по всей КЛ</h3><p>Потери в экранах выбранной схемы: ${fmt((chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0)*h.par/1000)} кВт; годовая экономия относительно двухстороннего заземления: ${fmt((pScreenSolidWatts-(chosenScheme==='solid'?pScreenSolidWatts:summaryTransp?pScreenTranspWatts:0))*h.par/1000*tauCalc*h.tariff,0)} ₽.${summaryTransp?' Условная окупаемость: '+paybackStr+'.':''}</p>`:'<h3>3. Заземление</h3><p>Броня и металлическая оболочка: двухстороннее заземление; конкретное исполнение уточняется проектом.</p>'}
-                <h3>${isXlpe?(dmitrievGrounding?'6':'5'):'4'}. Заключение</h3><p>${explicitChoiceText}</p>
-                <p class="report-note">Вывод ограничен выполненными проверками и принятыми исходными данными; не заменяет проверку проектных решений и паспортных параметров кабеля.</p>
             </div>`;
 
             const docHtml = `<!DOCTYPE html>
