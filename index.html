@@ -997,8 +997,7 @@
                     </div>
 
                     <!-- Панель проектных сечений жилы и экрана (на мобильном только во вкладке Заземление, на ПК всегда доступна) -->
-                    <div id="hv-grounding-override-bar" class="hidden lg:flex glass-panel rounded-2xl p-2.5 sm:p-3 items-center justify-between gap-2.5 border-2 border-[#00f2fe]/45 shadow-[0_0_20px_rgba(0,242,254,0.1)]">
-                        <label for="hv-gnd-core-select" class="flex-1 min-w-0 pill-control px-3.5 py-2.5 flex items-center justify-between gap-2 relative border-2 border-[#00f2fe]/55 hover:border-[#00f2fe] shadow-sm cursor-pointer">
+                    <div id="hv-grounding-override-bar" class="hidden lg:flex glass-panel rounded-2xl p-2.5 sm:p-3 items-center justify-between gap-2.5 border-2 border-[#00f2fe]/45 shadow-[0_0_20px_rgba(0,242,254,0.1)]">                        <label for="hv-gnd-core-select" class="flex-1 min-w-0 pill-control px-3.5 py-2.5 flex items-center justify-between gap-2 relative border-2 border-[#00f2fe]/55 hover:border-[#00f2fe] shadow-sm cursor-pointer">
                             <span class="text-xs font-extrabold text-slate-200 shrink-0">Жила:</span>
                             <select id="hv-gnd-core-select" onchange="setHvGroundingCore(this.value)"
                                 class="w-full min-w-0 bg-transparent text-[#00f2fe] font-mono text-xs sm:text-[13px] font-extrabold outline-none appearance-none cursor-pointer pr-4 text-right">
@@ -1319,6 +1318,7 @@
                       <label class="block"><input type="checkbox" id="hv-v17-overload" onchange="runHvCalculation()"> Временная перегрузка 1,17 (только при обосновании длительности)</label>
                       <label class="block">Строительная длина (справочно), м <input id="hv-v17-drum" type="number" min="1" value="1200" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <label class="block"><span id="hv-screen-fault-label">Расчётный ток через экран при внешнем 3-фазном КЗ, кА</span> <input id="hv-v17-fault" type="number" min="0.01" step="0.1" placeholder="Не задан" value="" oninput="state.hv.screenFaultAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
+                      <label class="flex items-start gap-2 text-[11px] text-amber-300"><input type="checkbox" id="hv-screen-conservative" onchange="state.hv.screenFaultMode=this.checked?'conservative':'manual';runHvCalculation()" class="mt-0.5"> <span><b>Консервативная оценка:</b> принять полный ток трёхфазного КЗ как ток через экран. Это заведомо жёсткое допущение для предварительного подбора, а не расчёт фактического распределения тока.</span></label>
                       <label class="block">Время КЗ экрана, с (авто; можно задать вручную) <input id="hv-v17-time" type="number" min="0.05" step="0.1" value="1.5" oninput="state.hv.screenTimeAuto=false;runHvCalculation()" onchange="runHvCalculation()" class="pill-control w-24 px-2"></label>
                       <div class="mt-2 rounded-xl border border-slate-700/70 bg-slate-900/40 p-3 space-y-2">
                         <div class="text-xs font-bold text-slate-200">Геометрия кабелей — ХКА, АПвПг-10</div>
@@ -1983,7 +1983,7 @@
             ],
             hv: {
                 ins: 'XLPE', voltageKv: 10, mat: 'Al', lay: 'triangle', flatS: 100, par: 1,
-                k1: 1.0, k1Air: 1.0, k2: 1.0, k3: 1.0, k4: 0.9, checkN1:true, allowOverload:false, groupGap:100, drum:1200, screenFault:null, screenFaultEarth:null, screenTime:1.5, screenFaultAuto:false, screenTimeAuto:true,
+                k1: 1.0, k1Air: 1.0, k2: 1.0, k3: 1.0, k4: 0.9, checkN1:true, allowOverload:false, groupGap:100, drum:1200, screenFault:null, screenFaultEarth:null, screenTime:1.5, screenFaultAuto:false, screenFaultMode:'conservative', screenFaultModeDefaultV1:true, screenTimeAuto:true,
                 mode: 'P', val: 5000, len: 2400, cos: 0.93,
                 ikz: 15.24, t: 1.5, limit: 5.0,
                 screenTemp: 350,
@@ -1996,7 +1996,6 @@
                 groundingCore: null, groundingScreen: null
             }
         };
-
         // ===== ТЕМА ОФОРМЛЕНИЯ: light / dark / auto =====
         const THEME_KEY = 'kabelpro_theme';
         let themeMode = 'auto';
@@ -2041,6 +2040,13 @@
                     if (!Number.isFinite(Number(s.hv && s.hv.singleEndCost))) state.hv.singleEndCost = 150000;
                     // Не перезаписываем сохранённую пользователем стоимость транспозиции; 1,8 млн ₽ — только для новых состояний.
                     if (!s.hv || typeof s.hv.screenTimeAuto !== 'boolean') state.hv.screenTimeAuto = !(Number(s.hv && s.hv.screenTime) > 0);
+                    // Новое поведение по умолчанию: консервативная оценка включена.
+                    // Однократно переводим ранее сохранённые состояния на новый default;
+                    // после этого пользователь может вручную отключить флажок, и выбор сохранится.
+                    if (!s.hv || s.hv.screenFaultModeDefaultV1 !== true) {
+                        state.hv.screenFaultMode = 'conservative';
+                        state.hv.screenFaultModeDefaultV1 = true;
+                    }
                     if (!(Number(state.hv.screenFault) > 0)) state.hv.screenFault = 13.2;
                     if (!(Number(state.hv.screenTime) > 0)) state.hv.screenTime = Number(state.hv.t) > 0 ? Number(state.hv.t) : 1.5;
                     if(!state.hv.hkaV17){Object.assign(state.hv,{k1:1,k2:1,k3:1,k4:state.hv.ins==='XLPE'?0.90:1.00,hkaV17:true});}
@@ -2705,7 +2711,7 @@
             document.getElementById('hv-eco-single-cost').value = state.hv.singleEndCost ?? 150000;
             document.getElementById('hv-eco-cost').value = state.hv.transpCost ?? 1.8;
 
-            for(const [id,key] of [['hv-v17-gap','groupGap'],['hv-v17-drum','drum'],['hv-v17-time','screenTime']]) document.getElementById(id).value=state.hv[key]; document.getElementById('hv-v17-fault').value=state.hv.screenFaultAuto ? '' : (state.hv.screenFault ?? ''); document.getElementById('hv-iozz-screen-val').value=state.hv.screenFaultEarth ?? '';
+            for(const [id,key] of [['hv-v17-gap','groupGap'],['hv-v17-drum','drum'],['hv-v17-time','screenTime']]) document.getElementById(id).value=state.hv[key]; document.getElementById('hv-v17-fault').value=state.hv.screenFaultAuto ? '' : (state.hv.screenFault ?? ''); document.getElementById('hv-screen-conservative').checked=state.hv.screenFaultMode==='conservative'; document.getElementById('hv-iozz-screen-val').value=state.hv.screenFaultEarth ?? '';
             document.getElementById('hv-v17-n1').checked=state.hv.checkN1!==false;
             document.getElementById('hv-v17-overload').checked=!!state.hv.allowOverload;
             updateHvUI();
@@ -2863,13 +2869,14 @@
             if (neutralRow) neutralRow.classList.toggle('hidden', !isXlpe);
             const screenFaultInput = document.getElementById('hv-v17-fault');
             const screenTimeInput = document.getElementById('hv-v17-time');
-            if (screenFaultInput) screenFaultInput.disabled = !isXlpe;
+            if (screenFaultInput) screenFaultInput.disabled = !isXlpe || state.hv.screenFaultMode==='conservative';
+            const conservativeScreenInput=document.getElementById('hv-screen-conservative'); if(conservativeScreenInput) conservativeScreenInput.checked=state.hv.screenFaultMode==='conservative';
             if (screenTimeInput) screenTimeInput.disabled = !isXlpe;
 
             const isResistor = state.hv.neutralMode === 'resistor';
             const isNeutralUnknown = state.hv.neutralMode === 'unknown';
             const faultLabel = document.getElementById('hv-screen-fault-label');
-            if (faultLabel) faultLabel.textContent = 'Расчётный ток, фактически протекающий через экран при внешнем трёхфазном КЗ, кА';
+            if (faultLabel) faultLabel.textContent = state.hv.screenFaultMode==='conservative' ? 'Принятый консервативный ток экрана (= полный ток 3-фазного КЗ), кА' : 'Расчётный ток, фактически протекающий через экран при внешнем трёхфазном КЗ, кА';
             const nSelCol = document.getElementById('hv-neutral-select-col');
             const iozzCol = document.getElementById('hv-iozz-col');
             if (nSelCol && iozzCol) {
@@ -2988,8 +2995,7 @@
             const font = isPrint ? '"ISOCPEUR", "GOST type A", "GOST Common", sans-serif' : 'JetBrains Mono, monospace';
 
             // Цветовая маркировка фаз по ГОСТ / ПУЭ: Фаза A — жёлтая, Фаза B — зелёная, Фаза C — красная
-            const cA = (isLight || isPrint) ? '#D97706' : '#FACC15';
-            const cB = (isLight || isPrint) ? '#15803D' : '#22C55E';
+            const cA = (isLight || isPrint) ? '#D97706' : '#FACC15';            const cB = (isLight || isPrint) ? '#15803D' : '#22C55E';
             const cC = (isLight || isPrint) ? '#DC2626' : '#EF4444';
 
             // Условные элементы соединения экранов — фиолетовые
@@ -3247,7 +3253,7 @@
             const screenSelectionSource = !hasScreen ? 'не применяется'
                 : h.groundingScreen ? 'зафиксировано для расчёта схемы'
                 : h.selectedScreen ? 'ручной выбор'
-                : screenFaultKnown ? (recScr ? 'автоматически по термической стойкости' : 'максимальное доступное — проверка не пройдена')
+                : screenFaultKnown ? (h.screenFaultMode==='conservative' ? (recScr ? 'по консервативному допущению: полный ток 3-фазного КЗ принят током экрана' : 'консервативная проверка: максимальное доступное сечение не проходит') : (recScr ? 'автоматически по термической стойкости' : 'максимальное доступное — проверка не пройдена'))
                 : 'минимальное доступное сечение для предварительного отображения; термический подбор не выполнен';
 
             const groundingGeometry = hasScreen ? calcHvGroundingGeometry(h, core, scr.sec) : null;
@@ -3432,15 +3438,29 @@
             const transpEconomic = {id:'transp',capitalRub:nCycles*h.transpCost*1e6*h.par,annualLossRub:transpAnnualLossRub};
             const economicOptions = [baseEconomic,transpEconomic].filter(Boolean).map(v=>({...v,lifecycleCostRub:v.capitalRub+v.annualLossRub*economicHorizon,
                 paybackYears:v.id==='base'?0:(baseAnnualLossRub!==null&&baseAnnualLossRub>v.annualLossRub?v.capitalRub/(baseAnnualLossRub-v.annualLossRub):Infinity)}));
-            const transpPaybackYears = economicOptions.find(e=>e.id==='transp')?.paybackYears ?? Infinity;
-            const transpEconomicallyBetter = !!(transpOption && transpOption.technicalStatus!=='fail' && transpPaybackYears<=economicHorizon);
-            // Выбор схемы определяется диапазоном длины и технической допустимостью.
+            // Для правила приоритета используем тот же срок окупаемости, который
+            // показывается пользователю в интерфейсе (расчёт по экономии потерь).
+            // Экономический горизонт сравнения схем остаётся отдельным показателем.
+            const transpPaybackYears = paybackYears;
+            // При окупаемости менее 12 лет транспозиция получает приоритет
+            // перед обычным порядком выбора по длине, но только если не провалила техпроверки.
+            const TRANSP_PRIORITY_PAYBACK_YEARS = 12;
+            const transpHasPriority = !!(
+                transpOption &&
+                transpOption.technicalStatus!=='fail' &&
+                transpPaybackYears < TRANSP_PRIORITY_PAYBACK_YEARS
+            );
+            // Базовый выбор сохраняет прежний порядок по длине и технической допустимости.
             // Двухстороннее заземление не рассматривается как резерв для линий длиннее 600 м.
-            const selectionOrder = lengthBand==='short'
+            const lengthSelectionOrder = lengthBand==='short'
                 ? ['solid','single','transp']
                 : lengthBand==='medium'
                     ? ['single','transp']
                     : ['transp','single'];
+            // Если транспозиция окупается менее чем за 12 лет, поднимаем её на первое место.
+            const selectionOrder = transpHasPriority
+                ? ['transp', ...lengthSelectionOrder.filter(id=>id!=='transp')]
+                : lengthSelectionOrder;
             const preferredId = selectionOrder[0];
             const selectedByLength = selectionOrder
                 .map(id=>eligible.find(o=>o.id===id))
@@ -3454,9 +3474,13 @@
                 selectionReason='Для кабеля без металлического экрана алгоритм выбора схемы заземления экранов не применяется.';
             } else {
                 if(selectedByLength) {
-                    selectionReason=automaticSchemeId===preferredId
-                        ? 'Выбрана схема, соответствующая диапазону длины линии: '+priorityLabels[lengthBand]+'.'
-                        : 'Основная схема для данного диапазона длины ('+names[preferredId]+') не прошла обязательные технические проверки. Выбрана следующая допустимая схема по установленному порядку.';
+                    if(transpHasPriority && automaticSchemeId==='transp') {
+                        selectionReason='Транспозиция получила приоритет, поскольку расчётный срок её окупаемости ('+paybackStr+') менее 12 лет. Технический статус и обязательные проверки сохранены.';
+                    } else {
+                        selectionReason=automaticSchemeId===preferredId
+                            ? 'Выбрана схема, соответствующая диапазону длины линии: '+priorityLabels[lengthBand]+'.'
+                            : 'Основная схема для данного диапазона длины ('+names[preferredId]+') не прошла обязательные технические проверки. Выбрана следующая допустимая схема по установленному порядку.';
+                    }
                 } else {
                     selectionReason='Ни одна из схем, предусмотренных для данного диапазона длины, не прошла обязательные технические проверки. Двухстороннее заземление не применяется при длине свыше 600 м.';
                 }
@@ -3480,6 +3504,7 @@
             const schemeOk = h.ins!=='XLPE'||!!selected;
             const finalOk = baseOk && schemeOk;
             const warnings = h.ins==='XLPE' ? ['Расчёт экранов оценочный: подтвердить аварийные режимы и параметры заземления.'] : ['Для БПИ используются прежние справочные данные; требуется сверка по документации изготовителя.'];
+            if(h.ins==='XLPE' && h.screenFaultMode==='conservative') warnings.push('Консервативное допущение: полный ток трёхфазного КЗ принят равным току через экран. Это предварительная верхняя оценка, не расчёт фактического распределения тока; подтвердить ток экрана отдельным расчётом.');
             if(h.ins==='XLPE' && !screenFaultKnown) warnings.push('Не заданы расчётные токи через экран при внешнем трёхфазном КЗ и/или ОЗЗ. Ток жилы и полный ток ОЗЗ не подставляются вместо тока экрана; термическая стойкость экрана и автоматический подбор его сечения не подтверждены.');
             if(h.ins==='XLPE' && !screenThermalComplete) warnings.push('Не задан ток, фактически протекающий через экран при внешнем трёхфазном КЗ.');
             if(h.ins==='XLPE' && (!iozzKnown || iScreenFaultEarthKa===null)) warnings.push('Дальнейший расчёт выполнен без учёта ОЗЗ: исходные данные по току ОЗЗ и/или току через экран при ОЗЗ не заданы. Проверка термической стойкости экрана в режиме ОЗЗ не выполнялась.');
@@ -3576,7 +3601,7 @@
             h.allowOverload=document.getElementById('hv-v17-overload').checked;
             h.groupGap=+document.getElementById('hv-v17-gap').value;
             h.drum=Math.max(1,+document.getElementById('hv-v17-drum').value||1200);
-            h.screenFaultAuto=false; h.screenFault=String(document.getElementById('hv-v17-fault').value).trim()===''?null:Number(document.getElementById('hv-v17-fault').value); h.screenFaultEarth=String(document.getElementById('hv-iozz-screen-val').value).trim()===''?null:Number(document.getElementById('hv-iozz-screen-val').value);
+            h.screenFaultAuto=false; h.screenFaultMode=document.getElementById('hv-screen-conservative')?.checked?'conservative':'manual'; h.screenFault=String(document.getElementById('hv-v17-fault').value).trim()===''?null:Number(document.getElementById('hv-v17-fault').value); h.screenFaultEarth=String(document.getElementById('hv-iozz-screen-val').value).trim()===''?null:Number(document.getElementById('hv-iozz-screen-val').value);
             h.screenTime=Math.max(0.05,+document.getElementById('hv-v17-time').value||1.5);
             h.k1 = +document.getElementById('hv-k1').value || 1;
             h.k1Air = +document.getElementById('hv-k1-air').value || 1;
@@ -3584,6 +3609,7 @@
             h.k3 = HKA_GROUP[h.groupGap][h.par-1]; const k3el=document.getElementById('hv-k3'); k3el.innerHTML=`<option value="${h.k3.toFixed(2)}">${h.k3.toFixed(2)} (авто)</option>`;
             h.k4 = Number(document.getElementById('hv-k4').value); if (!Number.isFinite(h.k4)) h.k4 = 0.90;
             h.ikz = Math.max(0.1, +document.getElementById('hv-ikz').value || 15.24);
+            if(h.screenFaultMode==='conservative') h.screenFault=h.ikz;
             h.t = Math.max(0.05, +document.getElementById('hv-tkz-time').value || 1.5);
             h.screenTemp = +document.getElementById('hv-screen-temp').value || 350;
             h.neutralMode = document.getElementById('hv-neutral-mode').value || 'isolated';
@@ -3662,7 +3688,7 @@
             const renderCheck = c => `<div class="flex justify-between gap-2 text-[11px]"><span class="text-slate-300">${c.name}</span><strong class="${c.ok?'text-emerald-400':'text-rose-400'} text-right">${c.actual.toFixed(c.digits)} ${c.ok?'≤':'>'} ${c.limit.toFixed(c.digits)} ${c.unit} ${c.ok?'✓':'✕'}</strong></div>`;
             const technicalLabel = status => status==='confirmed'?'Технически подтверждена':status==='preliminary'?'Предварительно допустима':'Не проходит обязательные проверки';
             const technicalClass = status => status==='confirmed'?'text-emerald-400':status==='preliminary'?'text-amber-300':'text-rose-400';
-            const schemeRecHtml = `<div class="space-y-2"><div class="text-[11px] font-bold text-slate-200">Сравнение всех трёх схем заземления</div><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] text-slate-300">Режим выбора: <b>${h.groundingSelectionMode==='manual'?'Ручной':'Автоматический'}</b></span><button type="button" onclick="setHvGroundingAuto()" class="rounded-lg border border-[#8b5cf6]/40 px-2.5 py-1 text-[10px] font-bold ${h.groundingSelectionMode==='auto'?'text-[#00f2fe]':'text-slate-300 hover:text-white'}">Автоматический выбор</button></div><div class="text-[11px] text-slate-300">Рекомендация алгоритма: <b>${window.hvAutomaticSchemeId&&window.hvAutomaticSchemeId!=='none'?names[window.hvAutomaticSchemeId]:'Нет допустимой схемы'}</b></div><div class="text-[11px] text-slate-300">${selected?'Принятое предпочтение: '+names[selected.id]+'. '+(window.hvSelectionReason||''):'Нет схемы, прошедшей обязательные технические проверки.'}</div>${window.hvManualSelectionWarning?'<div class="text-[10px] text-amber-300">'+window.hvManualSelectionWarning+'</div>':''}${(selected?.checks||options[0].checks).map(renderCheck).join('')}${h.par===1||h.checkN1===false?'<div class="text-[10px] text-slate-400">N−1: не применяется.</div>':''}${warnings.length?`<div class="text-[11px] text-amber-300 border border-amber-400/35 rounded-xl p-2.5">${warnings.map(w=>'<div>• '+w+'</div>').join('')}</div>`:''}<div class="space-y-1">${options.map(o=>`<div class="border rounded-xl p-2 ${o.technicalStatus==='confirmed'?'border-emerald-500/30':o.technicalStatus==='preliminary'?'border-amber-500/30':'border-rose-500/30'}"><div class="flex justify-between items-center gap-2 text-[11px]"><strong>${o.name}</strong><label class="inline-flex items-center gap-1.5 whitespace-nowrap ${o.technicalStatus==='fail'?'text-slate-500':'text-slate-300 cursor-pointer'}"><input type="radio" name="hv-grounding-preference" value="${o.id}" ${chosenScheme===o.id?'checked':''} ${o.technicalStatus==='fail'?'disabled':''} onchange="setHvGroundingPreference('${o.id}')"><span>Предпочесть</span></label><span class="${technicalClass(o.technicalStatus)}">${technicalLabel(o.technicalStatus)}</span></div><div class="text-[10px] text-slate-300 mt-1">Техническая проверка: ${o.checks.every(c=>c.ok)?'расчётные критерии пройдены':'есть непрохождение'} ${o.id===chosenScheme?'· ПРЕДПОЧТИТЕЛЬНЫЙ ВАРИАНТ':''}</div>${o.technicalReasons.length?'<div class="text-amber-300 text-[10px] mt-1">'+o.technicalReasons.map(x=>'• '+x).join('<br>')+'</div>':''}${o.invalid?'<div class="text-rose-300 text-[10px]">'+o.invalid+'</div>':''}${o.checks.filter(c=>!c.ok).map(renderCheck).join('')}${o.id==='transp'&&o.ok?'<div class="text-[10px] text-slate-400">Условная окупаемость: '+paybackStr+'</div>':''}</div>`).join('')}</div><div class="text-[10px] text-slate-400">Экономика сравнивает выбранную базовую схему и транспозицию по заданному сроку окупаемости.</div></div>`;
+            const schemeRecHtml = `<div class="space-y-2"><div class="text-[11px] font-bold text-slate-200">Сравнение всех трёх схем заземления</div><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-[11px] text-slate-300">Режим выбора: <b>${h.groundingSelectionMode==='manual'?'Ручной':'Автоматический'}</b></span><button type="button" onclick="setHvGroundingAuto()" class="rounded-lg border border-[#8b5cf6]/40 px-2.5 py-1 text-[10px] font-bold ${h.groundingSelectionMode==='auto'?'text-[#00f2fe]':'text-slate-300 hover:text-white'}">Автоматический выбор</button></div><div class="text-[11px] text-slate-300">Рекомендация алгоритма: <b>${window.hvAutomaticSchemeId&&window.hvAutomaticSchemeId!=='none'?names[window.hvAutomaticSchemeId]:'Нет допустимой схемы'}</b></div>${h.groundingSelectionMode==='manual'&&selected&&selected.id!==window.hvAutomaticSchemeId?`<div class="text-[10px] text-amber-300 border border-amber-400/35 rounded-lg p-2">Действует ручное предпочтение: ${names[selected.id]}. Автоматическая рекомендация (${window.hvAutomaticSchemeId!=='none'?names[window.hvAutomaticSchemeId]:'отсутствует'}) не заменяет ваш выбор. Чтобы применить рекомендацию алгоритма, нажмите «Автоматический выбор».</div>`:h.groundingSelectionMode==='manual'?'<div class="text-[10px] text-slate-400">Ручной режим включён: выбранная схема совпадает с автоматической рекомендацией.</div>':''}<div class="text-[11px] text-slate-300">${selected?'Принятое предпочтение: '+names[selected.id]+'. '+(window.hvSelectionReason||''):'Нет схемы, прошедшей обязательные технические проверки.'}</div>${window.hvManualSelectionWarning?'<div class="text-[10px] text-amber-300">'+window.hvManualSelectionWarning+'</div>':''}${(selected?.checks||options[0].checks).map(renderCheck).join('')}${h.par===1||h.checkN1===false?'<div class="text-[10px] text-slate-400">N−1: не применяется.</div>':''}${warnings.length?`<div class="text-[11px] text-amber-300 border border-amber-400/35 rounded-xl p-2.5">${warnings.map(w=>'<div>• '+w+'</div>').join('')}</div>`:''}<div class="space-y-1">${options.map(o=>`<div class="border rounded-xl p-2 ${o.technicalStatus==='confirmed'?'border-emerald-500/30':o.technicalStatus==='preliminary'?'border-amber-500/30':'border-rose-500/30'}"><div class="flex justify-between items-center gap-2 text-[11px]"><strong>${o.name}</strong><label class="inline-flex items-center gap-1.5 whitespace-nowrap ${o.technicalStatus==='fail'?'text-slate-500':'text-slate-300 cursor-pointer'}"><input type="radio" name="hv-grounding-preference" value="${o.id}" ${chosenScheme===o.id?'checked':''} ${o.technicalStatus==='fail'?'disabled':''} onchange="setHvGroundingPreference('${o.id}')"><span>Предпочесть</span></label><span class="${technicalClass(o.technicalStatus)}">${technicalLabel(o.technicalStatus)}</span></div><div class="text-[10px] text-slate-300 mt-1">Техническая проверка: ${o.checks.every(c=>c.ok)?'расчётные критерии пройдены':'есть непрохождение'} ${o.id===chosenScheme?'· ПРЕДПОЧТИТЕЛЬНЫЙ ВАРИАНТ':''}</div>${o.technicalReasons.length?'<div class="text-amber-300 text-[10px] mt-1">'+o.technicalReasons.map(x=>'• '+x).join('<br>')+'</div>':''}${o.invalid?'<div class="text-rose-300 text-[10px]">'+o.invalid+'</div>':''}${o.checks.filter(c=>!c.ok).map(renderCheck).join('')}${o.id==='transp'&&o.ok?'<div class="text-[10px] text-slate-400">Условная окупаемость: '+paybackStr+'</div>':''}</div>`).join('')}</div><div class="text-[10px] text-slate-400">Экономика сравнивает выбранную базовую схему и транспозицию по заданному сроку окупаемости.</div></div>`;
 
             const getCoreFailReason = (x) => {
                 if (!x.okI) return 'Ток > Iдоп';
@@ -3968,8 +3994,7 @@
 
         function exportHvReport(format) {
             // Открываем окно синхронно в контексте клика: иначе браузер может заблокировать popup
-            // после длительной синхронной сборки HTML-отчёта.
-            const printWin = format === 'pdf' ? window.open('about:blank', '_blank') : null;
+            // после длительной синхронной сборки HTML-отчёта.            const printWin = format === 'pdf' ? window.open('about:blank', '_blank') : null;
             if (format === 'pdf' && !printWin) {
                 showToast('Браузер заблокировал окно печати. Разрешите всплывающие окна для этого сайта и повторите попытку.');
                 return;
@@ -4010,6 +4035,11 @@
             if (reportModel.finalOk && reportModel.warnings.length) reportModel.resultStatus = 'warning';
             if (reportInputWarnings.length) reportModel.recommendation += ' Внимание: часть исходных данных не подтверждена или требует уточнения; см. предупреждения.';
             const { economicOptions, economicHorizon, baseEconomics, transpEconomics, baseScheme, allCores, recCore, autoCore, core, sinPhi, loadFormulaStr, isResistorNeutral, isNeutralUnknown, groundingGeometry, dmitrievGrounding, screenFaultKnown, screenCheckKnown, screenThermalComplete, screenSelectionSource, iozzKnown, iScreenFault3phKa, iScreenFaultEarthKa, iScreenFaultKa, faultLabelHtml, kTime, lnTerm, sScreenCalc, allScreens, recScr, autoScr, scr, geom, sSpacing, lgRatio, lg2, iOneCable, iDopOneCable, ikz3OneCableKa, lenKm, xm, xmFormulaHtml, uInduced, uInducedAtIdop, uKzInducedKv, rScreenOhmKm, rCoreOhmKm, iScreenRatio, dpLossRatio, kiFactor, iDopSolidBonding, okSolidBonding, pass50V, pass5kV, passSingleEnded, margin50VPct, used50VPct, minCyclesBy50V, minCyclesBy5kV, autoCycles, isManualTransp, transpError, secs, nSections, nCycles, maxSecLenM, uNodeV, uKzNodeKv, transpNodeVoltages, ktRe, ktIm, ktMagnitude, maxOperatingNodeV, maxFaultNodeKv, sumL1, sumL2, sumL3, sumTotal, lUnbalM, unbalPct, iScreenTranspRatio, dpTranspRatio, kiTranspFactor, iDopTransp, passNode50V, passNode5kV, passTranspNodes, passTranspAll, tauCalc, transpCostOneChain, pCoreOneChainWatts, pScreenSolidWatts, pScreenTranspWatts, pSavedWatts, wSavedYearKwh, moneySavedYearMln, paybackYears, paybackStr, needTransp, baseOk, failures, chosenScheme, schemeOk, finalOk, recommendation, options, warnings, resultStatus, names, selected, reason, maxNormalV, maxNodeV } = reportModel;
+            // Ссылки на варианты схем для таблиц отчёта (не глобальные переменные расчётного блока).
+            const schemeOptions = Array.isArray(options) ? options : [];
+            const solidOption = schemeOptions.find(o => o.id === 'solid');
+            const singleOption = schemeOptions.find(o => o.id === 'single');
+            const transpOption = schemeOptions.find(o => o.id === 'transp');
             const explicitChoiceText = `<b style="color:${resultStatus==='warning'?'#946200':finalOk?'#13653B':'#B42318'}">${recommendation}</b>`;
             const screenTimeReport = h.screenTimeAuto ? h.t : h.screenTime;
             const screenKReport = Math.min(.191, h.screenTemp === 350 ? Infinity : .226 * Math.sqrt(lnTerm));
@@ -4269,7 +4299,7 @@
                 ...(h.par >= 2 ? [['Доп. ток n−1, А',fmt(core.iDopEmerg*kiFactor,1),fmt(core.iDopEmerg,1),fmt(core.iDopEmerg*kiTranspFactor,1)]] : []),
                 ['Потери в экранах одной цепи, кВт',fmt(pScreenSolidWatts/1000),'0,00',fmt(pScreenTranspWatts/1000)],
                 ['Результат расчётных проверок',status(baseOk && okSolidBonding,'Проходит','Не проходит'),status(baseOk && passSingleEnded,'Проходит','Не проходит'),status(baseOk && passTranspAll,'Проходит','Не проходит')],
-                ['Технический статус',reportTechnicalLabel(solidOption.technicalStatus),reportTechnicalLabel(singleOption.technicalStatus),reportTechnicalLabel(transpOption.technicalStatus)],
+                ['Технический статус',reportTechnicalLabel(solidOption?.technicalStatus || 'fail'),reportTechnicalLabel(singleOption?.technicalStatus || 'fail'),reportTechnicalLabel(transpOption?.technicalStatus || 'fail')],
                 ['Рекомендация алгоритма',automaticSchemeId==='solid'?'Рекомендуется':'—',automaticSchemeId==='single'?'Рекомендуется':'—',automaticSchemeId==='transp'?'Рекомендуется':'—'],
                 ['Принятое предпочтение',chosenScheme==='solid'?'Выбрана':'—',chosenScheme==='single'?'Выбрана':'—',chosenScheme==='transp'?'Выбрана':'—'],
                 ['Режим выбора',h.groundingSelectionMode==='manual'?'Ручной':'Автоматический',h.groundingSelectionMode==='manual'?'Ручной':'Автоматический',h.groundingSelectionMode==='manual'?'Ручной':'Автоматический']
@@ -4301,7 +4331,6 @@
             ],'comparison-table');
             const economicsHtml = `<h3>5.1. Сравнение экономических показателей на одну цепь</h3>${economicTable(1)}
                 ${h.par > 1 ? `<h3>5.2. Показатели по всей кабельной линии (n = ${h.par})</h3>${economicTable(h.par)}` : ''}
-                <p class="report-note">Годовые потери оценены по расчётному времени максимальных потерь τ. При отсутствии среднегодового графика нагрузки расчётный рабочий ток принят как приближение среднегодового тока. Учитываются потери в жилах и циркулирующие токи экранов; диэлектрические и прочие потери не включены. Масштабирование на n цепей предполагает одинаковые цепи и равномерное распределение нагрузки. Экономически сравниваются только выбранная базовая схема и транспозиция. Стоимость реализации одностороннего заземления ${h.singleEndCost} ₽ учитывается как справочный параметр и не влияет на экономический выбор транспозиции. Сравнение проводится за ${economicHorizon} лет без дисконтирования и только после подтверждения технической допустимости обеих схем.</p>
                 `;
             const alphaVal = h.mat === 'Cu' ? 0.00393 : 0.00403;
             // Итоговый инженерный вывод: шесть последовательных блоков из общей расчётной модели.
@@ -4332,10 +4361,13 @@
                 summaryStatusText(o.technicalStatus),
                 o.technicalReasons?.length ? o.technicalReasons.join('; ') : (o.technicalStatus==='confirmed'?'Обязательные технические проверки пройдены':'Требуется уточнение оснований технической оценки')
             ]) : [];
+            const transpPaybackIsGood = Number.isFinite(paybackYears) && paybackYears < 12;
+            const selectedSchemeNarrative = selected?.id==='transp'
+                ? `Транспозиция экранов принята в качестве рекомендуемой схемы. По выполненным расчётным критериям вариант проходит проверки электрических режимов и ограничений по напряжению. ${transpPaybackIsGood ? `Расчётный срок окупаемости составляет ${paybackStr}, что меньше установленного порога 12 лет; транспозиция имеет благоприятные технико-экономические показатели.` : `Расчётный срок окупаемости составляет ${paybackStr}; экономическая целесообразность оценивается по этому показателю отдельно.`} ${selected.technicalStatus==='preliminary' ? 'Статус схемы — предварительно допустима: геометрические параметры кабеля и фактической раскладки требуют подтверждения.' : selected.technicalStatus==='confirmed' ? 'Технический статус схемы подтверждён.' : 'Схема не прошла обязательные технические проверки.'}`
+                : `${reason||'Нет подтверждённого основания для выбора'} ${selected?.technicalStatus==='preliminary'?'Выбор предварительный: техническое подтверждение не завершено.':selected?.technicalStatus==='confirmed'?'Технический статус выбранного варианта подтверждён.':'Выбранная схема не подтверждена.'}`;
             const summarySchemeHtml = isXlpe ? `<h3>3. Выбор схемы заземления экранов</h3>
                 <p><b>Принятая схема: ${selected?names[selected.id]:'ни одна схема не прошла обязательные проверки'}.</b></p>
-                <p>Режим выбора: <b>${h.groundingSelectionMode==='manual'?'Ручной':'Автоматический'}.</b> Автоматическая рекомендация: <b>${automaticSchemeId!=='none'?names[automaticSchemeId]:'отсутствует'}.</b></p>
-                <p>Основание выбора: ${reason||'Нет подтверждённого основания для выбора'} ${selected?.technicalStatus==='preliminary'?'Выбор предварительный: техническое подтверждение не завершено.':selected?.technicalStatus==='confirmed'?'Технический статус выбранного варианта подтверждён.':'Выбранная схема не подтверждена.'}</p>
+                <p>Основание принятия схемы: ${selectedSchemeNarrative}</p>
                 ${reportManualSelectionWarning?'<p style="color:#946200"><b>'+reportManualSelectionWarning+'</b></p>':''}
                 ${reportTable(['Рассматриваемая схема','Технический статус','Основание / замечание'],schemeRows,'summary-table')}` :
                 `<h3>2. Исполнение оболочки и заземление</h3><p>Для принятого типа кабеля схема заземления экранов не моделируется; исполнение металлической оболочки и брони уточняется по конструкции кабеля и проекту.</p>`;
@@ -4364,9 +4396,7 @@
             ];
             const summaryNetworkHtml = `<h3>${isXlpe&&dmitrievGrounding?'5':isXlpe?'4':'3'}. Итоговые параметры кабельной линии</h3>
                 ${reportTable(['Параметр','Принятое / расчётное значение'],summaryNetworkRows,'summary-table')}`;
-            const summaryEconomicsHtml = isXlpe ? `<h3>${isXlpe&&dmitrievGrounding?'6':'5'}. Технико-экономические показатели</h3>
-                ${economicTable(h.par)}
-                <p class="report-note">Годовые потери рассчитаны по принятому времени максимальных потерь τ = ${fmt(tauCalc,1)} ч/год и тарифу ${fmt(h.tariff,2)} ₽/кВт·ч. Экономическое сравнение охватывает базовую схему и транспозицию; одностороннее заземление в действующую экономическую модель не включено.</p>` : '';
+            // Раздел 6 «Технико-экономические показатели» исключён из сводного вывода по запросу пользователя.
             const summaryHtml = `<div class="verdict report-verdict-page" style="page-break-before:always;">
                 <h2 class="summary-title">Сводный вывод по результатам расчёта</h2>
                 ${summaryCoreHtml}
@@ -4374,7 +4404,6 @@
                 ${summarySchemeHtml}
                 ${summaryModelHtml}
                 ${summaryNetworkHtml}
-                ${summaryEconomicsHtml}
             </div>`;
 
             const docHtml = `<!DOCTYPE html>
