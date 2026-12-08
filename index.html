@@ -4729,7 +4729,7 @@
                         return [el];
                     });
                     const style = d.createElement('style');
-                    style.textContent = '@page { size: A4; margin: 0 0 12mm; @bottom-center { content: counter(page); font: 10pt Arial; color: #333; } } .report-paginated .report-verdict-page { page-break-before: auto !important; break-before: auto !important; } .report-paginated .report-sheet { display: flow-root; min-height: 284mm; padding-bottom: 8mm; }';
+                    style.textContent = '@page { size: A4; margin: 20mm 15mm 20mm 25mm; @bottom-center { content: counter(page); font: 9pt Arial; color: #333; } } .report-paginated .report-verdict-page { page-break-before: auto !important; break-before: auto !important; } .report-paginated .report-sheet { box-sizing: border-box; display: flow-root; width: auto; min-height: 257mm; padding: 0; }';
                     d.head.appendChild(style);
                     body.replaceChildren();
                     body.classList.add('report-paginated');
@@ -4741,7 +4741,7 @@
                     };
                     newSheet();
                     const mm = 96 / 25.4;
-                    const maxHeight = 284 * mm;
+                    const maxHeight = 257 * mm;
                     // Не оставляем заголовок раздела в конце листа без следующего блока.
                     for (let i = 0; i < items.length; i++) {
                         const item = items[i];
