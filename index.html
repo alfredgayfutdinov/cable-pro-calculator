@@ -3601,7 +3601,7 @@
             h.allowOverload=document.getElementById('hv-v17-overload').checked;
             h.groupGap=+document.getElementById('hv-v17-gap').value;
             h.drum=Math.max(1,+document.getElementById('hv-v17-drum').value||1200);
-            h.screenFaultAuto=false; h.screenFaultMode=document.getElementById('hv-screen-conservative')?.checked?'conservative':'manual'; h.screenFault=String(document.getElementById('hv-v17-fault').value).trim()===''?null:Number(document.getElementById('hv-v17-fault').value); h.screenFaultEarth=String(document.getElementById('hv-iozz-screen-val').value).trim()===''?null:Number(document.getElementById('hv-iozz-screen-val').value);
+            h.screenFaultAuto=false; h.screenFaultMode=document.getElementById('hv-screen-conservative')?.checked?'dmitriev':'manual'; h.screenFault=String(document.getElementById('hv-v17-fault').value).trim()===''?null:Number(document.getElementById('hv-v17-fault').value); h.screenFaultEarth=String(document.getElementById('hv-iozz-screen-val').value).trim()===''?null:Number(document.getElementById('hv-iozz-screen-val').value);
             h.screenTime=Math.max(0.05,+document.getElementById('hv-v17-time').value||1.5);
             h.k1 = +document.getElementById('hv-k1').value || 1;
             h.k1Air = +document.getElementById('hv-k1-air').value || 1;
