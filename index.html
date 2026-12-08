@@ -4233,29 +4233,10 @@
                     Number.isFinite(transpEconomics?.paybackYears)?fmt(transpEconomics.paybackYears,1):'Не окупается / нет экономии'],
                 ['Технический статус',status(ecoVariants[0].ok,'Подтверждена','Не подтверждена'),status(ecoVariants[1].ok,'Подтверждена','Не подтверждена')]
             ],'comparison-table');
-            // Fixed-size raster charts for Word; identical embedded PNGs in PDF.
-            const economicChart = (title, unit, field, digits) => {
-                const c=document.createElement('canvas'); c.width=1200; c.height=380;
-                const ctx=c.getContext('2d'); if(!ctx) return '';
-                ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
-                ctx.fillStyle='#171B26'; ctx.font='bold 30px Arial'; ctx.fillText(title,30,42);
-                const max=Math.max(0,...ecoVariants.map(v=>v[field]*h.par));
-                ecoVariants.forEach((v,i)=>{
-                    const value=v[field]*h.par, y=85+i*90;
-                    ctx.fillStyle='#171B26'; ctx.font='23px Arial'; ctx.fillText(v.name,30,y+22);
-                    ctx.fillStyle='#e7e8eb';ctx.fillRect(340,y,570,34);
-                    ctx.fillStyle=v.color; if(max>0&&value>0)ctx.fillRect(340,y,570*value/max,34);
-                    ctx.fillStyle='#171B26';ctx.textAlign='right';ctx.font='bold 23px Arial';ctx.fillText(fmt(value,digits)+' '+unit,1170,y+25);ctx.textAlign='left';
-                });
-                ctx.fillStyle='#555';ctx.font='20px Arial';ctx.fillText('Все цепи: '+h.par+'; только учтённые потери в экранах',30,365);
-                return `<div style="page-break-inside:avoid;break-inside:avoid;margin:8pt 0;"><img alt="${title}" src="${c.toDataURL('image/png')}" width="600" height="190" style="display:block;width:100%;max-width:600px;height:auto;margin:0 auto;"></div>`;
-            };
             const economicsHtml = `<h3>5.1. Сравнение экономических показателей на одну цепь</h3>${economicTable(1)}
                 ${h.par > 1 ? `<h3>5.2. Показатели по всей кабельной линии (n = ${h.par})</h3>${economicTable(h.par)}` : ''}
                 <p class="report-note">Годовые потери оценены по расчётному времени максимальных потерь τ. При отсутствии среднегодового графика нагрузки расчётный рабочий ток принят как приближение среднегодового тока. Учитываются потери в жилах и циркулирующие токи экранов; диэлектрические и прочие потери не включены. Масштабирование на n цепей предполагает одинаковые цепи и равномерное распределение нагрузки. Экономически сравниваются только выбранная базовая схема и транспозиция. Стоимость реализации одностороннего заземления ${h.singleEndCost} ₽ учитывается как справочный параметр и не влияет на экономический выбор транспозиции. Сравнение проводится за ${economicHorizon} лет без дисконтирования и только после подтверждения технической допустимости обеих схем.</p>
-                <h3>5.3. Диаграммы по всей линии</h3>
-                ${economicChart('Годовые потери электроэнергии в экранах','кВт·ч','year',0)}
-                ${economicChart('Годовая стоимость потерь в экранах','₽','rub',0)}`;
+                `;
             const alphaVal = h.mat === 'Cu' ? 0.00393 : 0.00403;
             // v1.6.4: final sheet, entirely derived from the shared model.
             const summaryTransp = chosenScheme === 'transp';
