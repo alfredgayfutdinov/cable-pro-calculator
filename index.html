@@ -3930,6 +3930,13 @@
         }
 
         function exportHvReport(format) {
+            // Открываем окно синхронно в контексте клика: иначе браузер может заблокировать popup
+            // после длительной синхронной сборки HTML-отчёта.
+            const printWin = format === 'pdf' ? window.open('about:blank', '_blank') : null;
+            if (format === 'pdf' && !printWin) {
+                showToast('Браузер заблокировал окно печати. Разрешите всплывающие окна для этого сайта и повторите попытку.');
+                return;
+            }
             const h = state.hv;
             const uKv = h.voltageKv || 10;
             const isXlpe = h.ins === 'XLPE';
@@ -4585,11 +4592,6 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
                 showToast('Файл Word (.doc) скачан');
             } else {
-                const printWin = window.open('', '_blank');
-                if (!printWin) {
-                    showToast('Разрешите всплывающие окна для PDF');
-                    return;
-                }
                 printWin.document.open();
                 printWin.document.write(formattedHtml);
                 printWin.document.close();
