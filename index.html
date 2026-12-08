@@ -4570,15 +4570,21 @@
             });
             // Неразрывные пробелы в сравнениях: знак, число и единица измерения
             // остаются вместе в Word и PDF, независимо от ширины строки.
+            // Не допускаем разрыва числового значения с единицей измерения,
+            // а также разрыва составных единиц по косой черте (Ом/км, кВт·ч/год).
+            const keepMeasurementsTogether = text => text.replace(
+                /([+−-]?\\d+(?:[.,]\\d+)?)[ \\t\\u00a0]*(кВт·ч\\/год|кВт·ч|кА·√с\\/мм²|млн[ \\t\\u00a0]+₽|Ом\\/км|Ом|кВА|кВт|МВт|кА|кВ|мм²|мм|км|°C|°С|В|А|м|с|%|₽)(?![\\p{L}\\p{N}])/gu,
+                (match, number, unit) => number + '\\u00a0' + unit.replace(/[ \\t]+/g, '\\u00a0').replace(/\\//g, '/\\u2060')
+            );
             const keepComparisonTogether = text => text.replace(
-                /([<>]=|[≤≥<>≠])[ \t\u00a0]*(?=[+−-]?\d)([+−-]?\d+(?:[.,]\d+)?)(?:[ \t\u00a0]*(кВт·ч\/год|кВт·ч|млн[ \t\u00a0]+₽|Ом\/км|кВА|кВт|МВт|кА|кВ|мм²|мм|км|°C|°С|В|А|м|с|%|₽)(?![\p{L}\p{N}]))?/gu,
-                (match, sign, number, unit) => sign + '\u00a0' + number + (unit ? '\u00a0' + unit.replace(/[ \t]+/g, '\u00a0') : '')
+                /([<>]=|[≤≥<>≠])[ \\t\\u00a0]*(?=[+−-]?\\d)([+−-]?\\d+(?:[.,]\\d+)?)/gu,
+                (match, sign, number) => sign + '\\u00a0' + number
             );
             const reportTextWalker = reportDoc.createTreeWalker(reportDoc.body, NodeFilter.SHOW_TEXT);
             while (reportTextWalker.nextNode()) {
                 const node = reportTextWalker.currentNode;
                 if (node.parentElement.closest('svg, script, style')) continue;
-                node.nodeValue = keepComparisonTogether(node.nodeValue);
+                node.nodeValue = keepMeasurementsTogether(keepComparisonTogether(node.nodeValue));
             }
             const formattedHtml = '<!DOCTYPE html>\n' + reportDoc.documentElement.outerHTML;
 
