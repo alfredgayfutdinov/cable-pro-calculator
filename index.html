@@ -3434,37 +3434,31 @@
                 paybackYears:v.id==='base'?0:(baseAnnualLossRub!==null&&baseAnnualLossRub>v.annualLossRub?v.capitalRub/(baseAnnualLossRub-v.annualLossRub):Infinity)}));
             const transpPaybackYears = economicOptions.find(e=>e.id==='transp')?.paybackYears ?? Infinity;
             const transpEconomicallyBetter = !!(transpOption && transpOption.technicalStatus!=='fail' && transpPaybackYears<=economicHorizon);
-            const transpOnlyAdmissible = !baseScheme && transpOption && transpOption.technicalStatus!=='fail';
-            const solidAndTranspTechnicallyAdmissible = solidOption?.technicalStatus!=='fail' && transpOption?.technicalStatus!=='fail';
+            // Выбор схемы определяется диапазоном длины и технической допустимостью.
+            // Двухстороннее заземление не рассматривается как резерв для линий длиннее 600 м.
+            const selectionOrder = lengthBand==='short'
+                ? ['solid','single','transp']
+                : lengthBand==='medium'
+                    ? ['single','transp']
+                    : ['transp','single'];
+            const preferredId = selectionOrder[0];
+            const selectedByLength = selectionOrder
+                .map(id=>eligible.find(o=>o.id===id))
+                .find(Boolean)||null;
             let chosenScheme = 'none';
             let selectionReason = '';
             if(h.ins!=='XLPE') {
                 chosenScheme='paper';
                 selectionReason='Для кабеля без металлического экрана алгоритм выбора схемы заземления экранов не применяется.';
-            } else if(solidAndTranspTechnicallyAdmissible) {
-                chosenScheme='transp';
-                selectionReason='Двухстороннее заземление и транспозиция технически допустимы. Предпочтение отдано транспозиции независимо от длины линии.';
-            } else if(lengthBand==='long' && transpOption?.technicalStatus!=='fail' && (transpEconomicallyBetter || !baseScheme)) {
-                chosenScheme='transp';
-                selectionReason=transpOnlyAdmissible
-                    ? 'Транспозиция выбрана как единственная схема, прошедшая выполненные технические проверки.'
-                    : 'Длина линии превышает 2000 м; транспозиция проходит технические проверки и срок её окупаемости не превышает экономический горизонт.';
-            } else {
-                const fallbackOrder=lengthBand==='long' && baseScheme && transpOption?.technicalStatus!=='fail' && !transpEconomicallyBetter
-                    ? ['single','solid','transp']
-                    : priorityOrder;
-                const selectedByPriority=fallbackOrder.map(id=>eligible.find(o=>o.id===id)).find(Boolean)||null;
-                chosenScheme=selectedByPriority?.id||'none';
-                if(selectedByPriority) {
-                    const preferredId=priorityOrder[0];
-                    selectionReason=selectedByPriority.id===preferredId
-                        ? 'Выбрана приоритетная схема для диапазона длины '+priorityLabels[lengthBand]+'.'
-                        : 'Приоритетная схема ('+preferredId+') не прошла техническую проверку; выбрана следующая допустимая схема по установленному порядку '+priorityLabels[lengthBand]+'.';
-                    if(lengthBand==='long' && transpOption?.technicalStatus!=='fail' && !transpEconomicallyBetter)
-                        selectionReason+=' Транспозиция технически допустима, но срок окупаемости превышает экономический горизонт; выбрана следующая оптимальная схема.';
+            } else if(selectedByLength) {
+                chosenScheme=selectedByLength.id;
+                if(chosenScheme===preferredId) {
+                    selectionReason='Выбрана схема, соответствующая диапазону длины линии: '+priorityLabels[lengthBand]+'.';
                 } else {
-                    selectionReason='Ни одна схема не прошла обязательные технические проверки.';
+                    selectionReason='Основная схема для данного диапазона длины ('+names[preferredId]+') не прошла обязательные технические проверки. Выбрана следующая допустимая схема по установленному порядку.';
                 }
+            } else {
+                selectionReason='Ни одна из схем, предусмотренных для данного диапазона длины, не прошла обязательные технические проверки. Двухстороннее заземление не применяется при длине свыше 600 м.';
             }
             window.hvSelectionReason = selectionReason;
             const selected = options.find(o=>o.id===chosenScheme)||null;
