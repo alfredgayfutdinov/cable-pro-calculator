@@ -686,10 +686,11 @@
                  МОДУЛЬ 1: РАСЧЁТ КЛ 0,4 кВ
                  ===================================================== -->
             <section id="view-lv" class="space-y-3 hidden">
-  <!-- Новый расчёт КЛ 0,4 кВ: отдельный изолированный модуль -->
-  <iframe id="lv-calculator-frame" src="kl04.html" title="Расчёт КЛ 0,4 кВ"
-    style="display:block;width:100%;height:1100px;min-height:760px;border:0;border-radius:14px;background:#171b1e"
-    loading="eager"></iframe>
+  <div class="w-full overflow-hidden rounded-2xl border border-slate-700/70 bg-[#171b1e]">
+    <iframe id="lv-calculator-frame" src="./kl04.html" title="Расчёт КЛ 0,4 кВ"
+      style="display:block;width:100%;height:900px;min-height:760px;border:0;background:#171b1e"
+      loading="eager"></iframe>
+  </div>
 </section>
 
 <section id="view-vli" class="space-y-3 hidden">
@@ -2083,8 +2084,8 @@
 
             if (mod === 'lv') {
                 document.getElementById('view-lv').classList.remove('hidden');
-                sub.textContent = 'Расчёт КЛ 0,4 кВ · подбор сечения и параллельных кабелей';
-                document.getElementById('module-bottom-nav').classList.add('hidden');
+                sub.textContent = 'Расчёт ΔU и выбор сечений 0,4 / 6 / 10 кВ';
+                switchLvSubTab(state.lvSub || 'drop');
             } else if (mod === 'vli') {
                 document.getElementById('view-vli').classList.remove('hidden');
                 sub.textContent = 'Расчёт ВЛИ 0,4 кВ • СИП-2 / СИП-4 • θ жилы ' + (state.vliTemp || 70) + ' °C';
@@ -4600,19 +4601,6 @@
     ${economicsHtml}
     ${summaryHtml}
     ` : summaryHtml}
-<script>
-(function(){
-  window.addEventListener('message',function(event){
-    if(event.origin!==location.origin) return;
-    var frame=document.getElementById('lv-calculator-frame');
-    if(!frame || event.source!==frame.contentWindow) return;
-    var data=event.data||{};
-    if(data.type==='cablepro-kl04-height' && Number.isFinite(data.height)){
-      frame.style.height=Math.max(760,Math.min(12000,Math.ceil(data.height)))+'px';
-    }
-  });
-})();
-</script>
 </body>
 </html>`;
 
@@ -4873,12 +4861,24 @@
         window.onload = function () {
             applyTheme(false);
             loadState();
-            // КЛ 0,4 кВ работает в отдельном модуле kl04.html.
             initVliControls();
             renderVliSegments();
             updateVliSummary();
             openModule('hub');
         };
     </script>
+<script>
+(function () {
+  window.addEventListener('message', function (event) {
+    if (event.origin !== window.location.origin) return;
+    const frame = document.getElementById('lv-calculator-frame');
+    if (!frame || event.source !== frame.contentWindow) return;
+    const data = event.data || {};
+    if (data.type === 'cablepro-kl04-height' && Number.isFinite(data.height)) {
+      frame.style.height = Math.max(760, Math.min(12000, Math.ceil(data.height))) + 'px';
+    }
+  });
+})();
+</script>
 </body>
 </html>
