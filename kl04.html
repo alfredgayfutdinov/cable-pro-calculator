@@ -522,6 +522,25 @@ tr.blocked{opacity:.62}
 .selection-table td:last-child .pill { text-align:left !important; }
 .selection-table td:last-child .pill { display:inline-block; margin-left:0; }
 
+
+/* User-approved alignment rules: centered selection table, left-aligned input values */
+.selection-table th,
+.selection-table td,
+.selection-table td:last-child .pill {
+  text-align: center !important;
+}
+.selection-table td:last-child .pill {
+  display: inline-block;
+  margin-left: 0;
+}
+.input-panel input,
+.input-panel select,
+.input-panel .unit input,
+.rare-settings input,
+.rare-settings select {
+  text-align: left !important;
+}
+
 </style>
 </head>
 <body><main class="wrap">
