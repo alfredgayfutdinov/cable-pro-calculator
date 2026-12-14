@@ -541,6 +541,25 @@ tr.blocked{opacity:.62}
   text-align: left !important;
 }
 
+
+/* Keep native number steppers clear of the entered value */
+.input-panel input[type="number"],
+.rare-settings input[type="number"] {
+  box-sizing: border-box;
+  padding-right: 36px !important;
+  text-align: left !important;
+}
+.input-panel input[type="number"]::-webkit-inner-spin-button,
+.rare-settings input[type="number"]::-webkit-inner-spin-button {
+  margin-left: 5px;
+  margin-right: 2px;
+  opacity: 1;
+}
+.input-panel input[type="number"]::-webkit-outer-spin-button,
+.rare-settings input[type="number"]::-webkit-outer-spin-button {
+  margin-right: 2px;
+}
+
 </style>
 </head>
 <body><main class="wrap">
