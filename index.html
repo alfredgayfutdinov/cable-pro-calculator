@@ -593,6 +593,27 @@
 #view-hv table th,#view-hv table td{text-align:center!important;vertical-align:middle}
 #view-hv [class*="tabular-nums"],#view-hv output{ text-align:center!important;font-variant-numeric:tabular-nums lining-nums}
 #view-hv button{text-align:center!important}
+
+/* Убираем устаревшую фиолетовую подложку у селекторов изоляции и напряжения */
+#view-hv .relative.flex.items-center:has(> #hv-insulation),
+html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select){
+  background:var(--hv-input)!important;
+  background-image:none!important;
+  border:1px solid var(--hv-border)!important;
+  box-shadow:none!important;
+  color:var(--hv-text)!important;
+}
+#view-hv .relative.flex.items-center:has(> #hv-insulation) > span,
+html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
+  color:var(--hv-text)!important;
+}
+#view-hv .relative.flex.items-center:has(> #hv-insulation) select,
+#view-hv .relative.flex.items-center:has(> #hv-voltage-select) select{
+  background:transparent!important;
+  background-image:none!important;
+  color:var(--hv-text)!important;
+}
+
 #view-hv td [class*="text-right"],#view-hv th [class*="text-right"]{text-align:center!important}
 
 #view-hv tbody td{height:38px;padding:8px 10px;color:var(--hv-text);border-bottom:1px solid var(--hv-soft)!important;font-size:12px}
