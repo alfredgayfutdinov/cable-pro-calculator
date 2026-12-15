@@ -588,6 +588,13 @@
 #view-hv [class*="text-rose-"],#view-hv [class*="text-red-"]{color:var(--hv-red)!important}
 #view-hv table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums lining-nums}
 #view-hv thead th{height:36px;padding:8px 10px;background:var(--hv-header)!important;color:var(--hv-secondary)!important;font-size:11px;font-weight:600;text-align:left;border-bottom:1px solid var(--hv-border)!important;white-space:nowrap}
+/* Единое центрирование числовых значений и значений в контролах */
+#view-hv input:not([type=checkbox]):not([type=radio]),#view-hv select,#view-hv textarea,#view-hv .pill-control{text-align:center!important;text-align-last:center;font-variant-numeric:tabular-nums lining-nums}
+#view-hv table th,#view-hv table td{text-align:center!important;vertical-align:middle}
+#view-hv [class*="tabular-nums"],#view-hv output{ text-align:center!important;font-variant-numeric:tabular-nums lining-nums}
+#view-hv button{text-align:center!important}
+#view-hv td [class*="text-right"],#view-hv th [class*="text-right"]{text-align:center!important}
+
 #view-hv tbody td{height:38px;padding:8px 10px;color:var(--hv-text);border-bottom:1px solid var(--hv-soft)!important;font-size:12px}
 #view-hv tbody tr:hover{background:rgba(227,184,79,.055)!important}
 #view-hv [class*="overflow-x-auto"]{max-width:100%;overscroll-behavior-x:contain}
