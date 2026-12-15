@@ -806,6 +806,55 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
 }
 </style>
 
+
+<style id="hv-header-controls-unified">
+/* Верхняя панель КЛ 6/10 кВ: единый стиль контролов без неоновых рамок */
+#view-hv .glass-panel > .relative.flex:has(> #hv-insulation),
+#view-hv .glass-panel > .relative.flex:has(> #hv-voltage-select){
+  background:rgba(227,184,79,.09)!important;
+  border:1px solid rgba(227,184,79,.42)!important;
+  box-shadow:none!important;
+  border-radius:8px!important;
+  color:#E8EDF0!important;
+}
+#view-hv #hv-insulation,
+#view-hv #hv-voltage-select{
+  color:#E8EDF0!important;
+  font-family:"IBM Plex Sans",sans-serif!important;
+  font-weight:600!important;
+  text-align:center!important;
+  text-align-last:center!important;
+}
+#view-hv .glass-panel > .relative.flex:has(> #hv-insulation) > span,
+#view-hv .glass-panel > .relative.flex:has(> #hv-voltage-select) > span{
+  color:#A6B0B8!important;
+}
+#view-hv .glass-panel > .relative.flex:has(> #hv-maxdrop){
+  background:rgba(227,184,79,.09)!important;
+  border:1px solid rgba(227,184,79,.42)!important;
+  box-shadow:none!important;
+  border-radius:8px!important;
+  color:#A6B0B8!important;
+}
+#view-hv #hv-maxdrop{
+  color:#E8EDF0!important;
+  text-align:center!important;
+  font-family:"IBM Plex Sans",sans-serif!important;
+  font-variant-numeric:tabular-nums lining-nums;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+#view-hv .glass-panel > .pill-control:has(#hv-k-total-badge){
+  background:#20262B!important;
+  border:1px solid #3A4248!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+}
+#view-hv #hv-k-total-badge{color:#E3B84F!important;font-family:"IBM Plex Sans",sans-serif!important}
+</style>
+
 </head>
 <body class="w-full h-[100dvh] flex justify-center items-start lg:items-center lg:py-4 lg:px-6 bg-[#07060e] lg:bg-[#040308] text-slate-100 select-none overflow-hidden">
 
