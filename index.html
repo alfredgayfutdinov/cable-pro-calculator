@@ -658,6 +658,59 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
 #view-hv .font-mono{font-family:"IBM Plex Sans",sans-serif!important;font-variant-numeric:tabular-nums lining-nums!important}
 #view-hv button{ text-shadow:none!important; opacity:1!important}
 </style>
+
+<style id="hv-color-only-palette">
+/* Цветовая палитра КЛ 6/10 кВ. Только color/background-color; геометрия и границы не меняются. */
+#view-hv{color:#E8EDF0;background-color:#1B1E23}
+#view-hv .glass-panel{background-color:#242A2F!important;color:#E8EDF0}
+#view-hv [class*="bg-[#0b0a17]"],
+#view-hv [class*="bg-slate-900"],
+#view-hv [class*="bg-slate-800"],
+#view-hv [class*="bg-gray-900"],
+#view-hv [class*="bg-gray-800"]{background-color:#20262B!important}
+#view-hv input:not([type=checkbox]):not([type=radio]),
+#view-hv select,#view-hv textarea,
+#view-hv select option{background-color:#171C20!important;color:#E8EDF0!important}
+#view-hv .pill-control,
+#view-hv #hv-laying-pill-wrap,
+#view-hv #hv-grounding-override-bar label{background-color:#20262B!important;color:#E8EDF0!important}
+#view-hv .relative.flex.items-center:has(> #hv-insulation),
+#view-hv .relative.flex.items-center:has(> #hv-voltage-select){background-color:#20262B!important;color:#E8EDF0!important}
+#view-hv [class*="bg-[#00f2fe]"],
+#view-hv [class*="bg-[#a855f7]"],
+#view-hv [class*="bg-[#8b5cf6]"],
+#view-hv [class*="bg-cyan-"],
+#view-hv [class*="bg-purple-"],
+#view-hv [class*="bg-violet-"]{background-color:rgba(227,184,79,.14)!important}
+#view-hv #hv-mat-pill-btn{background-color:#E3B84F!important;color:#202326!important}
+#view-hv [class*="text-[#00f2fe]"],
+#view-hv [class*="text-[#a855f7]"],
+#view-hv [class*="text-[#d8b4fe]"],
+#view-hv [class*="text-cyan-"],
+#view-hv [class*="text-purple-"],
+#view-hv [class*="text-violet-"]{color:#E3B84F!important}
+#view-hv [class*="text-white"],
+#view-hv [class*="text-slate-100"],
+#view-hv [class*="text-slate-200"]{color:#E8EDF0!important}
+#view-hv [class*="text-slate-300"],
+#view-hv [class*="text-gray-300"]{color:#A6B0B8!important}
+#view-hv [class*="text-slate-400"],
+#view-hv [class*="text-gray-400"],
+#view-hv [class*="text-slate-500"]{color:#89959E!important}
+#view-hv [class*="text-amber-"],
+#view-hv [class*="text-yellow-"]{color:#E3B84F!important}
+#view-hv [class*="text-emerald-"],
+#view-hv [class*="text-green-"]{color:#39B982!important}
+#view-hv [class*="text-rose-"],
+#view-hv [class*="text-red-"]{color:#E36F79!important}
+#view-hv [class*="bg-emerald-"],
+#view-hv [class*="bg-green-"]{background-color:rgba(57,185,130,.13)!important}
+#view-hv [class*="bg-rose-"],
+#view-hv [class*="bg-red-"]{background-color:rgba(227,111,121,.13)!important}
+#view-hv [class*="bg-amber-"],
+#view-hv [class*="bg-yellow-"]{background-color:rgba(227,184,79,.14)!important}
+#view-hv #hv-mat-pill-btn:hover{background-color:#F0C766!important}
+</style>
 </head>
 <body class="w-full h-[100dvh] flex justify-center items-start lg:items-center lg:py-4 lg:px-6 bg-[#07060e] lg:bg-[#040308] text-slate-100 select-none overflow-hidden">
 
