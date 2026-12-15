@@ -711,6 +711,21 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
 #view-hv [class*="bg-yellow-"]{background-color:rgba(227,184,79,.14)!important}
 #view-hv #hv-mat-pill-btn:hover{background-color:#F0C766!important}
 </style>
+
+<style id="hv-number-field-clear-background">
+/* Убираем цветную подложку у контейнеров числовых полей; рамки и размеры сохраняются */
+#view-hv .border-amber-300\/45{
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+#view-hv .border-amber-300\/45 > input,
+#view-hv .border-amber-300\/45 input[type="number"]{
+  background-color:transparent!important;
+  background-image:none!important;
+}
+</style>
+
 </head>
 <body class="w-full h-[100dvh] flex justify-center items-start lg:items-center lg:py-4 lg:px-6 bg-[#07060e] lg:bg-[#040308] text-slate-100 select-none overflow-hidden">
 
