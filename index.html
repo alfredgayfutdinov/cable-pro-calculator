@@ -855,6 +855,39 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
 #view-hv #hv-k-total-badge{color:#E3B84F!important;font-family:"IBM Plex Sans",sans-serif!important}
 </style>
 
+
+<style id="lv-typography-from-hv">
+/* Типографика КЛ 0,4 кВ приведена к стандарту КЛ 6/10 кВ. Геометрия и палитра не меняются. */
+#view-lv{
+  font-family:"IBM Plex Sans",sans-serif!important;
+  font-size:13px;
+  line-height:1.45;
+}
+#view-lv *{
+  font-family:"IBM Plex Sans",sans-serif!important;
+}
+#view-lv input:not([type=checkbox]):not([type=radio]),
+#view-lv select,
+#view-lv textarea,
+#view-lv button{
+  font-family:"IBM Plex Sans",sans-serif!important;
+  font-variant-numeric:tabular-nums lining-nums;
+}
+#view-lv .field-value-box input,
+#view-lv .param-input input,
+#view-lv .param-metrics{
+  font-family:"IBM Plex Sans",sans-serif!important;
+  font-size:14px!important;
+  font-weight:600!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+}
+#view-lv .param-select{
+  font-family:"IBM Plex Sans",sans-serif!important;
+  font-size:13px!important;
+  font-weight:600!important;
+}
+</style>
+
 </head>
 <body class="w-full h-[100dvh] flex justify-center items-start lg:items-center lg:py-4 lg:px-6 bg-[#07060e] lg:bg-[#040308] text-slate-100 select-none overflow-hidden">
 
