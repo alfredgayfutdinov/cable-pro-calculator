@@ -5204,6 +5204,11 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
     const data = event.data || {};
     if (data.type === 'cablepro-kl04-height' && Number.isFinite(data.height)) {
       frame.style.height = Math.max(760, Math.min(12000, Math.ceil(data.height))) + 'px';
+      return;
+    }
+    if (data.type === 'cablepro-kl04-wheel' && Number.isFinite(data.deltaY)) {
+      const scroller = document.getElementById('app-content');
+      if (scroller) scroller.scrollBy({ top: data.deltaY, left: data.deltaX || 0, behavior: 'auto' });
     }
   });
 })();
