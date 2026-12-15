@@ -746,6 +746,66 @@ html.dark #view-hv .relative.flex.items-center:has(> #hv-voltage-select) > span{
 }
 </style>
 
+
+<style id="hv-parameter-value-column-alignment">
+/* Единая вертикальная колонка значений в экономике, заземлении и коэффициентах */
+#view-hv #hv-left-eco-inputs > div > .grid,
+#view-hv #hv-screen-temp-wrap,
+#view-hv #hv-neutral-select-col,
+#view-hv #hv-iozz-col,
+#view-hv #hv-iozz-screen-col,
+#view-hv #hv-left-eco-inputs .space-y-1\.5 > .grid{
+  grid-template-columns:minmax(0,1fr) 190px!important;
+}
+#view-hv #hv-left-eco-inputs > div > .grid > :last-child,
+#view-hv #hv-screen-temp-wrap > :last-child,
+#view-hv #hv-neutral-select-col > :last-child,
+#view-hv #hv-iozz-col > :last-child,
+#view-hv #hv-iozz-screen-col > :last-child,
+#view-hv #hv-left-eco-inputs .space-y-1\.5 > .grid > :last-child{
+  width:190px!important;
+  min-width:0!important;
+  justify-self:end!important;
+}
+#view-hv #hv-left-eco-inputs > div > .grid > :last-child.flex,
+#view-hv #hv-iozz-col > :last-child,
+#view-hv #hv-iozz-screen-col > :last-child{
+  justify-content:flex-end!important;
+}
+#view-hv #hv-screen-temp,
+#view-hv #hv-neutral-mode,
+#view-hv #hv-left-eco-inputs .space-y-1\.5 > .grid select{
+  width:100%!important;
+  max-width:100%!important;
+  text-align:center!important;
+  text-align-last:center!important;
+}
+#view-hv #hv-iozz-val,
+#view-hv #hv-iozz-screen-val{
+  width:96px!important;
+  flex:0 0 96px!important;
+  text-align:center!important;
+}
+@media(max-width:520px){
+  #view-hv #hv-left-eco-inputs > div > .grid,
+  #view-hv #hv-screen-temp-wrap,
+  #view-hv #hv-neutral-select-col,
+  #view-hv #hv-iozz-col,
+  #view-hv #hv-iozz-screen-col,
+  #view-hv #hv-left-eco-inputs .space-y-1\.5 > .grid{
+    grid-template-columns:minmax(0,1fr) 160px!important;
+  }
+  #view-hv #hv-left-eco-inputs > div > .grid > :last-child,
+  #view-hv #hv-screen-temp-wrap > :last-child,
+  #view-hv #hv-neutral-select-col > :last-child,
+  #view-hv #hv-iozz-col > :last-child,
+  #view-hv #hv-iozz-screen-col > :last-child,
+  #view-hv #hv-left-eco-inputs .space-y-1\.5 > .grid > :last-child{
+    width:160px!important;
+  }
+}
+</style>
+
 </head>
 <body class="w-full h-[100dvh] flex justify-center items-start lg:items-center lg:py-4 lg:px-6 bg-[#07060e] lg:bg-[#040308] text-slate-100 select-none overflow-hidden">
 
